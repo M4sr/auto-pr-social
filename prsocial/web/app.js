@@ -190,7 +190,7 @@
       })(),
     },
     webSocials: { data: null, busy: false, loaded: false },
-    tools: { data: null, busy: false, loaded: false, actionBusy: false, error: "", renderSig: "", tab: "surf" },
+    tools: { data: null, busy: false, loaded: false, actionBusy: false, error: "", renderSig: "", tab: "surf", auto: null, autoBusy: false },
     wallet: {
       data: null, busy: false, loaded: false, error: "", renderSig: "",
       actionBusy: false, lastResult: null,
@@ -1495,6 +1495,118 @@
     if (hubRefreshLabel) hubRefreshLabel.textContent = loading ? "Scraping…" : "Refresh";
   }
 
+  function applyToolsAuto(auto) {
+    if (!auto || typeof auto !== "object") return;
+    state.tools.auto = auto;
+    if (state.data) state.data.tools_auto = auto;
+  }
+
+  function renderToolsAuto(auto) {
+    auto = (auto && typeof auto === "object") ? auto : null;
+    const running = !!(auto && auto.running);
+    const stopping = !!(auto && auto.stopping);
+    const busy = !!state.tools.autoBusy;
+    const sections = (auto && auto.sections) || {};
+    const surf = sections.surf || {};
+    const worker = sections.worker || {};
+    const app = sections.app || {};
+
+    const badge = $("hubToolsAutoBadge");
+    if (badge) {
+      badge.textContent = stopping ? "STOPPING" : (running ? "AUTO ON" : "AUTO OFF");
+      badge.className = "badge " + (stopping ? "amber" : (running ? "green" : "gray"));
+    }
+    const pill = $("hubToolsBadge");
+    if (pill) {
+      pill.textContent = running ? "Alat ON" : "Alat OFF";
+      pill.className = "badge " + (running ? "green" : "gray");
+    }
+    const note = $("hubToolsNote");
+    if (note) {
+      let text;
+      if (stopping) {
+        text = "Menghentikan auto Alat PR.Social…";
+      } else if (running) {
+        const bits = [];
+        if (Number(surf.opened) > 0) bits.push(Number(surf.opened) + " situs PR Surf dibuka");
+        if (Number(worker.resumed) > 0) bits.push(Number(worker.resumed) + " akun di-resume");
+        if (Number(app.checked) > 0) bits.push("app dicek " + Number(app.checked) + "×");
+        text = "Auto aktif" + (bits.length ? " · " + bits.join(" · ") : " · memantau antrean, akun & aplikasi");
+        if (auto.last_error) text += " · error: " + String(auto.last_error);
+      } else {
+        text = "Auto off — nyalakan untuk buka PR Surf & urus akun otomatis";
+      }
+      note.textContent = text;
+      note.title = text;
+    }
+    ["hubToolsAutoBtn", "toolsAutoToggle"].forEach((id) => {
+      const btn = $(id);
+      if (!btn) return;
+      btn.setAttribute("aria-checked", running ? "true" : "false");
+      btn.disabled = busy || stopping;
+      btn.title = running
+        ? "Matikan auto Alat PR.Social (tanpa konfirmasi)"
+        : "Nyalakan auto: buka resmi PR Surf saat situs berikutnya siap + auto-resume akun Web Worker (butuh konfirmasi)";
+    });
+    ["hubToolsAutoState", "toolsAutoState"].forEach((id) => {
+      const el = $(id);
+      if (el) el.textContent = stopping ? "···" : (running ? "ON" : "OFF");
+    });
+    const card = $("hubToolsCard");
+    if (card) {
+      card.classList.toggle("is-auto-on", running && !stopping);
+      card.classList.toggle("is-auto-stopping", stopping);
+    }
+  }
+
+  async function toggleToolsAuto() {
+    if (state.tools.autoBusy) return;
+    const auto = (state.data && state.data.tools_auto) || state.tools.auto || {};
+    if (auto.running) {
+      state.tools.autoBusy = true;
+      if (state.data) renderActive();
+      try {
+        const res = await api("/api/tools/auto/stop", { method: "POST", body: "{}" });
+        applyToolsAuto(res && res.auto);
+        toast((res && res.message) || "Auto Alat PR.Social dihentikan.", "info");
+      } catch (err) {
+        toast("Gagal menghentikan auto Alat: " + ((err && err.message) ? err.message : String(err)), "error");
+      } finally {
+        state.tools.autoBusy = false;
+        if (state.data) renderActive();
+        pollState();
+      }
+      return;
+    }
+    openConfirm({
+      title: "Nyalakan auto Alat PR.Social?",
+      message: "Auto akan membuka halaman resmi PR Surf di browser kamu saat situs berikutnya siap " +
+        "(kunjungan dan check tetap kamu kerjakan sendiri), me-resume akun Web Worker yang paused " +
+        "setelah jeda, serta memantau status aplikasi secara read-only. Aksi akun memakai konfirmasi " +
+        "yang sama seperti di halaman Alat.",
+      confirmLabel: "Nyalakan auto",
+      confirmIcon: "i-zap",
+      onConfirm: async () => {
+        state.tools.autoBusy = true;
+        if (state.data) renderActive();
+        try {
+          const res = await api("/api/tools/auto/start", {
+            method: "POST",
+            body: JSON.stringify({ confirm: true }),
+          });
+          applyToolsAuto(res && res.auto);
+          toast((res && res.message) || "Auto Alat PR.Social aktif.", "success");
+        } catch (err) {
+          toast("Gagal menyalakan auto Alat: " + ((err && err.message) ? err.message : String(err)), "error");
+        } finally {
+          state.tools.autoBusy = false;
+          if (state.data) renderActive();
+          pollState();
+        }
+      },
+    });
+  }
+
   function renderDashHub(data) {
     if (!$("dashAutomationHub")) return;
     const w = (data && data.worker) || {};
@@ -1647,6 +1759,8 @@
       extNote.textContent = note;
       extNote.title = note + (auto.last_error ? " · error: " + String(auto.last_error) : "");
     }
+
+    renderToolsAuto(data.tools_auto);
   }
 
   function renderDashboard(data) {
@@ -3501,6 +3615,10 @@
     };
     const setHtml = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
 
+    const autoNow = (state.data && state.data.tools_auto)
+      || (snap && snap.auto) || state.tools.auto;
+    renderToolsAuto(autoNow);
+
     const refreshBtn = $("toolsRefreshBtn");
     if (refreshBtn) {
       refreshBtn.disabled = busy;
@@ -3847,6 +3965,7 @@
         state.tools.data = snap;
         state.tools.loaded = true;
         state.tools.error = snap.error || "";
+        if (snap.auto && typeof snap.auto === "object") state.tools.auto = snap.auto;
       }
       if (force && !quiet) {
         if (snap && snap.ok) toast("Alat PR.Social dimuat ulang (read-only)", "success");
@@ -8712,6 +8831,13 @@
           delete copy.platformgen.run.seq;
         }
       }
+      if (copy.tools_auto) {
+        delete copy.tools_auto.next_run_at;
+        const secs = copy.tools_auto.sections;
+        if (secs && typeof secs === "object") {
+          Object.keys(secs).forEach((key) => { delete secs[key].last_run_at; });
+        }
+      }
       return JSON.stringify(copy);
     } catch (e) {
       return String(Date.now());
@@ -9854,6 +9980,10 @@
     ["officialAutoToggle", "hubScrapeToggle"].forEach((id) => {
       const btn = $(id);
       if (btn) btn.addEventListener("click", toggleOfficialAuto);
+    });
+    ["hubToolsAutoBtn", "toolsAutoToggle"].forEach((id) => {
+      const btn = $(id);
+      if (btn) btn.addEventListener("click", toggleToolsAuto);
     });
     if ($("topDiagnoseBtn")) {
       $("topDiagnoseBtn").addEventListener("click", openDiagnoseModal);

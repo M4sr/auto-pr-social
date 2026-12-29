@@ -68,6 +68,7 @@ from .prsocial_tools import (
     fetch_tools_snapshot,
     perform_account_action,
 )
+from .tools_auto import ToolsAutoController
 from .prsocial_wallet import (
     WalletActionError,
     cancel_address as wallet_cancel_address,
@@ -219,6 +220,9 @@ class GuiBackend:
         self._tools_fetch_lock = threading.Lock()
         self._tools_data = None
         self._tools_fetched_at = 0.0
+        # otonomi Alat: buka PR Surf otomatis, kebijakan akun Web Worker,
+        # dan monitor aplikasi (semua aksi akun lewat konfirmasi yang sama)
+        self.tools_auto = ToolsAutoController(self.cfg, emit=self.emit)
 
         # Wallet PR.Social: snapshot read-only + penarikan/alamat terkonfirmasi
         self._wallet_lock = threading.RLock()
@@ -653,24 +657,30 @@ class GuiBackend:
     # Alat PR.Social (/tools): snapshot read-only + aksi Web Worker
     # ------------------------------------------------------------------ #
 
+    def _tools_with_auto(self, snap):
+        """Attach the sanitized auto-controller state to a tools snapshot."""
+        out = snap if isinstance(snap, dict) else {}
+        out["auto"] = self.tools_auto_state()
+        return out
+
     def tools_snapshot(self, refresh=False):
         cache_ttl = 45.0
         with self._tools_lock:
             cached = self._tools_data
             if (cached is not None and not refresh
                     and (time.time() - self._tools_fetched_at) < cache_ttl):
-                return copy.deepcopy(cached)
+                return self._tools_with_auto(copy.deepcopy(cached))
         if not self._tools_fetch_lock.acquire(timeout=25):
             with self._tools_lock:
                 if self._tools_data is not None:
-                    return copy.deepcopy(self._tools_data)
+                    return self._tools_with_auto(copy.deepcopy(self._tools_data))
             raise GuiError("Permintaan Alat PR.Social masih berjalan — coba lagi sebentar.", 503)
         try:
             with self._tools_lock:
                 cached = self._tools_data
                 if (cached is not None and not refresh
                         and (time.time() - self._tools_fetched_at) < cache_ttl):
-                    return copy.deepcopy(cached)
+                    return self._tools_with_auto(copy.deepcopy(cached))
             try:
                 snap = fetch_tools_snapshot(self.cfg, timeout=20)
                 if not isinstance(snap, dict):
@@ -701,13 +711,13 @@ class GuiBackend:
                 stale = copy.deepcopy(cached)
                 stale["stale"] = True
                 stale["warning"] = snap.get("error") or "Refresh gagal — menampilkan data terakhir."
-                return stale
+                return self._tools_with_auto(stale)
             with self._tools_lock:
                 self._tools_data = snap
                 self._tools_fetched_at = time.time()
             out = copy.deepcopy(snap)
             out["stale"] = False
-            return out
+            return self._tools_with_auto(out)
         finally:
             try:
                 self._tools_fetch_lock.release()
@@ -736,6 +746,46 @@ class GuiBackend:
         self.emit(logging.INFO, "Alat PR.Social: aksi Web Worker %s untuk akun #%s lewat GUI" % (
             result.get("action") or action, result.get("id") or account_id))
         return result
+
+    # ------------------------------------------------------------------ #
+    # Alat PR.Social: otonomi (PR Surf buka otomatis + kebijakan akun)
+    # ------------------------------------------------------------------ #
+
+    def tools_auto_start(self, payload):
+        payload = payload if isinstance(payload, dict) else {}
+        try:
+            state = self.tools_auto.start(payload)
+        except Exception as exc:  # noqa: BLE001
+            raise GuiError("Gagal menyalakan auto Alat PR.Social: %s" % str(exc)[:200], 400)
+        opts = state.get("options") or {}
+        self.emit(logging.INFO, "Alat PR.Social: auto aktif — PR Surf buka otomatis=%s, "
+                  "kebijakan akun=%s, monitor aplikasi=%s" % (
+                      bool(opts.get("surf_auto_open", True)),
+                      bool(opts.get("worker_policy", True)),
+                      bool(opts.get("app_monitor", True))))
+        return {
+            "ok": True,
+            "auto": state,
+            "message": "Auto Alat PR.Social aktif — antrean, akun Web Worker & aplikasi dipantau.",
+        }
+
+    def tools_auto_stop(self, payload=None):
+        try:
+            state = self.tools_auto.stop()
+        except Exception as exc:  # noqa: BLE001
+            raise GuiError("Gagal menghentikan auto Alat PR.Social: %s" % str(exc)[:200], 500)
+        self.emit(logging.INFO, "Alat PR.Social: auto dihentikan lewat GUI")
+        return {"ok": True, "auto": state, "message": "Auto Alat PR.Social dihentikan."}
+
+    def tools_auto_state(self):
+        try:
+            return self.tools_auto.state()
+        except Exception as exc:  # noqa: BLE001
+            return {
+                "running": False, "stopping": False, "message": "",
+                "last_error": str(exc)[:200], "sections": {}, "events": [],
+                "options": {}, "policy": {},
+            }
 
     # ------------------------------------------------------------------ #
     # Wallet PR.Social: snapshot read-only + aksi terkonfirmasi
@@ -2544,6 +2594,7 @@ class GuiBackend:
             },
             "official": self.official_payload(),
             "external": self.external_summary(),
+            "tools_auto": self.tools_auto_state(),
             "modes": modes,
             "session_issues": (self.worker.session_issues()
                                if hasattr(self.worker, "session_issues") else []),
@@ -3309,6 +3360,10 @@ class GuiBackend:
         except Exception:  # noqa: BLE001
             pass
         try:
+            self.tools_auto.stop()
+        except Exception:  # noqa: BLE001
+            pass
+        try:
             self.worker.stop()
         except Exception:  # noqa: BLE001
             pass
@@ -3432,6 +3487,9 @@ class GuiHandler(BaseHTTPRequestHandler):
                 refresh = bool(query.get("refresh"))
                 self._send_json({"ok": True, "tools": self.backend.tools_snapshot(refresh=refresh)})
                 return
+            if path == "/api/tools/auto":
+                self._send_json({"ok": True, "auto": self.backend.tools_auto_state()})
+                return
             if path == "/api/wallet/snapshot":
                 query = parse_qs(parsed.query)
                 refresh = bool(query.get("refresh"))
@@ -3509,6 +3567,10 @@ class GuiHandler(BaseHTTPRequestHandler):
                 result = self.backend.external_session_import(payload)
             elif path == "/api/tools/account-action":
                 result = self.backend.tools_account_action(payload)
+            elif path == "/api/tools/auto/start":
+                result = self.backend.tools_auto_start(payload)
+            elif path == "/api/tools/auto/stop":
+                result = self.backend.tools_auto_stop(payload)
             elif path == "/api/wallet/withdraw":
                 result = self.backend.wallet_withdraw(payload)
             elif path == "/api/wallet/address":

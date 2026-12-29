@@ -151,6 +151,18 @@ DEFAULTS = {
         "session_login_timeout_seconds": 300,     # batas waktu login manual jendela browser
     },
 
+    # --- Alat PR.Social (/tools): otonomi read-safe + aksi akun terkonfirmasi ---
+    "tools_auto": {
+        "surf_auto_open": True,                # buka halaman resmi PR Surf saat situs berikutnya siap
+        "surf_poll_seconds": 30,               # jeda cek antrean Jelajah
+        "surf_open_cooldown_seconds": 25,      # jeda minimal antar buka situs (anti-spam tab)
+        "worker_policy": True,                 # kebijakan akun Web Worker otomatis (resume)
+        "worker_poll_seconds": 120,            # jeda cek akun Web Worker
+        "worker_resume_after_seconds": 300,    # tunggu sebelum auto-resume akun yang paused
+        "app_monitor": True,                   # pantau status aplikasi Android / PR Surf app
+        "app_poll_seconds": 300,               # jeda cek aplikasi
+    },
+
     # --- TUI dashboard ---
     "tui": {"refresh_per_second": 4, "feed_lines": 12},
 }

@@ -321,6 +321,7 @@
                 <span class="badge gray" id="hubWorkerBadge">Worker —</span>
                 <span class="badge gray" id="hubScrapeBadge">Scrape —</span>
                 <span class="badge gray" id="hubExtBadge">Worker Web —</span>
+                <span class="badge gray" id="hubToolsBadge">Alat —</span>
               </div>
             </div>
             <div class="dash-hub-grid">
@@ -403,6 +404,27 @@
                     <svg class="icon"><use href="#i-pause"/></svg><span>Hentikan</span>
                   </button>
                   <button class="btn btn-ghost btn-sm hub-ext-open" type="button" data-goto="external" title="Buka halaman Worker Web" aria-label="Buka halaman Worker Web">
+                    <svg class="icon"><use href="#i-arrow"/></svg><span>Detail</span>
+                  </button>
+                </div>
+              </section>
+
+              <section class="hub-card hub-card-tools" id="hubToolsCard" aria-labelledby="hubToolsTitle">
+                <div class="hub-card-head">
+                  <span class="hub-ico tone-green" aria-hidden="true"><svg class="icon"><use href="#i-globe"/></svg></span>
+                  <div class="hub-copy">
+                    <strong id="hubToolsTitle">Alat PR.Social</strong>
+                    <span id="hubToolsNote">Memuat status Alat…</span>
+                  </div>
+                  <span class="badge gray" id="hubToolsAutoBadge">AUTO OFF</span>
+                </div>
+                <div class="hub-tools-row">
+                  <button class="btn btn-soft btn-sm scrape-auto-toggle hub-tools-toggle" id="hubToolsAutoBtn" type="button" role="switch" aria-checked="false" aria-label="Auto Alat PR.Social" title="Nyalakan auto Alat PR.Social (buka PR Surf otomatis + kebijakan akun Web Worker)">
+                    <span class="scrape-auto-label">Auto</span>
+                    <span class="mode-switch" aria-hidden="true"><span class="mode-switch-dot"></span></span>
+                    <span class="scrape-auto-state" id="hubToolsAutoState">OFF</span>
+                  </button>
+                  <button class="btn btn-ghost btn-sm hub-tools-open" type="button" data-goto="tools" title="Buka halaman Alat PR.Social" aria-label="Buka halaman Alat PR.Social">
                     <svg class="icon"><use href="#i-arrow"/></svg><span>Detail</span>
                   </button>
                 </div>
@@ -1194,6 +1216,11 @@
               </div>
             </div>
             <div class="tools-hero-actions">
+              <button class="btn btn-soft btn-sm scrape-auto-toggle tools-auto-toggle" id="toolsAutoToggle" type="button" role="switch" aria-checked="false" aria-label="Auto Alat PR.Social" title="Nyalakan auto Alat PR.Social (buka PR Surf otomatis + kebijakan akun Web Worker)">
+                <span class="scrape-auto-label">Auto</span>
+                <span class="mode-switch" aria-hidden="true"><span class="mode-switch-dot"></span></span>
+                <span class="scrape-auto-state" id="toolsAutoState">OFF</span>
+              </button>
               <button class="btn btn-soft btn-sm" id="toolsRefreshBtn" type="button" title="Ambil ulang data Alat PR.Social (read-only)">
                 <svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span>
               </button>

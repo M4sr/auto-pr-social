@@ -85,6 +85,16 @@
     "interval_seconds": 60,
     "timeout_seconds": 40
   },
+  "tools_auto": {
+    "surf_auto_open": true,
+    "surf_poll_seconds": 30,
+    "surf_open_cooldown_seconds": 25,
+    "worker_policy": true,
+    "worker_poll_seconds": 120,
+    "worker_resume_after_seconds": 300,
+    "app_monitor": true,
+    "app_poll_seconds": 300
+  },
   "registration": {
     "count": 5,
     "site_url": "https://pr.social",

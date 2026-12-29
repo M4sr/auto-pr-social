@@ -109,7 +109,9 @@ Menu:
    utama tanpa pindah menu: status + **Pause/Resume** worker, sakelar mode
    **Batch/Single/Traffic** (sinkron dua arah dengan tabel Mode worker),
    sakelar **Auto scrape** + **Refresh** PR.Social, serta izin live, filter
-   platform/aksi/limit, **Mulai auto**, dan **Hentikan auto** Worker Web.
+   platform/aksi/limit, **Mulai auto**, dan **Hentikan auto** Worker Web, plus
+   kartu **Alat PR.Social** yang menyalakan/mematikan otonomi Alat (PR Surf,
+   Web Worker, aplikasi) dengan sakelar identik di hero halaman Alat.
    Sakelar izin live dan mulai auto tetap memakai dialog konfirmasi yang sama
    dengan halaman Worker Web; stop tidak butuh konfirmasi; pilihan filter
    diingat selama sesi dan pembaruan status langsung mencerminkan state tanpa
@@ -301,6 +303,26 @@ tanpa membocorkan cookie ke state/log; tanpa sesi, katalog tetap berfungsi penuh
 **Alat PR.Social (`/tools`, menu Alat):** menu baru untuk memantau halaman resmi `https://pr.social/tools` tanpa membuka browser. Snapshot diambil **read-only** dari endpoint cabinet resmi (`/api/cabinet/tools?z=<offset>`, fallback `/api/cabinet/surfing`) memakai sesi web PR.Social yang tersimpan, di-cache 45 detik di backend, dan bisa di-refresh manual (`GET /api/tools/snapshot?refresh=1`). Data yang ditampilkan mencakup antrean **Jelajah / PR Surf** (status, kunjungan hari ini, situs menunggu, batas per jam/hari, berikutnya, riwayat 14 hari), **Web Worker Telegram** (tugas tersedia, bagian reward, level & batas, rata-rata bayaran per aksi, akun tertaut, penghasilan), serta status **aplikasi Android** PR Worker & PR Surf. Semua angka/parsing memakai whitelist ketat: nomor telepon disamarkan (`••••1234`), email/username mentah, token, cookie, pesan, dan field sensitif lain tidak pernah dikembalikan ke frontend/log. Tautan hanya `http(s)`; `https://pr.social/tools` dan `https://pr.social/surf/view?z=<offset>` dibuka di tab baru.
 
 Aksi yang tersedia hanya aksi akun Web Worker resmi (**jeda** `pause`, **lanjutkan** `resume`, **putuskan** `disconnect` → endpoint `withdraw`, **hapus** `remove`) dan hanya muncul jika backend mengizinkan (`can_stop`/`can_resume`/`can_disconnect`/`can_remove`). Setiap aksi selalu membuka dialog konfirmasi di UI dan endpoint `POST /api/tools/account-action` menolak request tanpa `confirm: true`; error server dipetakan ke pesan aman tanpa membocorkan detail mentah. **Yang tetap manual di situs/app resmi:** menjalankan kunjungan Jelajah/PR Surf di browser sendiri, menambah akun Telegram (login ponsel/2FA atau unggah sesi), dan memasang aplikasi Android. Menu ini tidak mencoba melewati pemeriksaan anti-bot atau verifikasi PR.Social, dan tidak menyimpan password/OTP/sesi Telegram.
+
+**Otonomi Alat (`tools_auto`, sakelar Auto di hub Dashboard & hero Alat):** satu
+loop background (`prsocial/tools_auto.py`) menghidupkan tiga bagian sekaligus —
+(1) **Jelajah / PR Surf**: antrean resmi dipantau read-only dan halaman resmi
+`https://pr.social/surf/view?z=<offset>` dibuka di browser default saat situs
+berikutnya siap (`surf_auto_open`, jeda `surf_open_cooldown_seconds` anti-spam
+tab, buka ulang hanya setelah antrean benar-benar maju atau jeda perpanjang);
+kunjungan dan setiap check manusia **tetap dikerjakan pengguna**, tidak ada
+otomasi/check yang dipalsukan. (2) **Web Worker Telegram**: kebijakan kecil
+`worker_policy` me-resume akun `paused` yang bisa di-resume (`can_resume`)
+setelah `worker_resume_after_seconds` lewat, memakai aksi akun resmi yang sama
+(`perform_account_action`, confirm internal) dan mencatat event per akun; akun
+`needs_login` hanya dilaporkan, tidak diperbaiki otomatis. (3) **Aplikasi
+Android / PR Surf app**: monitor read-only (`app_monitor`) yang melaporkan
+perubahan versi, aplikasi nonaktif, dan perangkat mencapai batas. Start wajib
+`confirm: true` (`POST /api/tools/auto/start`), stop tanpa konfirmasi
+(`POST /api/tools/auto/stop`), status read-only di `GET /api/tools/auto` dan
+ikut terkirim di `/api/state` + snapshot Alat (`auto`). Semua event/state hanya
+agregat aman (domain, jumlah, pesan pendek) — token, cookie, email, dan nomor
+telepon tidak pernah masuk state/log.
 
 **Penarikan / Wallet PR.Social (menu Penarikan):** halaman untuk memantau saldo dan menarik dana dari Wallet PR.Social lewat sesi web yang tersimpan. Snapshot diambil **read-only** dari endpoint cabinet resmi (`GET /api/cabinet/wallet` dan `GET /api/cabinet/wallet/list?type=pay`), di-cache 20 detik di backend dengan stale fallback, dan bisa di-refresh manual (`GET /api/wallet/snapshot?refresh=1`). UI memisahkan dengan jelas **total saldo** vs **bisa ditarik**, merinci dana yang ditahan (`card_locked`, `promo_locked`, `sw_held`, `fresh_hold` beserta rincian per hari/username tersamar), menampilkan gate penarikan (akun dibatasi, penarikan dijeda, email belum terverifikasi, cooldown, batas antrean `wait_max`, saldo bebas di bawah minimum), serta minimum/biaya per metode sesuai aturan resmi. Alamat payout, email, kode verifikasi, dan cookie **tidak pernah** dikembalikan mentah ke frontend/log — alamat disamarkan (`0xab12…cd34`, kartu `•••• 1234`) dan server membaca alamat tersimpan langsung dari Wallet PR.Social saat konfirmasi.
 
@@ -583,6 +605,11 @@ Kunci penting (contoh lengkap di `config.example.json`):
   "notify": { "telegram": { "enabled": true, "bot_token": "123:ABC", "chat_id": "123" },
               "on_settle_above": 0.05 },
   "prsocial_scrape": { "enabled": true, "interval_seconds": 60, "timeout_seconds": 40 },
+  "tools_auto": {                                  // otonomi Alat PR.Social (lihat menu Alat)
+    "surf_auto_open": true, "surf_poll_seconds": 30, "surf_open_cooldown_seconds": 25,
+    "worker_policy": true, "worker_poll_seconds": 120, "worker_resume_after_seconds": 300,
+    "app_monitor": true, "app_poll_seconds": 300
+  },
   "gui": { "feed_lines": 200 },
   "tui": { "refresh_per_second": 4, "feed_lines": 12 }
 }
@@ -609,6 +636,7 @@ prsocial/
 ├── platform_signup.py # auto-daftar platform: Playwright + adapter + IMAP OTP + captcha/stop
 ├── prsocial_scrape.py # scrape read-only angka resmi Worker PR.Social (Playwright + fallback Cabinet API)
 ├── prsocial_tools.py  # snapshot read-only PR.Social /tools + aksi akun Web Worker terkonfirmasi (whitelist ketat)
+├── tools_auto.py      # otonomi Alat: buka PR Surf resmi, kebijakan resume akun Web Worker, monitor aplikasi
 ├── prsocial_wallet.py # snapshot read-only Wallet PR.Social + penarikan/alamat payout terkonfirmasi (masking ketat)
 ├── gui.py         # backend GUI: FeedHandler, GuiBackend, HTTP server, live platform sync, launcher
 ├── web/           # SPA GUI: index.html, app.css, app.js + platforms.js (ikon katalog, tanpa dependensi)
