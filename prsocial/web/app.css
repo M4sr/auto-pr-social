@@ -6910,8 +6910,8 @@ html.lite .ext-auto-line { background-image: none !important; }
     gap: 3px; width: 100%;
   }
   #view-external .ext-simple-metrics > span {
-    display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
-    flex: none; min-width: 0; gap: 1px; padding: 4px 6px; border-radius: 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; flex: none; min-width: 0; gap: 1px; padding: 4px 6px; border-radius: 8px;
     font-size: 7.6px; letter-spacing: 0.1px; white-space: nowrap; overflow: hidden;
   }
   #view-external .ext-simple-metrics > span b {
@@ -6956,7 +6956,8 @@ html.lite .ext-auto-line { background-image: none !important; }
   }
   #view-external .ext-sessions-grid { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
   #view-external .ext-session-card {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "top actions";
+    display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    grid-template-areas: "top actions";
     align-items: center; gap: 0 6px; padding: 5px 7px; border-radius: 9px; min-height: 0;
   }
   #view-external .ext-session-sub { display: none; }
@@ -6973,11 +6974,11 @@ html.lite .ext-auto-line { background-image: none !important; }
   #view-external .ext-session-top .badge { font-size: 7px; padding: 1px 5px; }
   #view-external .ext-session-actions,
   #view-external .ext-session-actions:has(.js-ext-clear) {
-    gap: 3px; flex-wrap: nowrap; justify-content: flex-end;
+    gap: 2px; flex-wrap: nowrap; justify-content: stretch; width: 100%;
   }
   #view-external .ext-session-actions .btn,
   #view-external .ext-session-actions:has(.js-ext-clear) .btn:first-child {
-    flex: 0 0 auto; min-height: 26px; padding: 4px 6px; font-size: 8.8px; gap: 0;
+    flex: 1 1 auto; min-width: 0; min-height: 26px; padding: 4px 5px; font-size: 8.8px; gap: 0;
     border-radius: 7px; white-space: nowrap;
   }
   #view-external .ext-session-actions .btn .icon { display: none; }
@@ -7205,12 +7206,12 @@ html.lite .ext-auto-line { background-image: none !important; }
     min-height: 32px; padding: 6px 10px; font-size: 9.4px; border-radius: 8px;
   }
 }
-@media (max-width: 360px) {
+@media (max-width: 384px) {
   #view-external .ext-session-card {
     grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "actions"; row-gap: 3px;
   }
   #view-external .ext-session-actions,
-  #view-external .ext-session-actions:has(.js-ext-clear) { justify-content: flex-start; flex-wrap: wrap; }
+  #view-external .ext-session-actions:has(.js-ext-clear) { justify-content: stretch; flex-wrap: nowrap; }
 }
 @media (max-width: 350px) {
   #view-external .ext-simple-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
