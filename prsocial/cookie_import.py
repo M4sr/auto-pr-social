@@ -31,6 +31,32 @@ from .instagram_executor import (
 log = logging.getLogger("prsocial.cookie_import")
 
 _USERNAME_RE = re.compile(r"^[a-z0-9._]{1,30}$")
+_TERMUX_MOBILE_UA = (
+    "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
+)
+_TERMUX_LOGIN_VIEWPORT = {"width": 390, "height": 640}
+
+
+def _login_context_options(termux=False):
+    """Browser context options for manual IG login, mobile-sized on Termux X11."""
+    if termux:
+        return {
+            "viewport": dict(_TERMUX_LOGIN_VIEWPORT),
+            "screen": dict(_TERMUX_LOGIN_VIEWPORT),
+            "locale": "en-US",
+            "user_agent": _TERMUX_MOBILE_UA,
+            "is_mobile": True,
+            "has_touch": True,
+            "device_scale_factor": 1,
+            "extra_http_headers": {"Accept-Language": "en-US,en;q=0.9"},
+        }
+    return {
+        "viewport": {"width": 1366, "height": 900},
+        "locale": "en-US",
+        "user_agent": DEFAULT_USER_AGENT,
+        "extra_http_headers": {"Accept-Language": "en-US,en;q=0.9"},
+    }
 _NON_PROFILE_PATHS = {
     "about", "accounts", "api", "auth_platform", "challenge", "developer",
     "direct", "emails", "explore", "help", "legal", "popular", "press",
@@ -455,7 +481,8 @@ def interactive_instagram_login(cfg, username, session_dir=None, timeout=300,
         return {"ok": False, "error": "Playwright belum terpasang: %s" % str(exc)[:160],
                 "session_file": None}
 
-    if is_termux():
+    termux = is_termux()
+    if termux:
         info = browser_runtime_info()
         if not info.get("playwright") or not info.get("chromium"):
             return {"ok": False,
@@ -488,11 +515,7 @@ def interactive_instagram_login(cfg, username, session_dir=None, timeout=300,
             context = None
             try:
                 context = browser.new_context(
-                    viewport={"width": 1366, "height": 900},
-                    locale="en-US",
-                    user_agent=DEFAULT_USER_AGENT,
-                    extra_http_headers={"Accept-Language": "en-US,en;q=0.9"},
-                )
+                    **_login_context_options(termux))
                 page = context.new_page()
                 try:
                     page.goto("https://www.instagram.com/accounts/login/?hl=en",

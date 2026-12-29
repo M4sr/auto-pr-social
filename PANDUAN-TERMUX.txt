@@ -293,6 +293,10 @@ Hentikan server dulu dengan Ctrl+C, lalu jalankan:
      5) Buka GUI di Chrome HP → Akun Sosial → Perbarui Cookie.
         BARU setelah itu jendela Chromium muncul di layar Termux:X11 dan
         menampilkan halaman login Instagram.
+     Ukuran layar:
+       • Di Termux, jendela login Perbarui Cookie otomatis memakai tampilan mobile
+         390×640 (user-agent Android + touch) supaya muat di Termux:X11 dan tidak
+         terpotong. Restart server setelah update kode supaya pengaturan ini aktif.
      Kontrol di layar Termux:X11:
        • Ketuk/sentuh = klik
        • Tombol Back atau keyboard tambahan (Preferences → Show additional keyboard)

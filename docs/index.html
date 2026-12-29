@@ -984,6 +984,7 @@ export DISPLAY=:0</code></pre>
                 <li>Di sesi Termux yang sama (setelah <code>export DISPLAY=:0</code>), restart server: <code>bash scripts/termux-start.sh</code>. Pastikan <code>echo $DISPLAY</code> menampilkan <code>:0</code>.</li>
                 <li>Buka GUI di Chrome HP → <strong>Akun Sosial</strong> → <strong>Perbarui Cookie</strong>. Baru setelah itu jendela Chromium muncul di layar Termux:X11 dan menampilkan halaman login Instagram.</li>
               </ol>
+              <p><strong>Ukuran layar:</strong> di Termux, jendela login <strong>Perbarui Cookie</strong> otomatis memakai tampilan mobile <code>390×640</code> (user-agent Android + touch) supaya muat di layar Termux:X11 dan tidak terpotong. Pastikan server sudah di-restart setelah update kode.</p>
               <p><strong>Kontrol di layar Termux:X11:</strong> sentuh/ketuk = klik; tombol Back atau keyboard tambahan (aktifkan lewat <em>Preferences → Show additional keyboard</em>) untuk mengetik; geser dua jari untuk scroll. Kalau layar tetap hitam setelah Chromium diluncurkan, coba jalankan ulang layar X dengan <code>termux-x11 :0 -legacy-drawing &amp;</code>.</p>
               <p><code>termux-x11 :0 &amp;</code> harus tetap berjalan selama login. Kalau HP restart, ulangi langkah 2–4.</p>
             </div>
