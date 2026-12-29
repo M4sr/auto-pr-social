@@ -1,0 +1,16 @@
+config.json
+state.json
+state.json.tmp
+state.json.corrupt
+registered_accounts.json
+sessions/
+emails.txt
+__pycache__/
+*.pyc
+.venv/
+external_state.json
+external_state.json.*
+generated_platform_accounts.json
+*.log
+.env
+.DS_Store

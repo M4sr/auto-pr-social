@@ -1,0 +1,138 @@
+{
+  "api_token": "prsa_REPLACE_WITH_YOUR_KEY",
+  "base_url": "https://api.pr.social/api/v1",
+  "requests_per_minute": 55,
+  "timeout_seconds": 30,
+  "log_level": "INFO",
+  "mode": "all",
+  "state_file": "state.json",
+  "accounts": {
+    "disabled": []
+  },
+  "program": {
+    "code": "",
+    "version": ""
+  },
+  "batch": {
+    "enabled": true,
+    "count": 25,
+    "poll_interval_seconds": 30,
+    "service_ids": [],
+    "exclude_platforms": [],
+    "strategy": "round_robin"
+  },
+  "single": {
+    "enabled": true,
+    "accounts": [],
+    "explicit_selection": false,
+    "service_ids": [],
+    "poll_interval_seconds": 20
+  },
+  "traffic": {
+    "enabled": true,
+    "service_ids": [],
+    "max_orders_per_cycle": 5,
+    "max_visits_per_order": 100,
+    "dwell_extra_seconds": 0,
+    "poll_interval_seconds": 60
+  },
+  "executor": {
+    "mode": "auto",
+    "auto_ack_delay_seconds": 3,
+    "instagram": {
+      "session_dir": "sessions",
+      "headless": true,
+      "action_timeout_seconds": 25,
+      "post_action_delay_seconds": 1.5,
+      "target_cooldown_seconds": 1800,
+      "user_agent": ""
+    }
+  },
+  "goal": {
+    "daily_usd": 0,
+    "action": "notify"
+  },
+  "external": {
+    "enabled": true,
+    "mode": "dry_run",
+    "state_file": "external_state.json",
+    "session_dir": "sessions",
+    "platforms": [
+      "github",
+      "twitter",
+      "tiktok",
+      "telegram"
+    ],
+    "max_tasks_per_platform": 0,
+    "min_reward": 0.0,
+    "timeout_seconds": 20,
+    "allow_live_actions": false,
+    "live_max_tasks_per_run": 0,
+    "live_delay_seconds": 6.0,
+    "live_verify_attempts": 4,
+    "live_verify_max_wait_seconds": 60,
+    "live_action_timeout_seconds": 60,
+    "live_headless": true,
+    "live_retry_minutes": 30,
+    "auto_interval_seconds": 30,
+    "auto_error_backoff_seconds": 90,
+    "auto_confirm_pending": true,
+    "tasks_auto_refresh_seconds": 60,
+    "session_login_timeout_seconds": 300
+  },
+  "prsocial_scrape": {
+    "enabled": true,
+    "interval_seconds": 60,
+    "timeout_seconds": 40
+  },
+  "registration": {
+    "count": 5,
+    "site_url": "https://pr.social",
+    "username_prefix": "user",
+    "password_length": 16,
+    "email_mode": "alias",
+    "email_base": "",
+    "email_plus_prefix": "prs",
+    "email_domain": "",
+    "email_list_file": "emails.txt",
+    "referral_code": "",
+    "captcha": "browser",
+    "cf_token": "",
+    "fingerprint": "",
+    "browser_headless": true,
+    "browser_timeout_seconds": 120,
+    "verify": "none",
+    "imap": {
+      "host": "",
+      "port": 993,
+      "user": "",
+      "password": ""
+    },
+    "imap_timeout": 180,
+    "claim_api_key": true,
+    "claim_request_support": false,
+    "claim_unverified": true,
+    "claim_overwrite_config": false,
+    "claim_support_message": "",
+    "session_dir": "sessions",
+    "delay_seconds": 5,
+    "output": "registered_accounts.json",
+    "platform_output": "generated_platform_accounts.json"
+  },
+  "notify": {
+    "telegram": {
+      "enabled": false,
+      "bot_token": "",
+      "chat_id": ""
+    },
+    "on_start": true,
+    "on_settle_above": 0
+  },
+  "gui": {
+    "feed_lines": 200
+  },
+  "tui": {
+    "refresh_per_second": 4,
+    "feed_lines": 12
+  }
+}

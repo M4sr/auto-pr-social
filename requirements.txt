@@ -1,0 +1,19 @@
+# auto-pr-social — dependensi opsional (core + GUI tetap stdlib-only, Python 3.8+)
+#
+# GUI (`gui`, default) — tanpa dependensi tambahan (stdlib HTTP server + HTML/CSS/JS).
+# Jendela aplikasi Chromium memakai Playwright Chromium bila tersedia; jika tidak,
+# otomatis fallback ke browser default.
+#
+# Auto-registrasi via browser + Generate Akun di GUI (registration.captcha="browser"):
+# Di Linux/macOS/Windows: pip install playwright && playwright install chromium
+# Di Termux/Android JANGAN pakai wheel Playwright PyPI (Node/Chromium glibc tidak
+# bisa jalan); pakai paket Termux: pkg install x11-repo && pkg install chromium nodejs python-playwright
+playwright>=1.40
+#
+# TUI dashboard legacy (perintah `tui`):
+rich>=13.0
+#
+# Executor platform custom (opsional, lihat README):
+# instagrapi
+# telethon
+# (Executor Instagram bawaan memakai Playwright + sesi login `ig-login`)

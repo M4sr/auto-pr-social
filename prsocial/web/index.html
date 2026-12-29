@@ -1,0 +1,2711 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#060a14">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/static/icon-192.png">
+  <title>PR.Social Studio — auto-pr-social</title>
+  <script>(function(){try{var on=localStorage.getItem("prs.lite")!=="0";document.documentElement.classList.toggle("lite",on);}catch(e){document.documentElement.classList.add("lite");}})();</script>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='6' y1='4' x2='42' y2='44' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%231a1446'/%3E%3Cstop offset='.52' stop-color='%230c1735'/%3E%3Cstop offset='1' stop-color='%23051f2b'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='14' y1='11' x2='34' y2='37' gradientUnits='userSpaceOnUse'%3E%3Cstop stop-color='%23ffffff'/%3E%3Cstop offset='.45' stop-color='%23a5b4fc'/%3E%3Cstop offset='.78' stop-color='%2338bdf8'/%3E%3Cstop offset='1' stop-color='%23f0abfc'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M14 2h20l12 12v20L34 46H14L2 34V14z' fill='url(%23g)' stroke='%237c8cf8' stroke-width='2'/%3E%3Cpath d='M24 8.5L37 15.5V30.5L24 39.5L11 30.5V15.5z' fill='none' stroke='%2367e8f9' stroke-opacity='.55' stroke-width='1.4'/%3E%3Cpath d='M29.5 13.5L16.5 25.8h6.7l-4.7 8.7L32 21.2h-6.9z' fill='url(%23b)'/%3E%3Ccircle cx='36.5' cy='12.5' r='1.7' fill='%2367e8f9'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-tasks" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.8"/><path d="M7 9h10M7 13h6M7 17h4"/></symbol>
+    <symbol id="i-orders" viewBox="0 0 24 24"><path d="M8 6h11M8 12h11M8 18h11"/><circle cx="4" cy="6" r="1.2"/><circle cx="4" cy="12" r="1.2"/><circle cx="4" cy="18" r="1.2"/></symbol>
+    <symbol id="i-wand" viewBox="0 0 24 24"><path d="M15 4V2M15 10V8M11 6H9M21 6h-2M18.5 3.5l-1.4 1.4M18.5 8.5l-1.4-1.4M11.5 8.5l1.4-1.4"/><path d="M3 21l11-11 3 3L6 24z" transform="translate(0 -3)"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-.9.7-1.7 1.2-1.7 2.7"/><circle cx="12" cy="17.2" r=".7" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v5h-5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1.2 1.2"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1.2-1.2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M5 7l5 5-5 5M12 17h7"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9.5 17h-19z"/><path d="M12 9v5"/><circle cx="12" cy="17" r=".7" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol>
+    <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.7A9.5 9.5 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.8M6.4 6.9A17 17 0 0 0 2.5 12s3.5 6.5 9.5 6.5a9 9 0 0 0 3.7-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18M10 13v2h4v-2"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/><path d="M5 15l.6 1.6L7 17l-1.4.6L5 19l-.6-1.4L3 17l1.4-.4z"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5M3 17.5l9 5 9-5"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M14 4c3.5 0 6 2.5 6 6 0 3.2-2.2 6.4-6 9l-3 2v-4l-3-3H4l2-3c2.6-3.8 5.8-7 8-7z"/><circle cx="14.5" cy="9.5" r="1.5"/><path d="M6 16c-1.5.6-2.4 1.8-2.5 4 2.2-.1 3.4-1 4-2.5"/></symbol>
+    <symbol id="i-user-plus" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2.5 21v-1.5A4.5 4.5 0 0 1 7 15h4a4.5 4.5 0 0 1 4.5 4.5V21"/><path d="M19 8v6M16 11h6"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><circle cx="17.5" cy="17.5" r="3.5"/></symbol>
+    <symbol id="i-server" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01M11 7.5h6M11 16.5h6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r=".8" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 5 14L17 12h4"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 7.5l3 3"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+  </svg>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-label="PR.Social Studio">
+          <span class="brand-orbit" aria-hidden="true"></span>
+          <span class="brand-plate" aria-hidden="true">
+            <span class="brand-sheen"></span>
+            <svg class="brand-emblem" viewBox="0 0 48 48" aria-hidden="true">
+              <defs>
+                <linearGradient id="prsBolt" x1="14" y1="11" x2="34" y2="37" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#ffffff"/>
+                  <stop offset="0.42" stop-color="#a5b4fc"/>
+                  <stop offset="0.74" stop-color="#38bdf8"/>
+                  <stop offset="1" stop-color="#f0abfc"/>
+                </linearGradient>
+                <linearGradient id="prsCrest" x1="8" y1="6" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+                  <stop offset="0" stop-color="#67e8f9"/>
+                  <stop offset="0.5" stop-color="#818cf8"/>
+                  <stop offset="1" stop-color="#f0abfc"/>
+                </linearGradient>
+              </defs>
+              <path d="M12 11.5L16.5 8.5H21" fill="none" stroke="#67e8f9" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M36 36.5L31.5 39.5H27" fill="none" stroke="#67e8f9" stroke-width="1.7" stroke-linecap="round"/>
+              <path d="M24 8.5L37 15.5V30.5L24 39.5L11 30.5V15.5Z" fill="rgba(10,16,38,0.55)" stroke="url(#prsCrest)" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M24 8.5V13" stroke="rgba(103,232,249,0.55)" stroke-width="1.2" stroke-linecap="round"/>
+              <path d="M29.5 13.5L16.5 25.8H23.2L18.5 34.5L32 21.2H25.1Z" fill="url(#prsBolt)"/>
+              <path d="M33.5 9.5L31.2 14" fill="none" stroke="#f0abfc" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="36.5" cy="12.5" r="1.7" fill="#67e8f9"/>
+              <path d="M9.5 23.5H13" stroke="#a5b4fc" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </div>
+        <div class="brand-text">
+          <strong>PR.Social <span class="brand-spark">Studio</span></strong>
+          <span>Automation command deck</span>
+        </div>
+      </div>
+
+      <div class="nav-label">Workspace</div>
+      <nav class="nav" aria-label="Menu utama">
+        <button class="nav-item active" data-view="dashboard" type="button" title="Dashboard — earnings &amp; worker">
+          <span class="nav-ico"><svg class="icon"><use href="#i-dashboard"/></svg></span>
+          <span class="nav-copy"><strong data-short="Dashboard">Dashboard</strong><small>Earnings &amp; worker</small></span>
+          <span class="nav-badge nav-badge-live" aria-hidden="true"><span class="pulse"></span></span>
+        </button>
+        <button class="nav-item" data-view="accounts" type="button" title="Akun Sosial — link &amp; kelola akun">
+          <span class="nav-ico"><svg class="icon"><use href="#i-users"/></svg></span>
+          <span class="nav-copy"><strong data-short="Akun">Akun Sosial</strong><small>Link &amp; kelola akun</small></span>
+          <span class="nav-badge" id="navBadgeAccounts" title="Akun aktif">0</span>
+        </button>
+        <button class="nav-item" data-view="tasks" type="button" title="Tugas Saya — order &amp; status pengerjaan">
+          <span class="nav-ico"><svg class="icon"><use href="#i-orders"/></svg></span>
+          <span class="nav-copy"><strong data-short="Tugas">Tugas Saya</strong><small>Order &amp; status pengerjaan</small></span>
+          <span class="nav-badge tone-amber" id="navBadgeTasks" title="Tugas on check">0</span>
+        </button>
+        <button class="nav-item" data-view="services" type="button" title="Tugas &amp; Layanan — order &amp; platform live">
+          <span class="nav-ico"><svg class="icon"><use href="#i-tasks"/></svg></span>
+          <span class="nav-copy"><strong data-short="Layanan">Tugas &amp; Layanan</strong><small>Order &amp; platform live</small></span>
+          <span class="nav-badge tone-cyan" id="navBadgeServices" title="Layanan dengan order tersedia">0</span>
+        </button>
+        <div class="nav-group" id="navGenerateGroup">
+          <div class="nav-parent-row">
+            <button class="nav-item nav-parent" data-view="generate" id="navGenerate" type="button" aria-controls="navGenerateSub" title="Generate Akun — PR.SOCIAL &amp; platform">
+              <span class="nav-ico"><svg class="icon"><use href="#i-wand"/></svg></span>
+              <span class="nav-copy"><strong data-short="Generate">Generate Akun</strong><small>PR.SOCIAL &amp; platform</small></span>
+            </button>
+            <button class="nav-toggle" id="navGenerateToggle" type="button" aria-expanded="true" aria-controls="navGenerateSub" aria-label="Tutup submenu Generate Akun" title="Tutup submenu Generate Akun">
+              <svg class="icon nav-chevron"><use href="#i-chevron-down"/></svg>
+            </button>
+          </div>
+          <div class="nav-sub" id="navGenerateSub">
+            <button class="nav-subitem active" type="button" data-gentab="prsocial"><span class="nav-sub-dot"></span>Akun PR.SOCIAL</button>
+            <button class="nav-subitem" type="button" data-gentab="platform"><span class="nav-sub-dot"></span>Akun Platform</button>
+          </div>
+        </div>
+        <div class="nav-ext-label">Eksperimental</div>
+        <button class="nav-item" data-view="external" type="button" title="Worker Web — tugas eksternal non-IG (eksperimental, read-only &amp; dry-run)">
+          <span class="nav-ico"><svg class="icon"><use href="#i-globe"/></svg></span>
+          <span class="nav-copy"><strong data-short="Web">Worker Web</strong><small>Tugas non-IG · eksperimental</small></span>
+          <span class="nav-badge tone-purple" id="navBadgeExternal" title="Tugas web ditemukan (eksperimental)">0</span>
+        </button>
+        <button class="nav-item" data-view="tools" type="button" title="Alat PR.Social — Jelajah, Web Worker &amp; aplikasi Android">
+          <span class="nav-ico"><svg class="icon"><use href="#i-tools"/></svg></span>
+          <span class="nav-copy"><strong data-short="Alat">Alat</strong><small>PR.Social Tools</small></span>
+        </button>
+        <button class="nav-item" data-view="help" type="button" title="Bantuan — panduan &amp; info">
+          <span class="nav-ico"><svg class="icon"><use href="#i-help"/></svg></span>
+          <span class="nav-copy"><strong data-short="Bantuan">Bantuan</strong><small>Panduan &amp; info</small></span>
+        </button>
+      </nav>
+
+      <div class="side-bottom">
+        <div class="side-tools-head">
+          <button class="side-tools-toggle" id="sideToolsToggle" type="button" aria-expanded="true" aria-controls="sideToolsPanel" title="Sembunyikan alat cepat">
+            <span class="nav-label nav-label-tools">Alat cepat</span>
+            <span class="side-tools-meta">
+              <span class="side-tools-count">3</span>
+              <svg class="icon side-tools-chevron"><use href="#i-chevron-down"/></svg>
+            </span>
+          </button>
+        </div>
+        <div class="side-tools" id="sideToolsPanel">
+          <button class="side-tool" id="sideSyncPlatforms" type="button" title="Sinkronkan daftar platform PR.Social">
+            <span class="side-tool-ico tone-cyan"><svg class="icon"><use href="#i-layers"/></svg></span>
+            <span class="side-tool-copy"><strong>Sync platform</strong><small>Segarkan jaringan live</small></span>
+          </button>
+          <button class="side-tool" id="sideRefreshServices" type="button" title="Ambil ulang daftar layanan API">
+            <span class="side-tool-ico tone-indigo"><svg class="icon"><use href="#i-refresh"/></svg></span>
+            <span class="side-tool-copy"><strong>Refresh layanan</strong><small>Stok order terbaru</small></span>
+          </button>
+          <a class="side-tool" href="https://pr.social/worker/history" target="_blank" rel="noopener noreferrer" title="Buka riwayat worker di PR.Social">
+            <span class="side-tool-ico tone-green"><svg class="icon"><use href="#i-external"/></svg></span>
+            <span class="side-tool-copy"><strong>Riwayat PR.Social</strong><small>Buka di tab baru</small></span>
+          </a>
+        </div>
+
+        <div class="side-card" id="sideStatusCard">
+          <div class="side-card-top">
+            <span class="status-dot" id="sideStatusDot"></span>
+            <div>
+              <div class="side-card-title" id="sideStatusText">Menghubungkan…</div>
+              <div class="side-card-sub"><span id="sideMode">mode —</span> · <span id="sideUptime">00:00:00</span></div>
+            </div>
+          </div>
+          <div class="side-mini">
+            <div><span>Token</span><strong id="sideToken">—</strong></div>
+            <div title="Cair langsung hari ini (settlement instan API) — saldo resmi di PR.Social"><span>Cair langsung</span><strong id="sideToday">$0.0000</strong></div>
+            <div><span>On check</span><strong id="sideCheck">0</strong></div>
+            <div><span>Akun aktif</span><strong id="sideAccounts">0</strong></div>
+          </div>
+          <button class="btn btn-soft btn-sm full" id="sidePauseBtn" type="button">
+            <svg class="icon"><use href="#i-pause"/></svg><span>Pause worker</span>
+          </button>
+        </div>
+
+        <div class="side-foot">
+          <button class="side-quit" id="quitBtn" type="button" title="Keluar aplikasi (Esc untuk menutup dialog)">
+            <svg class="icon"><use href="#i-power"/></svg><span>Keluar</span>
+          </button>
+          <div class="side-version" id="sideVersion">auto-pr-social</div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <div class="eyebrow top-eyebrow"><span class="crumb-root">PR.Social Studio</span><span class="crumb-sep">/</span><span id="topBreadcrumb">Dashboard</span></div>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="pageSubtitle">Ringkasan worker &amp; earnings</p>
+        </div>
+        <div class="topbar-actions">
+          <button class="top-quick lite-toggle" id="liteToggle" type="button" aria-pressed="true" title="Mode ringan aktif — klik untuk mematikan efek berat">
+            <svg class="icon"><use href="#i-zap"/></svg>
+            <span>Mode ringan</span>
+          </button>
+          <button class="top-quick" id="topRefreshPlatformsBtn" type="button" title="Sinkronkan daftar platform PR.Social">
+            <svg class="icon"><use href="#i-layers"/></svg>
+            <span>Sync platform</span>
+          </button>
+          <button class="top-quick" id="topDiagnoseBtn" type="button" title="Diagnosa — analisa kesehatan sistem, worker & akun">
+            <svg class="icon"><use href="#i-activity"/></svg>
+            <span>Diagnosa</span>
+          </button>
+          <div class="status-pill" id="statusPill" role="status" aria-live="polite">
+            <span class="status-dot" id="topStatusDot"></span>
+            <span id="topStatusText">Connecting…</span>
+          </div>
+          <button class="btn btn-ghost btn-icon-only top-pause" id="topPauseBtn" type="button" title="Pause / resume worker" aria-label="Pause / resume worker">
+            <svg class="icon"><use href="#i-pause"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="page-loading" id="pageLoading" role="status" aria-live="polite" aria-hidden="true">
+        <div class="page-loading-pill">
+          <span class="page-loading-spinner" aria-hidden="true"></span>
+          <span class="page-loading-copy">
+            <strong id="pageLoadingText">Memuat…</strong>
+            <span class="page-loading-track" aria-hidden="true"><span class="page-loading-bar"></span></span>
+          </span>
+        </div>
+      </div>
+
+      <div class="content">
+        <!-- ================= DASHBOARD ================= -->
+        <section class="view active" id="view-dashboard">
+          <div class="alert alert-warning hidden" id="tokenAlert">
+            <svg class="icon"><use href="#i-alert"/></svg>
+            <div class="alert-body">
+              <strong>API key belum diatur.</strong>
+              <span>Isi token di config atau generate akun baru untuk mendapatkan API key otomatis.</span>
+            </div>
+            <button class="btn btn-soft btn-sm" data-goto="generate" type="button">Buka Generate</button>
+          </div>
+
+          <div class="alert alert-danger hidden" id="sessionAlert">
+            <svg class="icon"><use href="#i-alert"/></svg>
+            <div class="alert-body">
+              <strong>Sesi Instagram kedaluwarsa/ditolak.</strong>
+              <span id="sessionAlertText"></span>
+            </div>
+            <div class="alert-actions" id="sessionAlertActions"></div>
+          </div>
+
+          <div class="card control-card hero-deck">
+            <div class="hero-glow"></div>
+            <div class="control-main">
+              <div class="eyebrow">Worker control</div>
+              <div class="control-status">
+                <span class="status-dot large" id="dashStatusDot"></span>
+                <span id="dashStatusText">Menghubungkan…</span>
+                <button class="earnings-sim-btn" id="earningsSimBtn" type="button" aria-haspopup="dialog" aria-controls="modalEarningsSim" aria-expanded="false" aria-label="Pengaturan data penghasilan" title="Pengaturan data penghasilan">
+                  <svg class="icon"><use href="#i-settings"/></svg>
+                </button>
+                <span class="mode-chip" id="dashModeChip">mode —</span>
+              </div>
+              <div class="control-sub" id="dashControlSub">Memuat state worker…</div>
+            </div>
+            <div class="control-actions">
+              <label class="field-inline">
+                <span>Strategi</span>
+                <select id="strategySelect" class="input select-sm" aria-label="Strategi worker">
+                  <option value="round_robin">Round robin</option>
+                  <option value="highest_reward">Highest reward</option>
+                  <option value="most_orders">Most orders</option>
+                </select>
+              </label>
+              <button class="btn btn-soft" id="dashPauseBtn" type="button">
+                <svg class="icon"><use href="#i-pause"/></svg><span>Pause</span>
+              </button>
+              <button class="btn btn-soft" id="refreshServicesBtn" type="button" title="Refresh layanan" aria-label="Refresh layanan">
+                <svg class="icon"><use href="#i-refresh"/></svg><span>Refresh layanan</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="card kpi-card accent-green" id="kpiTodayCard" title="Penghasilan hari ini hasil scrape resmi PR.Social — bukan sekadar estimasi lokal">
+              <div class="kpi-head"><span id="kpiTodayLabel">Penghasilan hari ini</span><span class="kpi-icon green"><svg class="icon"><use href="#i-zap"/></svg></span></div>
+              <div class="kpi-value" id="kpiToday">—</div>
+              <div class="kpi-sub" id="kpiTodaySub">memuat scrape PR.Social…</div>
+            </div>
+            <div class="card kpi-card accent-cyan" id="kpiSessionCard" title="Saldo resmi PR.Social hasil scrape: saldo, dana ditahan, dan yang bisa ditarik">
+              <div class="kpi-head"><span id="kpiSessionLabel">Saldo PR.Social</span><span class="kpi-icon cyan"><svg class="icon"><use href="#i-clock"/></svg></span></div>
+              <div class="kpi-value" id="kpiSession">—</div>
+              <div class="kpi-sub" id="kpiSessionSub">memuat scrape PR.Social…</div>
+            </div>
+            <div class="card kpi-card accent-purple" id="kpiAllCard" title="Total penghasilan resmi all-time hasil scrape PR.Social">
+              <div class="kpi-head"><span id="kpiAllLabel">Total resmi all-time</span><span class="kpi-icon purple"><svg class="icon"><use href="#i-database"/></svg></span></div>
+              <div class="kpi-value" id="kpiAllTime">—</div>
+              <div class="kpi-sub" id="kpiAllSub">memuat scrape PR.Social…</div>
+            </div>
+            <div class="card kpi-card accent-amber goal-card" id="kpiGoalCard">
+              <div class="kpi-head">
+                <span id="kpiGoalLabel">Goal harian</span>
+                <button class="kpi-icon amber kpi-edit-btn" id="goalEditBtn" type="button" title="Atur goal harian" aria-label="Atur goal harian">
+                  <svg class="icon"><use href="#i-edit"/></svg>
+                </button>
+              </div>
+              <div class="kpi-value" id="kpiGoalPct">—</div>
+              <div class="progress"><div class="progress-fill" id="kpiGoalBar" style="width:0%"></div></div>
+              <div class="kpi-sub" id="kpiGoalText">belum ada target</div>
+            </div>
+          </div>
+
+          <div class="earnings-note" id="earningsSourceNote">
+            <span class="earnings-note-ico" aria-hidden="true"><svg class="icon"><use href="#i-info"/></svg></span>
+            <div class="earnings-note-copy">
+              <strong id="earningsNoteTitle">Menyambungkan scrape data resmi PR.Social…</strong>
+              <span id="earningsNoteText">Like/Follow Instagram dibayar setelah verifikasi PR.Social (<em>on_check</em>), lalu ditahan 24–48 jam sebelum bisa ditarik. Saldo resmi &amp; status final ada di PR.Social.</span>
+            </div>
+            <div class="earnings-note-actions">
+              <button class="btn btn-soft btn-sm scrape-auto-toggle" id="officialAutoToggle" type="button" role="switch" aria-checked="true" aria-label="Auto scrape PR.Social" title="Auto scrape aktif — klik untuk mematikan scrape berkala">
+                <span class="scrape-auto-label">Auto scrape</span>
+                <span class="mode-switch" aria-hidden="true"><span class="mode-switch-dot"></span></span>
+                <span class="scrape-auto-state" id="officialAutoState">ON</span>
+              </button>
+              <button class="btn btn-soft btn-sm earnings-note-refresh" id="officialRefreshBtn" type="button" title="Scrape ulang data resmi dari halaman Worker PR.Social">
+                <svg class="icon"><use href="#i-refresh"/></svg><span id="officialRefreshLabel">Refresh scrape</span>
+              </button>
+              <a class="btn btn-soft btn-sm earnings-note-link" href="https://pr.social/worker/history" target="_blank" rel="noopener noreferrer" aria-label="Riwayat PR.Social" title="Buka riwayat resmi PR.Social"><svg class="icon"><use href="#i-external"/></svg><span>Riwayat PR.Social</span></a>
+            </div>
+            <button class="earnings-note-toggle" id="earningsNoteToggle" type="button" aria-expanded="true" aria-controls="earningsNoteText" aria-label="Sembunyikan catatan sumber penghasilan" title="Sembunyikan catatan sumber penghasilan">
+              <svg class="icon earnings-note-toggle-hide"><use href="#i-eye-off"/></svg>
+              <svg class="icon earnings-note-toggle-show"><use href="#i-eye"/></svg>
+              <span class="earnings-note-toggle-label" id="earningsNoteToggleLabel">Tampilkan</span>
+            </button>
+          </div>
+
+          <div class="grid-2">
+            <div class="card dash-panel modes-card" id="dashModesCard">
+              <div class="card-head dash-head">
+                <div>
+                  <div class="eyebrow">Kontrol runtime</div>
+                  <h2>Mode worker</h2>
+                  <p>Status batch, single, dan traffic</p>
+                </div>
+                <span class="badge cyan" id="dashModesCount">0/3 aktif</span>
+              </div>
+              <div class="mode-list" id="modesBody"></div>
+              <div class="single-picker" id="dashSinglePicker">
+                <div class="single-picker-head">
+                  <span class="single-picker-title"><svg class="icon"><use href="#i-zap"/></svg>Akun mode single</span>
+                  <span class="single-picker-count" id="dashSingleCount">0 dipilih</span>
+                </div>
+                <div class="single-picker-chips" id="dashSingleChips"></div>
+              </div>
+              <div class="dash-panel-foot modes-foot" id="dashModesFoot">
+                <div class="dash-foot-cell"><span>Worker</span><strong id="dashModesWorker">—</strong></div>
+                <div class="dash-foot-cell"><span>Strategi</span><strong id="dashModesStrategy">—</strong></div>
+                <div class="dash-foot-cell"><span>Uptime</span><strong id="dashModesUptime">—</strong></div>
+              </div>
+            </div>
+            <div id="feedFloatAnchor" class="feed-float-anchor" hidden></div>
+            <div class="card feed-card" id="liveFeedCard">
+              <div class="card-head feed-head">
+                <div><h2>Live activity</h2><p>Log worker real-time</p></div>
+                <div class="feed-head-actions">
+                  <button class="btn btn-ghost btn-sm feed-float-btn" id="feedFloatBtn" type="button" title="Buka Live activity dalam jendela mengambang" aria-label="Mode mengambang Live activity" aria-haspopup="dialog" aria-controls="modalFeedFloat">
+                    <svg class="icon"><use href="#i-external"/></svg><span>Mode mengambang</span>
+                  </button>
+                  <span class="badge badge-live"><span class="pulse"></span>LIVE</span>
+                </div>
+              </div>
+              <div class="feed-toolbar">
+                <div class="feed-filters" id="feedFilters" role="group" aria-label="Filter level log">
+                  <button class="feed-chip active" type="button" data-level="ALL" aria-pressed="true">Semua <span class="count" id="feedCountAll">0</span></button>
+                  <button class="feed-chip" type="button" data-level="INFO" aria-pressed="false">Info <span class="count" id="feedCountInfo">0</span></button>
+                  <button class="feed-chip" type="button" data-level="WARNING" aria-pressed="false">Peringatan <span class="count" id="feedCountWarning">0</span></button>
+                  <button class="feed-chip" type="button" data-level="ERROR" aria-pressed="false">Error <span class="count" id="feedCountError">0</span></button>
+                </div>
+                <div class="feed-tools">
+                  <label class="feed-search" for="feedSearch">
+                    <svg class="icon"><use href="#i-search"/></svg>
+                    <input id="feedSearch" type="search" placeholder="Cari log: akun, order, mode…" autocomplete="off" aria-label="Cari log aktivitas">
+                  </label>
+                  <button class="btn btn-ghost btn-sm feed-tool-btn" id="feedFollowBtn" type="button" aria-pressed="true" title="Auto-scroll mengikuti log terbaru">
+                    <svg class="icon"><use href="#i-arrow"/></svg><span>Ikuti</span>
+                  </button>
+                  <button class="btn btn-ghost btn-sm feed-tool-btn" id="feedCopyBtn" type="button" title="Salin log yang sedang tampil">
+                    <svg class="icon"><use href="#i-copy"/></svg><span>Salin</span>
+                  </button>
+                </div>
+              </div>
+              <div class="feed-list" id="feedList" aria-label="Log aktivitas worker"></div>
+              <div class="feed-foot">
+                <span id="feedSummary">Menunggu aktivitas worker…</span>
+                <span class="feed-foot-hint" id="feedFollowHint">Auto-scroll aktif · klik baris untuk menyalin</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card dash-panel" id="dashAccountsCard">
+              <div class="card-head dash-head">
+                <div>
+                  <div class="eyebrow">Kontribusi akun</div>
+                  <h2>Akun teratas</h2>
+                  <p>Kontribusi earnings per akun · ledger lokal, update otomatis</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" data-goto="accounts" type="button">Kelola akun <svg class="icon"><use href="#i-arrow"/></svg></button>
+              </div>
+              <div class="rank-list" id="dashAccountsBody"></div>
+              <div class="dash-panel-foot" id="dashAccountsFoot"></div>
+            </div>
+            <div class="card dash-panel" id="dashServicesCard">
+              <div class="card-head dash-head">
+                <div>
+                  <div class="eyebrow">Stok &amp; reward</div>
+                  <h2>Layanan teratas</h2>
+                  <p>Stok order tersedia saat ini</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" data-goto="services" type="button">Lihat semua <svg class="icon"><use href="#i-arrow"/></svg></button>
+              </div>
+              <div class="rank-list" id="dashServicesBody"></div>
+              <div class="dash-panel-foot" id="dashServicesFoot"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= TUGAS SAYA ================= -->
+        <section class="view" id="view-tasks">
+          <div class="tasks-hero">
+            <div class="tasks-hero-copy">
+              <span class="tasks-kicker"><svg class="icon"><use href="#i-tasks"/></svg>Pusat kendali tugas</span>
+              <h2>Riwayat order worker</h2>
+              <p>Semua order yang diambil dari PR.Social tercatat jujur di sini — dari diambil, menunggu verifikasi, cair langsung (settlement instan API), sampai dilepas. Status final &amp; saldo resmi ada di PR.Social.</p>
+            </div>
+            <div class="tasks-hero-total">
+              <span>Total tugas</span>
+              <strong id="taskStatTotal">0</strong>
+              <small>tersimpan lokal</small>
+            </div>
+          </div>
+
+          <div class="alert alert-warning tasks-guide" id="tasksInfoAlert">
+            <svg class="icon"><use href="#i-info"/></svg>
+            <div class="alert-body">
+              <strong>Tugas Worker API ada di sini dan di PR.Social → Untuk pengembang → Riwayat.</strong>
+              <span>Halaman “Tugas saya” di web PR.Social (pr.social/my-tasks) hanya untuk tugas akun profil web, bukan API key. Status <em>on_check</em> berarti sudah dilaporkan tetapi belum dibayar — PR.Social membayar setelah verifikasinya melihat aksi tersebut.</span>
+            </div>
+            <a class="btn btn-soft btn-sm" href="https://pr.social/worker/history" target="_blank" rel="noopener noreferrer">
+              <svg class="icon"><use href="#i-external"/></svg><span>Riwayat PR.Social</span>
+            </a>
+          </div>
+
+          <div class="alert alert-danger hidden" id="tasksPendingAlert">
+            <svg class="icon"><use href="#i-alert"/></svg>
+            <div class="alert-body">
+              <strong>Ada tugas on_check yang menunggu verifikasi PR.Social.</strong>
+              <span id="tasksPendingText">Mode executor “auto” hanya mencatat &amp; melaporkan order tanpa menjalankan like/follow sungguhan di platform. PR.Social tidak akan melihat aksi itu sehingga verifikasi bisa gagal. Pilih executor manual atau integrasi browser yang benar-benar menjalankan aksi.</span>
+            </div>
+          </div>
+
+          <div class="task-overview">
+            <div class="task-overview-head">
+              <div>
+                <span class="task-eyebrow">Ringkasan pengerjaan</span>
+                <h3>Distribusi status order</h3>
+              </div>
+              <span class="task-overview-note" id="taskOverviewNote">Belum ada tugas</span>
+            </div>
+            <div class="task-progress" id="taskProgress" role="img" aria-label="Distribusi status tugas">
+              <span class="task-seg seg-settled" id="taskSegSettled"></span>
+              <span class="task-seg seg-check" id="taskSegCheck"></span>
+              <span class="task-seg seg-assigned" id="taskSegAssigned"></span>
+              <span class="task-seg seg-failed" id="taskSegFailed"></span>
+            </div>
+            <div class="task-legend">
+              <span class="legend-item"><i class="legend-dot dot-settled"></i>Cair langsung <b id="taskLegendSettled">0</b></span>
+              <span class="legend-item"><i class="legend-dot dot-check"></i>On check <b id="taskLegendCheck">0</b></span>
+              <span class="legend-item"><i class="legend-dot dot-assigned"></i>Diambil <b id="taskLegendAssigned">0</b></span>
+              <span class="legend-item"><i class="legend-dot dot-failed"></i>Gagal / dilepas <b id="taskLegendFailed">0</b></span>
+            </div>
+            <div class="task-stats">
+              <div class="task-stat tone-amber">
+                <span class="task-stat-ico"><svg class="icon"><use href="#i-clock"/></svg></span>
+                <div class="task-stat-copy"><span class="task-stat-label">Diambil</span><strong id="taskStatAssigned">0</strong><small>belum dilaporkan</small></div>
+              </div>
+              <div class="task-stat tone-cyan">
+                <span class="task-stat-ico"><svg class="icon"><use href="#i-eye"/></svg></span>
+                <div class="task-stat-copy"><span class="task-stat-label">On check</span><strong id="taskStatCheck">0</strong><small>menunggu verifikasi PR.Social</small></div>
+              </div>
+              <div class="task-stat tone-green">
+                <span class="task-stat-ico"><svg class="icon"><use href="#i-check"/></svg></span>
+                <div class="task-stat-copy"><span class="task-stat-label">Cair langsung</span><strong id="taskStatSettled">0</strong><small>settlement instan dari API</small></div>
+              </div>
+              <div class="task-stat tone-red">
+                <span class="task-stat-ico"><svg class="icon"><use href="#i-alert"/></svg></span>
+                <div class="task-stat-copy"><span class="task-stat-label">Gagal / dilepas</span><strong id="taskStatFailed">0</strong><small id="taskStatFailedSub">0 gagal · 0 dilepas</small></div>
+              </div>
+              <div class="task-stat tone-purple wide">
+                <span class="task-stat-ico"><svg class="icon"><use href="#i-sparkles"/></svg></span>
+                <div class="task-stat-copy"><span class="task-stat-label">Estimasi pending (on_check)</span><strong id="taskStatPending">$0.0000</strong><small>estimasi reward menunggu verifikasi — belum tentu semua diterima</small></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tasks-panel">
+            <div class="toolbar tasks-toolbar">
+              <div class="search-box tasks-search">
+                <svg class="icon"><use href="#i-search"/></svg>
+                <input id="tasksSearch" type="search" placeholder="Cari akun, order id, URL, layanan…" autocomplete="off" aria-label="Cari tugas">
+              </div>
+              <select id="tasksStatusFilter" class="input select-sm" aria-label="Filter status tugas">
+                <option value="">Semua status</option>
+                <option value="assigned">Diambil (belum lapor)</option>
+                <option value="on_check">On check (menunggu verifikasi)</option>
+                <option value="settled">Cair langsung (settled)</option>
+                <option value="ignored">Dilepas</option>
+                <option value="failed">Gagal</option>
+              </select>
+              <div class="toolbar-spacer"></div>
+              <button class="btn btn-soft" id="tasksRefreshBtn" type="button" title="Muat ulang tugas" aria-label="Muat ulang tugas">
+                <svg class="icon"><use href="#i-refresh"/></svg><span>Muat ulang</span>
+              </button>
+            </div>
+            <div class="task-quick-filters" id="taskQuickFilters" role="group" aria-label="Filter status cepat">
+              <button class="task-chip active" type="button" data-status="" aria-pressed="true">Semua <span class="count" id="taskChipCountAll">0</span></button>
+              <button class="task-chip" type="button" data-status="assigned" aria-pressed="false">Diambil <span class="count" id="taskChipCountAssigned">0</span></button>
+              <button class="task-chip" type="button" data-status="on_check" aria-pressed="false">On check <span class="count" id="taskChipCountCheck">0</span></button>
+              <button class="task-chip" type="button" data-status="settled" aria-pressed="false">Cair langsung <span class="count" id="taskChipCountSettled">0</span></button>
+              <button class="task-chip" type="button" data-status="ignored" aria-pressed="false">Dilepas <span class="count" id="taskChipCountIgnored">0</span></button>
+              <button class="task-chip" type="button" data-status="failed" aria-pressed="false">Gagal <span class="count" id="taskChipCountFailed">0</span></button>
+            </div>
+          </div>
+
+          <div class="card flush tasks-card">
+            <div class="tasks-card-head">
+              <div>
+                <h3>Daftar tugas</h3>
+                <p id="tasksResultInfo">Belum ada tugas tercatat</p>
+              </div>
+              <span class="tasks-sort-note"><svg class="icon"><use href="#i-arrow"/></svg>Terbaru di atas</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table tasks-table">
+                <thead>
+                  <tr>
+                    <th>Waktu</th><th>Status</th><th>Layanan</th><th>Akun</th>
+                    <th>Order</th><th>Target</th><th class="right">Reward</th><th>Keterangan</th>
+                  </tr>
+                </thead>
+                <tbody id="tasksTableBody"></tbody>
+              </table>
+            </div>
+            <div class="tasks-pager hidden" id="tasksPager">
+              <span class="tasks-pager-info" id="tasksPagerInfo"></span>
+              <button class="btn btn-soft btn-sm" id="tasksLoadMoreBtn" type="button">
+                <svg class="icon"><use href="#i-chevron-down"/></svg><span>Muat lebih banyak</span>
+              </button>
+            </div>
+            <div class="empty-state hidden" id="tasksEmpty">
+              <div class="empty-icon"><svg class="icon"><use href="#i-orders"/></svg></div>
+              <h3>Belum ada tugas tercatat</h3>
+              <p>Order yang diambil worker lewat <code>/getOrders</code> atau <code>/getOrder</code> akan muncul di sini beserta status jujurnya (diambil, on_check, dibayar, dilepas, gagal).</p>
+              <p><strong>Catatan:</strong> tugas dari API key juga terlihat di <em>PR.Social → Untuk pengembang → Riwayat</em> (<a href="https://pr.social/worker/history" target="_blank" rel="noopener noreferrer">pr.social/worker/history</a>), bukan di menu “Tugas saya” profil web.</p>
+            </div>
+            <div class="empty-state hidden" id="tasksNoMatch">
+              <div class="empty-icon"><svg class="icon"><use href="#i-search"/></svg></div>
+              <h3>Tidak ada hasil</h3>
+              <p>Coba ubah kata kunci pencarian atau filter status tugas.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= ACCOUNTS ================= -->
+        <section class="view" id="view-accounts">
+          <div class="page-hero acc-hero">
+            <div class="page-hero-copy">
+              <span class="page-kicker"><svg class="icon"><use href="#i-users"/></svg>Jaringan akun</span>
+              <h2>Akun sosial terhubung</h2>
+              <p>Kelola akun PR.Social, perbarui sesi Instagram lewat browser, dan pantau kesiapan akun sebelum worker mengambil tugas berbayar.</p>
+              <div class="page-hero-pills">
+                <span class="hero-pill tone-green"><i class="hero-dot"></i><b id="accHeroActive">0</b> aktif</span>
+                <span class="hero-pill tone-amber"><i class="hero-dot"></i><b id="accHeroAttention">0</b> perlu perhatian</span>
+                <span class="hero-pill tone-cyan"><i class="hero-dot"></i><b id="accHeroTotal">0</b> total akun</span>
+              </div>
+            </div>
+            <div class="page-hero-side">
+              <div class="hero-meter">
+                <div class="hero-meter-ring" id="accHeroRing" style="--pct:0"><span id="accHeroPct">0%</span></div>
+                <div class="hero-meter-copy"><strong id="accHeroNote">Memuat akun…</strong><small>akun siap menerima tugas</small></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="toolbar accounts-toolbar">
+            <div class="search-box">
+              <svg class="icon"><use href="#i-search"/></svg>
+              <input id="accountsSearch" type="search" placeholder="Cari username atau platform…" autocomplete="off">
+            </div>
+            <select id="accountsStatusFilter" class="input select-sm">
+              <option value="">Semua status</option>
+              <option value="active">Active</option>
+              <option value="unlinked">Unlinked</option>
+              <option value="banned">Banned</option>
+            </select>
+            <div class="toolbar-spacer"></div>
+            <button class="btn btn-soft acc-act" id="accountsRefreshBtn" type="button" title="Muat ulang akun" aria-label="Muat ulang akun">
+              <svg class="icon"><use href="#i-refresh"/></svg><span>Muat ulang</span>
+            </button>
+            <button class="btn btn-soft acc-act" id="openCookieRefreshBtn" type="button" title="Perbarui cookie lewat login browser" aria-label="Perbarui cookie Instagram">
+              <svg class="icon"><use href="#i-refresh"/></svg><span>Perbarui Cookie</span>
+            </button>
+            <button class="btn btn-soft acc-act" id="openCookieImportBtn" type="button" title="Import cookie Instagram" aria-label="Import cookie Instagram">
+              <svg class="icon"><use href="#i-download"/></svg><span>Import Cookie IG</span>
+            </button>
+            <button class="btn btn-primary acc-act" id="openLinkBtn" type="button" title="Hubungkan akun" aria-label="Hubungkan akun">
+              <svg class="icon"><use href="#i-plus"/></svg><span>Hubungkan akun</span>
+            </button>
+          </div>
+
+          <div class="stat-chips accounts-chips">
+            <div class="chip-card"><span class="chip-label">Total</span><strong id="accStatTotal">0</strong></div>
+            <div class="chip-card"><span class="chip-label">Active</span><strong class="green" id="accStatActive">0</strong></div>
+            <div class="chip-card"><span class="chip-label">Unlinked</span><strong class="amber" id="accStatUnlinked">0</strong></div>
+            <div class="chip-card"><span class="chip-label">Banned</span><strong class="red" id="accStatBanned">0</strong></div>
+            <div class="chip-card wide"><span class="chip-label">Terakhir dimuat</span><strong id="accUpdated">—</strong></div>
+          </div>
+
+          <div class="acc-control-bar" id="accControlBar">
+            <div class="acc-control-copy">
+              <span class="acc-control-ico"><svg class="icon"><use href="#i-layers"/></svg></span>
+              <div>
+                <strong>Kontrol worker per akun</strong>
+                <span>Matikan <em>Worker</em> agar akun dilewati mode batch &amp; single. Pilih <em>Single</em> untuk menentukan akun yang dipakai mode single (akun worker off tetap dilewati).</span>
+              </div>
+            </div>
+            <div class="acc-control-stats">
+              <span class="acc-ctrl-stat tone-green"><b id="accWorkerOnCount">0</b> worker on</span>
+              <span class="acc-ctrl-stat tone-amber"><b id="accWorkerOffCount">0</b> off</span>
+              <span class="acc-ctrl-stat tone-cyan"><b id="accSingleCount">0</b> single dipilih</span>
+            </div>
+          </div>
+
+          <div class="alert alert-danger hidden" id="accountsError">
+            <svg class="icon"><use href="#i-alert"/></svg>
+            <div class="alert-body"><strong>Gagal memuat akun.</strong><span id="accountsErrorText"></span></div>
+          </div>
+          <div class="alert alert-danger hidden" id="accountsSessionAlert">
+            <svg class="icon"><use href="#i-alert"/></svg>
+            <div class="alert-body">
+              <strong>Sesi Instagram perlu diperbarui.</strong>
+              <span id="accountsSessionText"></span>
+            </div>
+            <div class="alert-actions" id="accountsSessionActions"></div>
+          </div>
+          <div class="alert alert-warning hidden" id="accountsConfirmAlert">
+            <svg class="icon"><use href="#i-alert"/></svg>
+            <div class="alert-body">
+              <strong>Akun Instagram belum terkonfirmasi di PR.Social.</strong>
+              <span id="accountsConfirmText"></span>
+            </div>
+            <a class="btn btn-soft btn-sm" href="https://pr.social/worker/accounts" target="_blank" rel="noopener noreferrer">Buka PR.Social</a>
+          </div>
+          <div id="linkResult"></div>
+
+          <div class="card flush">
+            <div class="table-wrap">
+              <table class="data-table table-cards accounts-table">
+                <thead>
+                  <tr>
+                    <th>Platform</th><th>Username</th><th>Status</th><th>Check</th><th>Konfirmasi</th>
+                    <th class="right">Followers</th><th class="right">Posts</th><th class="right">Tasks</th><th>Worker &amp; Single</th><th></th>
+                  </tr>
+                </thead>
+                <tbody id="accountsTableBody"></tbody>
+              </table>
+            </div>
+            <div class="empty-state hidden" id="accountsEmpty">
+              <div class="empty-icon"><svg class="icon"><use href="#i-users"/></svg></div>
+              <h3>Belum ada akun terhubung</h3>
+              <p>Tambahkan akun sosial pertama kamu supaya worker bisa mulai mengerjakan tugas.</p>
+              <p><strong>Penting:</strong> akun yang dihubungkan di <em>Profil dan keamanan</em> web PR.Social bersifat terpisah dan tidak terbaca API key. Lepaskan dulu akun itu dari profil web, lalu klik <strong>Hubungkan akun</strong> di sini (atau di Worker → Akun → Tambah akun).</p>
+              <button class="btn btn-primary" data-open-link type="button"><svg class="icon"><use href="#i-plus"/></svg>Hubungkan akun</button>
+            </div>
+            <div class="empty-state hidden" id="accountsNoMatch">
+              <div class="empty-icon"><svg class="icon"><use href="#i-search"/></svg></div>
+              <h3>Tidak ada hasil</h3>
+              <p>Coba ubah kata kunci pencarian atau filter status.</p>
+            </div>
+            <div class="loading-row hidden" id="accountsLoading"><span class="spinner"></span> Memuat daftar akun…</div>
+          </div>
+
+          <div class="card flush web-soc-card" id="webSocialsCard">
+            <div class="web-soc-head">
+              <div class="web-soc-heading">
+                <span class="web-soc-ico"><svg class="icon"><use href="#i-globe"/></svg></span>
+                <div>
+                  <div class="eyebrow">Profil web PR.Social · terpisah dari API key</div>
+                  <h2>Akun sosial web terhubung <span class="badge purple">Eksperimental</span></h2>
+                  <p>Daftar akun yang tertaut ke <strong>profil web PR.Social</strong> (dibaca read-only dari sesi web tersimpan). Akun di bagian ini dipakai jalur <strong>Worker Web</strong> dan tidak tercampur dengan akun worker API-key di atas.</p>
+                </div>
+              </div>
+              <div class="head-actions">
+                <span class="web-soc-count" id="webSocialsCount">0 akun</span>
+                <button class="btn btn-soft btn-sm" id="webSocialsRefreshBtn" type="button" title="Muat ulang akun web terhubung (read-only)" aria-label="Muat ulang akun web terhubung">
+                  <svg class="icon"><use href="#i-refresh"/></svg><span>Muat ulang</span>
+                </button>
+              </div>
+            </div>
+            <div class="web-soc-meta" id="webSocialsMeta">
+              <svg class="icon"><use href="#i-shield"/></svg>
+              <span>Belum dimuat — akun web dibaca read-only dari sesi PR.Social, tanpa cookie/token.</span>
+            </div>
+            <div class="alert alert-danger hidden" id="webSocialsAlert">
+              <svg class="icon"><use href="#i-alert"/></svg>
+              <div class="alert-body"><strong>Gagal memuat akun web PR.Social.</strong><span id="webSocialsAlertText"></span></div>
+            </div>
+            <div class="table-wrap" id="webSocialsTableWrap">
+              <table class="data-table table-cards web-soc-table">
+                <thead>
+                  <tr>
+                    <th>Platform</th><th>Username</th><th>Status</th><th>Keterangan</th>
+                    <th class="right">Followers</th><th class="right">Tasks</th><th>Terverifikasi</th>
+                  </tr>
+                </thead>
+                <tbody id="webSocialsBody"></tbody>
+              </table>
+            </div>
+            <div class="empty-state hidden" id="webSocialsEmpty">
+              <div class="empty-icon"><svg class="icon"><use href="#i-globe"/></svg></div>
+              <h3>Belum ada akun web terhubung</h3>
+              <p>Hubungkan akun seperti X/Twitter, GitHub, atau TikTok langsung di profil web PR.Social. Akun berstatus approved akan tampil di sini dan bisa dipakai jalur Worker Web.</p>
+              <a class="btn btn-soft btn-sm" href="https://pr.social/" target="_blank" rel="noopener noreferrer">
+                <svg class="icon"><use href="#i-external"/></svg><span>Buka PR.Social</span>
+              </a>
+            </div>
+            <div class="loading-row hidden" id="webSocialsLoading"><span class="spinner"></span> Memuat akun web terhubung…</div>
+          </div>
+        </section>
+
+        <!-- ================= SERVICES ================= -->
+        <section class="view" id="view-services">
+          <div class="page-hero svc-hero">
+            <div class="page-hero-copy">
+              <span class="page-kicker"><svg class="icon"><use href="#i-tasks"/></svg>Inventaris layanan</span>
+              <h2>Layanan &amp; jaringan PR.Social</h2>
+              <p>Pantau stok order yang sedang tersedia, reward per aksi, dan sambungkan langsung layanan ke akun aktif kamu.</p>
+              <div class="page-hero-pills">
+                <span class="hero-pill tone-green"><i class="hero-dot"></i><b id="svcHeroOpen">0</b> layanan berstok</span>
+                <span class="hero-pill tone-cyan"><i class="hero-dot"></i><b id="svcHeroStock">0</b> total order tersedia</span>
+                <span class="hero-pill tone-purple"><i class="hero-dot"></i><b id="svcHeroPlatforms">0</b> platform API</span>
+              </div>
+            </div>
+            <div class="page-hero-side">
+              <div class="hero-metric-card">
+                <span>Reward tertinggi</span>
+                <strong id="svcHeroReward">$0.0000</strong>
+                <small id="svcHeroNote">dari layanan yang tampil saat ini</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="toolbar services-toolbar">
+            <div class="search-box">
+              <svg class="icon"><use href="#i-search"/></svg>
+              <input id="servicesSearch" type="search" placeholder="Cari layanan, platform, atau action…" autocomplete="off">
+            </div>
+            <select id="servicesPlatformFilter" class="input select-sm">
+              <option value="">Semua platform</option>
+            </select>
+            <div class="toolbar-spacer"></div>
+            <button class="btn btn-soft svc-act" id="servicesRefreshBtn" type="button" title="Refresh layanan" aria-label="Refresh layanan">
+              <svg class="icon"><use href="#i-refresh"/></svg><span>Refresh layanan</span>
+            </button>
+          </div>
+
+          <div class="stat-chips services-chips">
+            <div class="chip-card"><span class="chip-label">Layanan API</span><strong id="svcStatTotal">0</strong></div>
+            <div class="chip-card"><span class="chip-label">Punya order</span><strong class="green" id="svcStatOpen">0</strong></div>
+            <div class="chip-card"><span class="chip-label">Platform API</span><strong id="svcStatPlatforms">0</strong></div>
+            <div class="chip-card wide"><span class="chip-label">Akun aktif terhubung</span><strong id="svcStatAccounts">0</strong></div>
+          </div>
+
+          <div class="card platforms-card" id="servicesNetCard">
+            <div class="card-head">
+              <div>
+                <div class="eyebrow">Live inventory</div>
+                <h2>Platform aktif di PR.Social</h2>
+                <p id="svcNetMeta">Memuat daftar platform dari sesi PR.Social…</p>
+              </div>
+              <div class="head-actions">
+                <span class="badge cyan" id="svcNetCount">0 live</span>
+                <button class="btn btn-soft btn-sm" id="svcNetRefresh" type="button" title="Sinkronkan daftar platform">
+                  <svg class="icon"><use href="#i-refresh"/></svg><span>Sync</span>
+                </button>
+              </div>
+            </div>
+            <div class="net-rail" id="svcNetRail"></div>
+            <div class="platforms-foot">
+              <span id="svcNetHint">Katalog lengkap tersedia di pemilih platform saat menghubungkan akun.</span>
+            </div>
+          </div>
+
+          <div class="alert alert-danger hidden" id="servicesError">
+            <svg class="icon"><use href="#i-alert"/></svg>
+            <div class="alert-body"><strong>Gagal memuat layanan.</strong><span id="servicesErrorText"></span></div>
+          </div>
+
+          <div class="card flush">
+            <div class="table-wrap">
+              <table class="data-table table-cards services-table">
+                <thead>
+                  <tr>
+                    <th>ID</th><th>Platform</th><th>Action</th><th>Layanan</th>
+                    <th class="right">Reward</th><th class="right">Available</th><th class="right">Delay</th>
+                    <th class="right">Akun</th><th></th>
+                  </tr>
+                </thead>
+                <tbody id="servicesTableBody"></tbody>
+              </table>
+            </div>
+            <div class="empty-state hidden" id="servicesEmpty">
+              <div class="empty-icon"><svg class="icon"><use href="#i-tasks"/></svg></div>
+              <h3>Belum ada layanan API</h3>
+              <p>Klik refresh layanan untuk mengambil daftar tugas terbaru dari API. Daftar platform live di atas tetap menampilkan jaringan PR.Social yang tersedia.</p>
+              <button class="btn btn-soft" id="servicesEmptyRefresh" type="button"><svg class="icon"><use href="#i-refresh"/></svg>Refresh layanan</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= WORKER WEB / TUGAS EKSTERNAL ================= -->
+        <section class="view" id="view-external">
+          <div class="card ext-simple-head">
+            <div class="ext-simple-head-copy">
+              <div class="eyebrow">Worker Web · Eksperimental &amp; tidak resmi</div>
+              <h2>Worker Web <span>Tugas Eksternal</span></h2>
+              <p>Katalog read-only mengambil jaringan &amp; tugas nyata dari PR.Social web. Eksekusi live didukung untuk X/Twitter, GitHub, TikTok, dan Telegram lewat sesi platform terhubung; aksi live butuh izin + konfirmasi dan dicek ulang otomatis.</p>
+              <div class="ext-simple-pills">
+                <span class="badge purple" id="extLiveBadge">LIVE TERKUNCI</span>
+                <span class="badge gray" id="extHeroAutoBadge">AUTO OFF</span>
+                <span class="ext-simple-note" id="extHeroNote">Eksperimental &amp; tidak resmi</span>
+              </div>
+            </div>
+            <div class="ext-simple-metrics">
+              <span>Tugas <b id="extHeroTasks">0</b></span>
+              <span>Platform <b id="extHeroPlatforms">0</b></span>
+              <span>Akun <b id="extHeroLinked">0</b></span>
+              <span>Live <b id="extHeroLive">0</b></span>
+              <span>Ledger <b id="extStatLedger">0 / 0 · $0.0000</b></span>
+            </div>
+            <span class="hidden" id="extHeroMode">LIVE</span>
+            <span class="hidden" id="extStatPlatforms">0</span>
+            <span class="hidden" id="extStatLinked">0</span>
+            <span class="hidden" id="extStatTotalHint"></span>
+            <span class="hidden" id="extStatPlatformsHint"></span>
+            <span class="hidden" id="extStatLinkedHint"></span>
+          </div>
+
+          <div class="alert alert-danger hidden" id="extAlert">
+            <svg class="icon"><use href="#i-alert"/></svg>
+            <div class="alert-body"><strong id="extAlertTitle">Gagal memuat katalog web.</strong><span id="extAlertText"></span></div>
+          </div>
+
+          <div class="card ext2-card ext-exec-card" id="extExecCard">
+            <div class="ext2-card-head ext-exec-head">
+              <div class="ext2-heading">
+                <span class="ext2-head-icon purple"><svg class="icon"><use href="#i-zap"/></svg></span>
+                <div>
+                  <h2>Eksekusi Tugas</h2>
+                  <p>Hubungkan sesi browser, preview read-only, lalu jalankan live. Order tidak pernah dibatalkan saat verifikasi masih tertunda.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="ext-gate" id="extGateBox">
+              <div class="ext-gate-copy">
+                <strong id="extGateTitle">Izin aksi live belum aktif</strong>
+                <span id="extGateText">Aktifkan izin live lalu konfirmasi setiap run.</span>
+              </div>
+              <button class="btn btn-soft btn-sm ext-gate-btn" id="extLiveToggleBtn" type="button">
+                <svg class="icon"><use href="#i-shield"/></svg><span>Aktifkan izin live</span>
+              </button>
+            </div>
+
+            <div class="ext2-console-grid">
+              <div class="ext2-col ext-sessions-wrap">
+                <div class="ext-subhead">
+                  <div>
+                    <strong>Sesi browser</strong>
+                    <span>Login atau import cookie/sesi sekali per platform.</span>
+                  </div>
+                  <button class="btn btn-soft btn-sm hidden" id="extSessionCancelBtn" type="button">
+                    <svg class="icon"><use href="#i-x"/></svg><span>Batalkan login</span>
+                  </button>
+                </div>
+                <div class="ext-sessions-grid" id="extSessionsGrid"></div>
+                <button class="btn btn-ghost btn-sm ext-sessions-toggle hidden" id="extSessionsToggleBtn" type="button" aria-expanded="false" aria-controls="extSessionsGrid">
+                  <svg class="icon"><use id="extSessionsToggleIcon" href="#i-eye"/></svg>
+                  <span id="extSessionsToggleLabel">Tampilkan semua platform</span>
+                </button>
+                <div class="ext-session-job hidden" id="extSessionJob">
+                  <div class="ext-session-job-head">
+                    <span class="badge cyan" id="extSessionJobBadge">login</span>
+                    <span id="extSessionJobMessage">—</span>
+                  </div>
+                  <div class="ext-session-log" id="extSessionJobLog"></div>
+                </div>
+              </div>
+
+              <div class="ext2-col ext-run-zone">
+                <div class="ext-subhead">
+                  <div>
+                    <strong>Jalankan</strong>
+                    <span>Preview read-only dulu; batas 0 = semua tugas.</span>
+                  </div>
+                </div>
+                <div class="ext-run-form" id="extRunForm">
+                  <label class="ext-field"><span>Platform</span>
+                    <select id="extRunPlatform" class="input select-sm">
+                      <option value="all">Semua platform terhubung</option>
+                    </select>
+                  </label>
+                  <label class="ext-field"><span>Aksi</span>
+                    <select id="extRunAction" class="input select-sm">
+                      <option value="all">Semua aksi</option>
+                    </select>
+                  </label>
+                  <label class="ext-field"><span>Batas opsional</span>
+                    <input id="extRunLimit" class="input" type="number" min="0" step="1" value="0" inputmode="numeric" placeholder="0 = semua" title="0 = semua tugas tanpa batas; angka &gt; 0 = batas opsional per run">
+                  </label>
+                  <div class="ext-run-actions">
+                    <button class="btn btn-soft ext-preview-btn" id="extPreviewBtn" type="button">
+                      <svg class="icon"><use href="#i-search"/></svg><span>Preview</span>
+                    </button>
+                    <button class="btn btn-danger ext-run-btn" id="extRunBtn" type="button" disabled>
+                      <svg class="icon"><use href="#i-zap"/></svg><span>Jalankan live</span>
+                    </button>
+                    <button class="btn btn-ghost ext-stop-btn hidden" id="extStopBtn" type="button">
+                      <svg class="icon"><use href="#i-x"/></svg><span>Hentikan</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="ext-auto-bar" id="extAutoBar">
+                  <div class="ext-auto-head">
+                    <div class="ext-auto-status">
+                      <span class="ext-auto-dot" aria-hidden="true"></span>
+                      <strong class="ext-auto-name">Auto</strong>
+                      <span class="badge gray" id="extAutoBadge">AUTO OFF</span>
+                    </div>
+                    <div class="ext-auto-actions">
+                      <button class="btn btn-danger btn-sm" id="extAutoStartBtn" type="button" disabled>
+                        <svg class="icon"><use href="#i-play"/></svg><span>Mulai auto</span>
+                      </button>
+                      <button class="btn btn-ghost btn-sm hidden" id="extAutoStopBtn" type="button">
+                        <svg class="icon"><use href="#i-pause"/></svg><span>Hentikan</span>
+                      </button>
+                      <button class="btn btn-ghost btn-icon-only ext-activity-btn" id="extOpenAutoActivityBtn" type="button" title="Buka aktivitas auto" aria-label="Buka aktivitas auto">
+                        <svg class="icon"><use href="#i-activity"/></svg>
+                        <span class="ext-activity-dot" aria-hidden="true"></span>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="ext-auto-msg" id="extAutoMsg">Aktifkan izin live lalu mulai auto untuk menjalankan tugas siap &amp; cek ulang berkala.</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ext2-exec-output">
+              <div class="ext-preview-box hidden" id="extPreviewBox">
+                <div class="ext-preview-head">
+                  <div class="ext-preview-head-copy">
+                    <span class="badge purple" id="extPreviewBadge">preview</span>
+                    <span id="extPreviewSummary">—</span>
+                  </div>
+                  <button class="btn btn-ghost btn-icon-only ext-activity-btn ext-activity-open" id="extOpenActivityBtn" type="button" title="Buka aktivitas tugas" aria-label="Buka aktivitas tugas">
+                    <svg class="icon"><use href="#i-activity"/></svg>
+                    <span class="ext-activity-dot" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <div class="ext-preview-list" id="extPreviewList"></div>
+              </div>
+
+              <div class="ext-run-panel" id="extRunPanel">
+                <div class="ext-run-status-row">
+                  <span class="badge" id="extRunBadge">IDLE</span>
+                  <span class="ext-run-message" id="extRunMessage">Belum ada run live.</span>
+                  <button class="btn btn-ghost btn-icon-only ext-activity-btn ext-run-activity-btn" id="extOpenRunActivityBtn" type="button" title="Buka activity run" aria-label="Buka activity run">
+                    <svg class="icon"><use href="#i-activity"/></svg>
+                    <span class="ext-activity-dot" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <div class="ext-run-progress hidden" id="extRunProgress"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card ext2-card ext2-catalog">
+            <div class="ext2-card-head ext-table-head">
+              <div class="ext2-heading">
+                <span class="ext2-head-icon cyan"><svg class="icon"><use href="#i-layers"/></svg></span>
+                <div>
+                  <div class="eyebrow">Katalog read-only</div>
+                  <h2>Tugas per Platform <span class="badge gray ext-catalog-total">Total <b id="extStatTotal">0</b></span></h2>
+                  <p id="extCatalogSub">Pilih tab platform — daftar nyata diambil dari jaringan PR.Social web (read-only).</p>
+                </div>
+              </div>
+              <a class="btn btn-soft btn-sm" id="extOpenSite" href="https://pr.social/tasks" target="_blank" rel="noopener noreferrer" title="Buka halaman tugas PR.Social">
+                <svg class="icon"><use href="#i-external"/></svg><span>Buka PR.Social</span>
+              </a>
+            </div>
+
+            <div class="ext2-tabs-wrap">
+              <div class="ext2-tabs" id="extPlatformTabs" role="tablist" aria-label="Tab platform tugas web"></div>
+              <button class="btn btn-ghost btn-sm ext-sessions-toggle ext2-tabs-toggle hidden" id="extPlatformTabsToggleBtn" type="button" aria-expanded="false" aria-controls="extPlatformTabs">
+                <svg class="icon"><use id="extPlatformTabsToggleIcon" href="#i-eye"/></svg>
+                <span id="extPlatformTabsToggleLabel">Tampilkan semua platform</span>
+              </button>
+              <div class="ext2-catalog-loading hidden" id="extCatalogLoading"><span class="ext2-loading-bar"></span></div>
+            </div>
+
+            <div class="ext2-toolbar">
+              <div class="search-box">
+                <svg class="icon"><use href="#i-search"/></svg>
+                <input id="extSearch" type="search" placeholder="Cari tugas, aksi, target, atau ID…" autocomplete="off">
+              </div>
+              <select id="extActionFilter" class="input select-sm" aria-label="Filter aksi web">
+                <option value="">Semua aksi</option>
+              </select>
+              <div class="toolbar-spacer"></div>
+              <button class="btn btn-soft ext-refresh-btn" id="extRefreshBtn" type="button" title="Muat ulang katalog platform terhubung (read-only)">
+                <svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span>
+              </button>
+            </div>
+            <div class="ext-meta" id="extMeta"><svg class="icon"><use href="#i-info"/></svg><span>Belum dimuat — katalog jaringan PR.Social akan dimuat otomatis.</span></div>
+            <div class="ext2-tab-summary" id="extTabSummary"></div>
+
+            <div class="table-wrap" id="extTableWrap">
+              <table class="data-table table-cards ext2-table">
+                <thead>
+                  <tr><th>ID</th><th>Aksi</th><th>Target / tugas</th><th class="right">Reward</th><th class="right">Sisa</th><th>Status</th></tr>
+                </thead>
+                <tbody id="extTableBody"></tbody>
+              </table>
+            </div>
+            <div class="empty-state hidden" id="extEmpty">
+              <div class="empty-icon"><svg class="icon"><use href="#i-globe"/></svg></div>
+              <h3 id="extEmptyTitle">Katalog web belum dimuat</h3>
+              <p id="extEmptyText">Klik Refresh katalog untuk membaca jaringan &amp; tugas nyata PR.Social (read-only).</p>
+              <button class="btn btn-soft" id="extEmptyRefresh" type="button"><svg class="icon"><use href="#i-refresh"/></svg>Refresh katalog</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= ALAT PR.SOCIAL (/tools) ================= -->
+        <section class="view" id="view-tools">
+          <div class="card tools-hero">
+            <div class="tools-hero-copy">
+              <div class="eyebrow">Alat PR.Social · /tools</div>
+              <h2>Alat <span>PR.Social Tools</span></h2>
+              <p>Pantau <strong>Jelajah (PR Surf)</strong>, <strong>Web Worker Telegram</strong>, dan <strong>aplikasi Android</strong> dari halaman resmi PR.Social. Data ringkasan diambil read-only; aksi akun Web Worker tetap lewat konfirmasi.</p>
+              <div class="tools-hero-pills">
+                <span class="badge gray" id="toolsSessionBadge">SESI —</span>
+                <span class="badge cyan" id="toolsStateBadge">BELUM DIMUAT</span>
+                <span class="tools-hero-note" id="toolsHeroNote">Read-only · tanpa bypass verifikasi</span>
+              </div>
+            </div>
+            <div class="tools-hero-metrics">
+              <span>Jelajah <b id="toolsStatSurf">—</b></span>
+              <span>Web Worker <b id="toolsStatWorker">—</b></span>
+              <span>Aplikasi <b id="toolsStatApp">—</b></span>
+              <span>Total Web <b id="toolsStatEarned">—</b></span>
+            </div>
+            <div class="tools-hero-actions">
+              <button class="btn btn-soft btn-sm" id="toolsRefreshBtn" type="button" title="Ambil ulang data Alat PR.Social (read-only)">
+                <svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span>
+              </button>
+              <a class="btn btn-soft btn-sm" id="toolsOpenSite" href="https://pr.social/tools" target="_blank" rel="noopener noreferrer" title="Buka halaman resmi Alat PR.Social">
+                <svg class="icon"><use href="#i-external"/></svg><span>Buka PR.Social Alat</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="alert alert-danger hidden" id="toolsAlert">
+            <svg class="icon"><use href="#i-alert"/></svg>
+            <div class="alert-body"><strong id="toolsAlertTitle">Gagal memuat Alat PR.Social.</strong><span id="toolsAlertText"></span></div>
+          </div>
+
+          <div class="card tools-honest">
+            <span class="tools-honest-ico"><svg class="icon"><use href="#i-shield"/></svg></span>
+            <div>
+              <strong>Batas otomatis yang jujur</strong>
+              <p>Yang otomatis di menu ini: ringkasan read-only + aksi akun Web Worker resmi (jeda, lanjutkan, putuskan, hapus) yang selalu minta konfirmasi. Yang tetap manual di situs/app resmi: menjalankan kunjungan <strong>Jelajah/PR Surf</strong> di browser sendiri, menambah akun Telegram (login ponsel atau unggah sesi), serta memasang aplikasi Android. Menu ini tidak mencoba melewati pemeriksaan anti-bot atau verifikasi PR.Social.</p>
+            </div>
+          </div>
+
+          <div class="tools-grid">
+            <article class="card tools-card tools-card-surf" id="toolsSurfCard">
+              <div class="tools-card-head">
+                <span class="tools-card-ico tone-cyan"><svg class="icon"><use href="#i-globe"/></svg></span>
+                <div class="tools-card-title">
+                  <div class="eyebrow">Jelajah · PR Surf</div>
+                  <h2>Antrean Kunjungan</h2>
+                  <p id="toolsSurfSub">Status antrean, batas, dan tautan resmi PR Surf.</p>
+                </div>
+                <span class="badge gray" id="toolsSurfBadge">—</span>
+              </div>
+              <div class="tools-kpis">
+                <div class="tools-kpi"><span>Hari ini</span><strong id="toolsSurfToday">—</strong><small id="toolsSurfTodaySub">0 kunjungan</small></div>
+                <div class="tools-kpi"><span>Menunggu</span><strong id="toolsSurfWaiting">—</strong><small id="toolsSurfPendingSub">—</small></div>
+                <div class="tools-kpi"><span>Batas jam</span><strong id="toolsSurfHour">—</strong><small id="toolsSurfHourSub">—</small></div>
+                <div class="tools-kpi"><span>Batas hari</span><strong id="toolsSurfDay">—</strong><small id="toolsSurfDaySub">—</small></div>
+              </div>
+              <div class="tools-surf-next" id="toolsSurfNext"></div>
+              <div class="tools-list-block">
+                <div class="tools-list-head"><strong>Berikutnya</strong><span id="toolsSurfUpcomingMeta">—</span></div>
+                <div class="tools-upcoming" id="toolsSurfUpcoming"></div>
+              </div>
+              <div class="tools-list-block">
+                <div class="tools-list-head"><strong>Riwayat 14 hari</strong><span id="toolsSurfHistoryMeta">—</span></div>
+                <div class="tools-history" id="toolsSurfHistory"></div>
+              </div>
+              <div class="tools-card-foot">
+                <span class="tools-foot-note" id="toolsSurfHint">Dijalankan manual di browser kamu sendiri.</span>
+                <a class="btn btn-soft btn-sm" id="toolsOpenSurf" href="https://pr.social/surf/view" target="_blank" rel="noopener noreferrer">
+                  <svg class="icon"><use href="#i-external"/></svg><span>Buka PR Surf</span>
+                </a>
+              </div>
+            </article>
+
+            <article class="card tools-card tools-card-worker" id="toolsWorkerCard">
+              <div class="tools-card-head">
+                <span class="tools-card-ico tone-purple"><svg class="icon"><use href="#i-layers"/></svg></span>
+                <div class="tools-card-title">
+                  <div class="eyebrow">Web Worker · Telegram</div>
+                  <h2>Akun &amp; Pembayaran</h2>
+                  <p id="toolsWorkerSub">PR.Social menjalankan aksi Telegram di servernya setelah akun tertaut.</p>
+                </div>
+                <span class="badge gray" id="toolsWorkerBadge">—</span>
+              </div>
+              <div class="tools-kpis">
+                <div class="tools-kpi"><span>Tugas tersedia</span><strong id="toolsWorkerTasks">—</strong><small id="toolsWorkerTasksSub">—</small></div>
+                <div class="tools-kpi"><span>Bagian kamu</span><strong id="toolsWorkerShare">—</strong><small>dari reward</small></div>
+                <div class="tools-kpi"><span>Akun tertaut</span><strong id="toolsWorkerAccountsCount">—</strong><small id="toolsWorkerAccountsSub">—</small></div>
+                <div class="tools-kpi"><span>Penghasilan</span><strong id="toolsWorkerEarned">—</strong><small id="toolsWorkerEarnedSub">—</small></div>
+              </div>
+              <div class="tools-list-block">
+                <div class="tools-list-head"><strong>Rata-rata bayaran per aksi</strong><span id="toolsWorkerRatesMeta">—</span></div>
+                <div class="tools-chips" id="toolsWorkerRates"></div>
+              </div>
+              <div class="tools-list-block">
+                <div class="tools-list-head"><strong>Level &amp; batas</strong><span id="toolsWorkerLevelsMeta">—</span></div>
+                <div class="tools-chips" id="toolsWorkerLevels"></div>
+              </div>
+              <div class="tools-list-block">
+                <div class="tools-list-head"><strong>Akun Web Worker</strong><span id="toolsWorkerAccountsMeta">—</span></div>
+                <div class="tools-accounts" id="toolsWorkerAccounts"></div>
+                <div class="empty-state tools-empty hidden" id="toolsWorkerEmpty">
+                  <div class="empty-icon"><svg class="icon"><use href="#i-layers"/></svg></div>
+                  <h3>Belum ada akun Telegram tertaut</h3>
+                  <p>Tambahkan akun lewat halaman resmi PR.Social → Alat → Web Worker (login ponsel atau unggah sesi). Menu ini tidak menyimpan password, OTP, atau sesi Telegram.</p>
+                  <a class="btn btn-soft" href="https://pr.social/tools" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-external"/></svg>Buka Web Worker</a>
+                </div>
+              </div>
+              <div class="tools-card-foot">
+                <span class="tools-foot-note" id="toolsWorkerHint">Aksi akun dikirim ke PR.Social hanya setelah konfirmasi.</span>
+                <a class="btn btn-soft btn-sm" id="toolsOpenWorker" href="https://pr.social/tools" target="_blank" rel="noopener noreferrer">
+                  <svg class="icon"><use href="#i-external"/></svg><span>Kelola di PR.Social</span>
+                </a>
+              </div>
+            </article>
+
+            <article class="card tools-card tools-card-app" id="toolsAppCard">
+              <div class="tools-card-head">
+                <span class="tools-card-ico tone-green"><svg class="icon"><use href="#i-rocket"/></svg></span>
+                <div class="tools-card-title">
+                  <div class="eyebrow">Aplikasi Android</div>
+                  <h2>PR Worker &amp; PR Surf</h2>
+                  <p id="toolsAppSub">Status aplikasi resmi Android — pemasangan dan koneksi ponsel dilakukan manual.</p>
+                </div>
+                <span class="badge gray" id="toolsAppBadge">—</span>
+              </div>
+              <div class="tools-kpis tools-kpis-6">
+                <div class="tools-kpi"><span>Versi PR Worker</span><strong id="toolsAppVersion">—</strong><small id="toolsAppOn">—</small></div>
+                <div class="tools-kpi"><span>Ponsel tertaut</span><strong id="toolsAppPhones">—</strong><small id="toolsAppPhonesSub">—</small></div>
+                <div class="tools-kpi"><span>Penghasilan app</span><strong id="toolsAppEarned">—</strong><small id="toolsAppEarnedSub">—</small></div>
+                <div class="tools-kpi"><span>PR Surf app</span><strong id="toolsAppSurfVersion">—</strong><small id="toolsAppSurfSub">—</small></div>
+                <div class="tools-kpi"><span>Perangkat Jelajah</span><strong id="toolsAppDevices">—</strong><small id="toolsAppDevicesSub">—</small></div>
+                <div class="tools-kpi"><span>Versi / batas</span><strong id="toolsAppLimits">—</strong><small>akun per ponsel</small></div>
+              </div>
+              <div class="tools-card-foot">
+                <span class="tools-foot-note" id="toolsAppHint">Pasang aplikasi hanya dari tautan resmi PR.Social.</span>
+                <a class="btn btn-soft btn-sm hidden" id="toolsOpenApp" href="https://pr.social/tools" target="_blank" rel="noopener noreferrer">
+                  <svg class="icon"><use href="#i-download"/></svg><span>Unduh aplikasi</span>
+                </a>
+              </div>
+            </article>
+          </div>
+
+          <div class="tools-meta" id="toolsMeta"><svg class="icon"><use href="#i-info"/></svg><span>Belum dimuat — data Alat PR.Social akan diambil otomatis saat menu ini dibuka.</span></div>
+        </section>
+
+        <!-- ================= GENERATE ================= -->
+        <section class="view" id="view-generate">
+          <div class="card gen-hero">
+            <div class="gen-hero-copy">
+              <div class="eyebrow">Account factory</div>
+              <h2>Generate Akun</h2>
+              <p>Pilih tujuan generate lewat submenu: akun <strong>PR.SOCIAL</strong> dengan registrasi otomatis + API key, atau akun <strong>platform sosial</strong> seperti Instagram &amp; TikTok yang dibuat lalu didaftarkan otomatis lewat browser + verifikasi email.</p>
+              <div class="gen-hero-badges">
+                <span><svg class="icon"><use href="#i-rocket"/></svg>Playwright Chromium</span>
+                <span><svg class="icon"><use href="#i-mail"/></svg>IMAP opsional</span>
+                <span><svg class="icon"><use href="#i-shield"/></svg>chmod 600</span>
+              </div>
+            </div>
+            <div class="gen-tabs" role="tablist" aria-label="Jenis generate akun">
+              <button class="gen-tab active" id="genTabPrsocial" type="button" role="tab" data-gentab="prsocial" aria-selected="true">
+                <span class="gen-tab-ico"><svg class="icon"><use href="#i-rocket"/></svg></span>
+                <span><strong>Akun PR.SOCIAL</strong><small>Auto-registrasi + Turnstile + API key</small></span>
+              </button>
+              <button class="gen-tab" id="genTabPlatform" type="button" role="tab" data-gentab="platform" aria-selected="false">
+                <span class="gen-tab-ico purple"><svg class="icon"><use href="#i-user-plus"/></svg></span>
+                <span><strong>Akun Platform</strong><small>Auto daftar via browser + verifikasi email</small></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ---------- PR.SOCIAL auto registration ---------- -->
+          <div class="gen-panel active" id="genPanelPrsocial" data-genpanel="prsocial">
+            <div class="gen-layout">
+              <div class="card gen-form-card">
+                <div class="card-head">
+                  <div>
+                    <h2>Registrasi akun PR.SOCIAL</h2>
+                    <p>Auto-registrasi + Turnstile otomatis (Playwright Chromium) + auto-claim API key.</p>
+                  </div>
+                  <span class="badge green">otomatis</span>
+                </div>
+
+                <form id="generateForm" novalidate>
+                  <div class="form-grid">
+                    <div class="form-field">
+                      <label for="genCount">Jumlah akun</label>
+                      <input class="input" id="genCount" type="number" min="1" max="50" value="1" required>
+                      <small>1–50 akun per proses</small>
+                    </div>
+                    <div class="form-field">
+                      <label for="genPrefix">Prefix username</label>
+                      <input class="input" id="genPrefix" type="text" value="user" maxlength="18" placeholder="user">
+                      <small>Username = prefix + karakter acak</small>
+                    </div>
+                    <div class="form-field">
+                      <label for="genMode">Mode email</label>
+                      <select class="input" id="genMode">
+                        <option value="alias">Plus addressing — nama+prs001@gmail.com</option>
+                        <option value="real">Email asli — tanpa tambahan</option>
+                        <option value="domain">Domain — catch-all</option>
+                        <option value="list">File — daftar email</option>
+                      </select>
+                      <small>Cara alamat email akun baru dibuat</small>
+                    </div>
+                    <div class="form-field">
+                      <label for="genEmailSource" id="genEmailLabel">Email dasar</label>
+                      <input class="input" id="genEmailSource" type="text" placeholder="nama@gmail.com" autocomplete="off">
+                      <small id="genEmailHint">Plus-addressing: nama+prs001@gmail.com</small>
+                      <small id="genEmailPreview" class="email-preview"></small>
+                    </div>
+                    <div class="form-field hidden" id="genTagField">
+                      <label for="genTag">Tag plus</label>
+                      <input class="input" id="genTag" type="text" value="prs" maxlength="24" placeholder="prs" autocomplete="off">
+                      <small>Nomor otomatis: +tag001, +tag002, …</small>
+                    </div>
+                    <div class="form-field">
+                      <label for="genReferral">Kode referral <span class="optional">opsional</span></label>
+                      <input class="input" id="genReferral" type="text" placeholder="KODEREFERRAL">
+                      <small>Komisi 10% dari tugas akun yang direferalkan</small>
+                    </div>
+                    <div class="form-field">
+                      <label for="genVerify">Verifikasi email</label>
+                      <select class="input" id="genVerify">
+                        <option value="none">Tidak sekarang</option>
+                        <option value="imap">IMAP otomatis</option>
+                      </select>
+                      <small>IMAP mengambil link verifikasi secara otomatis</small>
+                    </div>
+                  </div>
+
+                  <div class="imap-box hidden" id="imapFields">
+                    <div class="imap-title"><svg class="icon"><use href="#i-mail"/></svg> Kredensial IMAP</div>
+                    <div class="form-grid tight">
+                      <div class="form-field">
+                        <label for="genImapHost">IMAP host</label>
+                        <input class="input" id="genImapHost" type="text" placeholder="imap.gmail.com">
+                      </div>
+                      <div class="form-field">
+                        <label for="genImapPort">Port</label>
+                        <input class="input" id="genImapPort" type="number" value="993">
+                      </div>
+                      <div class="form-field">
+                        <label for="genImapUser">IMAP user</label>
+                        <input class="input" id="genImapUser" type="text" placeholder="nama@gmail.com" autocomplete="off">
+                      </div>
+                      <div class="form-field">
+                        <label for="genImapPass">App password</label>
+                        <input class="input" id="genImapPass" type="password" placeholder="app password" autocomplete="new-password">
+                        <small id="imapPassHint">Disimpan hanya di memori sesi ini</small>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-section">
+                    <div class="form-field">
+                      <label>Browser untuk Turnstile</label>
+                      <div class="segmented">
+                        <label class="seg-option">
+                          <input type="radio" name="genBrowser" id="genBrowserHeaded" value="headed" checked>
+                          <span><strong>Tampil</strong><small>Disarankan · challenge bisa diselesaikan manual</small></span>
+                        </label>
+                        <label class="seg-option">
+                          <input type="radio" name="genBrowser" id="genBrowserHeadless" value="headless">
+                          <span><strong>Headless</strong><small>Tanpa jendela browser</small></span>
+                        </label>
+                      </div>
+                    </div>
+                    <label class="switch-row" for="genClaim">
+                      <span>
+                        <strong>Auto-claim API key</strong>
+                        <small>Setelah daftar: login, klik “Buat kunci”, simpan token ke config.json</small>
+                      </span>
+                      <input type="checkbox" id="genClaim" checked>
+                      <span class="switch"></span>
+                    </label>
+                  </div>
+
+                  <div class="form-error hidden" id="genFormError"></div>
+                  <div class="form-actions">
+                    <button class="btn btn-primary btn-lg" id="genSubmitBtn" type="submit">
+                      <svg class="icon"><use href="#i-wand"/></svg><span>Mulai Generate</span>
+                    </button>
+                    <span class="form-note"><svg class="icon"><use href="#i-shield"/></svg> Akun &amp; token baru disimpan aman ke file lokal (chmod 600).</span>
+                  </div>
+                </form>
+              </div>
+
+              <div class="gen-side">
+                <div class="card status-card" id="genStatusPanel">
+                  <div class="gen-status-head">
+                    <div class="gen-status-icon" id="genStatusIcon"><svg class="icon"><use href="#i-wand"/></svg></div>
+                    <div>
+                      <div class="eyebrow">Status generate</div>
+                      <h3 id="genStatusTitle">Siap</h3>
+                    </div>
+                  </div>
+                  <p class="gen-status-sub" id="genStatusSub">Isi form di samping lalu klik Mulai Generate.</p>
+                  <div class="gen-progress hidden" id="genProgress"><span class="spinner"></span><span id="genElapsed">0.0s</span></div>
+                  <div class="gen-token-msg hidden" id="genTokenMsg"></div>
+                  <div class="gen-log" id="genLog"></div>
+                </div>
+
+                <div class="card info-card">
+                  <div class="info-row"><svg class="icon"><use href="#i-globe"/></svg><div><span>Token aktif</span><strong id="genActiveToken">—</strong></div></div>
+                  <div class="info-row"><svg class="icon"><use href="#i-terminal"/></svg><div><span>Output akun</span><strong id="genOutputPath">—</strong></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card flush records-card">
+              <div class="card-head pad">
+                <div><h2 id="genRecordsTitle">Akun hasil generate</h2><p>Riwayat akun baru + tombol pakai API key</p></div>
+                <button class="btn btn-soft btn-sm" id="genHistoryRefresh" type="button"><svg class="icon"><use href="#i-refresh"/></svg>Muat ulang</button>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table table-cards gen-records-table">
+                  <thead>
+                    <tr><th>Username</th><th>Email</th><th>Status</th><th>Verifikasi</th><th>API key</th><th></th></tr>
+                  </thead>
+                  <tbody id="genRecordsBody"></tbody>
+                </table>
+              </div>
+              <div class="empty-state hidden" id="genRecordsEmpty">
+                <div class="empty-icon"><svg class="icon"><use href="#i-key"/></svg></div>
+                <h3>Belum ada akun hasil generate</h3>
+                <p>Mulai proses generate di atas — akun dan API key yang berhasil dibuat akan muncul di sini.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- ---------- Platform credential generator ---------- -->
+          <div class="gen-panel" id="genPanelPlatform" data-genpanel="platform">
+            <div class="gen-layout">
+              <div class="card gen-form-card">
+                <div class="card-head">
+                  <div>
+                    <h2>Auto daftar akun platform</h2>
+                    <p>Buat kredensial lalu daftarkan otomatis di platform tujuan (Instagram, TikTok, X, GitHub, Reddit, Mastodon, Bluesky, dll.) lewat Playwright + verifikasi email IMAP.</p>
+                  </div>
+                  <span class="badge green" id="pgenBadge">otomatis</span>
+                </div>
+
+                <form id="platformGenForm" novalidate>
+                  <div class="form-field">
+                    <label for="pgenPlatform">Platform tujuan</label>
+                    <div class="picker" id="pgenPicker">
+                      <button class="picker-trigger" id="pgenPickerTrigger" type="button" aria-expanded="false">
+                        <span class="picker-value" id="pgenPickerValue">Pilih platform…</span>
+                        <span class="picker-caret-wrap"><svg class="icon picker-caret"><use href="#i-chevron-down"/></svg></span>
+                      </button>
+                      <select class="sr-select" id="pgenPlatform" aria-label="Platform tujuan"></select>
+                      <div class="picker-panel" id="pgenPickerPanel">
+                        <div class="picker-search">
+                          <svg class="icon"><use href="#i-search"/></svg>
+                          <input id="pgenPickerSearch" type="search" placeholder="Cari platform…" autocomplete="off">
+                        </div>
+                        <div class="picker-live-wrap" id="pgenPickerLiveWrap">
+                          <div class="picker-section-title">Aktif di PR.Social <span id="pgenLiveCount"></span></div>
+                          <div class="picker-live" id="pgenPickerLive"></div>
+                        </div>
+                        <div class="picker-section-title">Semua platform <span id="pgenGridCount"></span></div>
+                        <div class="picker-grid" id="pgenPickerGrid"></div>
+                        <div class="picker-empty hidden" id="pgenPickerEmpty">Platform tidak ditemukan.</div>
+                      </div>
+                    </div>
+                    <small id="pgenLiveHint">Daftar platform dimuat dari katalog PR.Social + sesi live. Catatan eksekusi tampil di bawah pemilih.</small>
+                  </div>
+
+                  <div class="picker-quick" id="pgenQuickChips"></div>
+                  <div class="pgen-capability" id="pgenCapability"></div>
+
+                  <div class="form-field">
+                    <label for="pgenExecMode">Mode eksekusi</label>
+                    <select class="input" id="pgenExecMode">
+                      <option value="auto" selected>Otomatis — buat akun lalu daftar langsung di browser</option>
+                      <option value="bundle">Kredensial saja — tidak mendaftar sekarang</option>
+                    </select>
+                    <small id="pgenExecHint">Playwright mengisi formulir pendaftaran, mengambil kode/link verifikasi dari email lewat IMAP, dan melanjutkan otomatis setelah CAPTCHA diselesaikan di jendela browser tampil.</small>
+                    <small>Mode <strong>Plus addressing</strong> membuat email unik otomatis (nama+prs001@gmail.com) dari satu email dasar; <strong>Email asli</strong> memakai email dasar apa adanya untuk 1 akun.</small>
+                  </div>
+
+                  <div class="form-grid">
+                    <div class="form-field">
+                      <label for="pgenCount">Jumlah akun</label>
+                      <input class="input" id="pgenCount" type="number" min="1" max="50" value="1" required>
+                      <small>1–50 bundel kredensial per proses</small>
+                    </div>
+                    <div class="form-field">
+                      <label for="pgenPrefix">Prefix username</label>
+                      <input class="input" id="pgenPrefix" type="text" value="user" maxlength="18" placeholder="user">
+                      <small>Username = prefix + karakter acak</small>
+                    </div>
+                    <div class="form-field">
+                      <label for="pgenMode">Mode email</label>
+                      <select class="input" id="pgenMode">
+                        <option value="alias">Plus addressing — nama+prs001@gmail.com</option>
+                        <option value="real">Email asli — tanpa tambahan</option>
+                        <option value="domain">Domain — catch-all</option>
+                        <option value="list">File — daftar email</option>
+                      </select>
+                      <small>Email unik untuk pendaftaran</small>
+                    </div>
+                    <div class="form-field">
+                      <label for="pgenPasswordLength">Panjang password</label>
+                      <input class="input" id="pgenPasswordLength" type="number" min="8" max="64" value="16">
+                      <small>8–64 karakter acak kuat</small>
+                    </div>
+                    <div class="form-field span-2">
+                      <label for="pgenEmailSource" id="pgenEmailLabel">Email dasar</label>
+                      <input class="input" id="pgenEmailSource" type="text" placeholder="nama@gmail.com" autocomplete="off">
+                      <small id="pgenEmailHint">Plus-addressing: nama+prs001@gmail.com</small>
+                      <small id="pgenEmailPreview" class="email-preview"></small>
+                    </div>
+                    <div class="form-field hidden" id="pgenTagField">
+                      <label for="pgenTag">Tag plus</label>
+                      <input class="input" id="pgenTag" type="text" value="prs" maxlength="24" placeholder="prs" autocomplete="off">
+                      <small>Nomor otomatis: +tag001, +tag002, …</small>
+                    </div>
+                  </div>
+
+                  <div id="pgenAutoOptions">
+                    <div class="form-grid">
+                      <div class="form-field">
+                        <label for="pgenVerify">Verifikasi email akun platform</label>
+                        <select class="input" id="pgenVerify">
+                          <option value="none">Tidak sekarang — tunggu manual</option>
+                          <option value="imap">IMAP otomatis — ambil kode/link</option>
+                        </select>
+                        <small>Kode OTP / tautan verifikasi diambil otomatis dari inbox</small>
+                      </div>
+                      <div class="form-field">
+                        <label>Jendela browser</label>
+                        <label class="switch-row" for="pgenHeaded">
+                          <span>
+                            <strong>Browser tampil (headed)</strong>
+                            <small>Disarankan — CAPTCHA/challenge bisa diselesaikan di jendela yang terbuka, lalu lanjut otomatis</small>
+                          </span>
+                          <input type="checkbox" id="pgenHeaded" checked>
+                          <span class="switch"></span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div class="imap-box hidden" id="pgenImapFields">
+                      <div class="imap-title"><svg class="icon"><use href="#i-mail"/></svg> Kredensial IMAP untuk kode verifikasi platform</div>
+                      <div class="form-grid tight">
+                        <div class="form-field">
+                          <label for="pgenImapHost">IMAP host</label>
+                          <input class="input" id="pgenImapHost" type="text" placeholder="imap.gmail.com">
+                        </div>
+                        <div class="form-field">
+                          <label for="pgenImapPort">Port</label>
+                          <input class="input" id="pgenImapPort" type="number" value="993">
+                        </div>
+                        <div class="form-field">
+                          <label for="pgenImapUser">IMAP user</label>
+                          <input class="input" id="pgenImapUser" type="text" placeholder="nama@gmail.com" autocomplete="off">
+                        </div>
+                        <div class="form-field">
+                          <label for="pgenImapPass">App password</label>
+                          <input class="input" id="pgenImapPass" type="password" placeholder="app password" autocomplete="new-password">
+                          <small id="pgenImapPassHint">Disimpan hanya di memori sesi ini</small>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-error hidden" id="pgenError"></div>
+                  <div class="form-actions">
+                    <button class="btn btn-primary btn-lg" id="pgenSubmitBtn" type="submit">
+                      <svg class="icon"><use href="#i-user-plus"/></svg><span>Mulai Auto Daftar</span>
+                    </button>
+                    <button class="btn btn-ghost btn-lg hidden" id="pgenStopBtn" type="button">
+                      <svg class="icon"><use href="#i-x"/></svg><span>Hentikan</span>
+                    </button>
+                    <span class="form-note"><svg class="icon"><use href="#i-shield"/></svg> Kredensial &amp; status tersimpan lokal (chmod 600).</span>
+                  </div>
+                </form>
+              </div>
+
+              <div class="gen-side">
+                <div class="card status-card" id="pgenStatusCard">
+                  <div class="gen-status-head">
+                    <div class="gen-status-icon purple" id="pgenStatusIcon"><svg class="icon"><use href="#i-sparkles"/></svg></div>
+                    <div>
+                      <div class="eyebrow">Status generator</div>
+                      <h3 id="pgenStatusTitle">Siap</h3>
+                    </div>
+                  </div>
+                  <p class="gen-status-sub" id="pgenStatusSub">Pilih platform lalu klik Mulai Auto Daftar.</p>
+                  <div class="gen-progress hidden" id="pgenProgress">
+                    <span class="spinner"></span>
+                    <span id="pgenElapsed">0.0s</span>
+                    <span class="pgen-progress-count" id="pgenProgressCount"></span>
+                  </div>
+                  <div class="pgen-progress-track hidden" id="pgenProgressTrack"><div class="pgen-progress-fill" id="pgenProgressFill"></div></div>
+                  <div class="pgen-current hidden" id="pgenCurrent"></div>
+                  <div class="gen-log pgen-log" id="pgenLog"></div>
+                  <div class="pgen-meta" id="pgenMetaStatus"></div>
+                </div>
+
+                <div class="card info-card">
+                  <div class="info-row"><svg class="icon"><use href="#i-database"/></svg><div><span>Total kredensial</span><strong id="pgenTotal">0</strong></div></div>
+                  <div class="info-row"><svg class="icon"><use href="#i-check"/></svg><div><span>Akun terdaftar otomatis</span><strong id="pgenRegisteredCount">0</strong></div></div>
+                  <div class="info-row"><svg class="icon"><use href="#i-terminal"/></svg><div><span>Output kredensial</span><strong id="pgenOutputPath">—</strong></div></div>
+                  <ol class="step-list">
+                    <li>Pilih platform di menu <strong>Generate Akun → Akun Platform</strong>.</li>
+                    <li>Buat kredensial (username, email, password) — otomatis jika mode <strong>Otomatis</strong>.</li>
+                    <li>Playwright membuka situs resmi, mengisi formulir, dan verifikasi email lewat IMAP.</li>
+                    <li>Jika muncul CAPTCHA atau nomor HP, selesaikan di jendela browser tampil atau lihat status jujur di tabel.</li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+
+            <div class="card flush records-card" id="pgenRecordsCard">
+              <div class="card-head pad">
+                <div><h2 id="pgenRecordsTitle">Kredensial platform</h2><p>Username, email, password, status pendaftaran otomatis &amp; aksi — tersimpan lokal</p></div>
+                <div class="head-actions">
+                  <button class="btn btn-soft btn-sm" id="pgenSignupPendingBtn" type="button"><svg class="icon"><use href="#i-play"/></svg>Daftarkan yang belum</button>
+                  <button class="btn btn-soft btn-sm" id="pgenHistoryRefresh" type="button"><svg class="icon"><use href="#i-refresh"/></svg>Muat ulang</button>
+                  <button class="btn btn-ghost btn-sm" id="pgenClearBtn" type="button"><svg class="icon"><use href="#i-trash"/></svg>Hapus semua</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table class="data-table table-cards pgen-table pgen-cards-table">
+                  <thead>
+                    <tr><th>Platform</th><th>Username</th><th>Email</th><th>Password</th><th>Status</th><th>Aksi</th></tr>
+                  </thead>
+                  <tbody id="pgenRecordsBody"></tbody>
+                </table>
+              </div>
+              <div class="empty-state hidden" id="pgenRecordsEmpty">
+                <div class="empty-icon"><svg class="icon"><use href="#i-user-plus"/></svg></div>
+                <h3>Belum ada kredensial platform</h3>
+                <p>Pilih platform di atas lalu klik Mulai Auto Daftar. Hasilnya muncul di sini dan tersimpan di file lokal dengan izin 600.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= HELP ================= -->
+        <section class="view" id="view-help">
+          <div class="page-hero help-hero">
+            <div class="page-hero-copy">
+              <span class="page-kicker"><svg class="icon"><use href="#i-help"/></svg>Pusat bantuan</span>
+              <h2>Panduan operasi &amp; keamanan</h2>
+              <p>Bahasa sederhana untuk menjalankan auto-pr-social: hubungkan akun, simpan sesi Instagram dengan aman, jalankan worker, dan pahami arti setiap status pembayaran.</p>
+              <div class="help-trust" aria-label="Ringkasan keamanan">
+                <span class="hero-pill tone-green"><span class="hero-dot"></span>Lokal di <b>127.0.0.1</b></span>
+                <span class="hero-pill tone-cyan"><span class="hero-dot"></span>File sensitif <b>0600</b></span>
+                <span class="hero-pill tone-purple"><span class="hero-dot"></span>Aksi nyata via <b>sesi IG</b> milikmu</span>
+              </div>
+              <div class="help-search-row">
+                <label class="help-search" for="helpSearch">
+                  <svg class="icon"><use href="#i-search"/></svg>
+                  <input id="helpSearch" type="search" placeholder="Cari masalah, cookie, IMAP, token, platform…" autocomplete="off" aria-label="Cari panduan" aria-describedby="helpFilterCount">
+                  <kbd class="help-search-kbd" aria-hidden="true">/</kbd>
+                  <button class="help-search-clear hidden" id="helpSearchClear" type="button" aria-label="Bersihkan pencarian"><svg class="icon"><use href="#i-x"/></svg></button>
+                </label>
+                <span class="help-result-chip" id="helpFilterCount" aria-live="polite">10 panduan · 8 tanya jawab</span>
+              </div>
+              <div class="help-topics" id="helpTopics" role="group" aria-label="Topik panduan">
+                <button class="help-topic active" type="button" data-topic="all" aria-pressed="true">Semua <span class="help-topic-count" data-topic-count="all"></span></button>
+                <button class="help-topic" type="button" data-topic="mulai" aria-pressed="false">Mulai cepat <span class="help-topic-count" data-topic-count="mulai"></span></button>
+                <button class="help-topic" type="button" data-topic="akun" aria-pressed="false">Akun &amp; sesi <span class="help-topic-count" data-topic-count="akun"></span></button>
+                <button class="help-topic" type="button" data-topic="generate" aria-pressed="false">Generate <span class="help-topic-count" data-topic-count="generate"></span></button>
+                <button class="help-topic" type="button" data-topic="jaringan" aria-pressed="false">Platform <span class="help-topic-count" data-topic-count="jaringan"></span></button>
+                <button class="help-topic" type="button" data-topic="keamanan" aria-pressed="false">Keamanan <span class="help-topic-count" data-topic-count="keamanan"></span></button>
+                <button class="help-topic" type="button" data-topic="masalah" aria-pressed="false">Solusi masalah <span class="help-topic-count" data-topic-count="masalah"></span></button>
+              </div>
+            </div>
+            <div class="page-hero-side help-hero-side">
+              <a class="hero-link-card" href="https://pr.social/worker/history" target="_blank" rel="noopener noreferrer">
+                <span class="hero-link-ico tone-cyan"><svg class="icon"><use href="#i-external"/></svg></span>
+                <span><strong>Riwayat worker</strong><small>Buka PR.Social → Riwayat</small></span>
+              </a>
+              <button class="hero-link-card" type="button" data-goto="accounts">
+                <span class="hero-link-ico tone-green"><svg class="icon"><use href="#i-users"/></svg></span>
+                <span><strong>Kelola akun</strong><small>Cookie, import &amp; link akun</small></span>
+              </button>
+              <button class="hero-link-card" type="button" data-goto="dashboard">
+                <span class="hero-link-ico tone-purple"><svg class="icon"><use href="#i-play"/></svg></span>
+                <span><strong>Panel dashboard</strong><small>Mode worker, jeda &amp; goal</small></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="card help-nomatch hidden" id="helpNoMatch">
+            <div class="empty-icon"><svg class="icon"><use href="#i-search"/></svg></div>
+            <h3>Tidak ada panduan yang cocok</h3>
+            <p>Coba kata kunci lain (misalnya <strong>cookie</strong>, <strong>on_check</strong>, <strong>token</strong>, atau <strong>IMAP</strong>) atau kembali tampilkan semua topik.</p>
+            <button class="btn btn-soft btn-sm" id="helpResetFilter" type="button"><svg class="icon"><use href="#i-refresh"/></svg><span>Reset filter</span></button>
+          </div>
+
+          <section class="card help-readiness" id="helpReadiness" aria-labelledby="helpReadinessTitle">
+            <div class="help-sec-head">
+              <div>
+                <span class="help-sec-kicker"><svg class="icon"><use href="#i-activity"/></svg>Kondisi saat ini</span>
+                <h3 id="helpReadinessTitle">Cek kesiapan setup kamu</h3>
+                <p>Diperbarui otomatis dari data aplikasi. Klik kartu yang bisa diklik untuk langsung menuju halaman perbaikannya.</p>
+              </div>
+              <span class="badge" id="helpReadinessBadge">Memuat…</span>
+            </div>
+            <div class="help-ready-grid" id="helpReadinessGrid"></div>
+          </section>
+
+          <section class="card help-start" id="helpStartSection" aria-labelledby="helpStartTitle">
+            <div class="help-sec-head">
+              <div>
+                <span class="help-sec-kicker"><svg class="icon"><use href="#i-rocket"/></svg>Panduan pemula</span>
+                <h3 id="helpStartTitle">Mulai dari sini — 4 langkah</h3>
+                <p>Baru pertama kali? Ikuti urutan ini dari atas ke bawah. Tiap langkah punya tombol untuk langsung membuka halamannya.</p>
+              </div>
+            </div>
+            <div class="help-flow">
+              <article class="help-flow-step">
+                <div class="help-flow-top"><span class="help-flow-ico tone-cyan"><svg class="icon"><use href="#i-users"/></svg></span><span class="help-flow-num">01</span></div>
+                <h4>Hubungkan akun</h4>
+                <p>Buka <strong>Akun Sosial</strong>, tambahkan akun Instagram, lalu simpan sesi login lewat <strong>Perbarui Cookie</strong> atau <strong>Import Cookie IG</strong>.</p>
+                <button class="help-flow-link" data-goto="accounts" type="button">Buka Akun Sosial <svg class="icon"><use href="#i-arrow"/></svg></button>
+              </article>
+              <article class="help-flow-step">
+                <div class="help-flow-top"><span class="help-flow-ico tone-green"><svg class="icon"><use href="#i-play"/></svg></span><span class="help-flow-num">02</span></div>
+                <h4>Atur mode worker</h4>
+                <p>Di <strong>Dashboard</strong>, aktifkan minimal satu mode (Batch, Single, atau Traffic), pilih strategi, lalu tekan tombol mulai. Pastikan status tidak dijeda.</p>
+                <button class="help-flow-link" data-goto="dashboard" type="button">Buka Dashboard <svg class="icon"><use href="#i-arrow"/></svg></button>
+              </article>
+              <article class="help-flow-step">
+                <div class="help-flow-top"><span class="help-flow-ico tone-amber"><svg class="icon"><use href="#i-tasks"/></svg></span><span class="help-flow-num">03</span></div>
+                <h4>Pantau tugas</h4>
+                <p>Halaman <strong>Tugas Saya</strong> menunjukkan order yang diambil, sedang verifikasi (<em>on_check</em>), cair langsung (<em>settled</em> dari respons API), atau dilewati.</p>
+                <button class="help-flow-link" data-goto="tasks" type="button">Lihat Tugas Saya <svg class="icon"><use href="#i-arrow"/></svg></button>
+              </article>
+              <article class="help-flow-step">
+                <div class="help-flow-top"><span class="help-flow-ico tone-purple"><svg class="icon"><use href="#i-orders"/></svg></span><span class="help-flow-num">04</span></div>
+                <h4>Cek hasil &amp; pembayaran</h4>
+                <p>Untuk Instagram, order berstatus <em>on_check</em> baru masuk saldo PR.Social setelah verifikasi platform melihat aksinya, lalu ditahan 24–48 jam sebelum bisa ditarik. Aplikasi hanya bisa mencatat settlement instan dari respons API — cek status final, riwayat, dan saldo resmi di situs PR.Social.</p>
+                <a class="help-flow-link" href="https://pr.social/worker/history" target="_blank" rel="noopener noreferrer">Riwayat worker <svg class="icon"><use href="#i-external"/></svg></a>
+              </article>
+            </div>
+          </section>
+
+          <section class="help-guides" id="helpGuideSection" aria-labelledby="helpGuideTitle">
+            <div class="help-sec-head">
+              <div>
+                <span class="help-sec-kicker"><svg class="icon"><use href="#i-grid"/></svg>Panduan topik</span>
+                <h3 id="helpGuideTitle">Panduan operasi &amp; keamanan</h3>
+                <p>Pilih topik atau cari kata kunci. Klik <strong>Lihat langkah</strong> untuk membuka detail tanpa meninggalkan halaman.</p>
+              </div>
+            </div>
+            <div class="help-grid" id="helpGrid">
+              <article class="card help-card help-guide" data-topic="mulai" data-searchable>
+                <div class="help-card-top">
+                  <div class="help-icon cyan"><svg class="icon"><use href="#i-info"/></svg></div>
+                  <span class="help-tag">Mulai cepat</span>
+                </div>
+                <h3>Cara kerja aplikasi dalam 1 menit</h3>
+                <p class="help-lead">PR.Social membagikan order like/follow. Aplikasi ini mengambil order, menjalankannya di akun Instagram milikmu, lalu melaporkan hasilnya agar diverifikasi dan dibayar.</p>
+                <button class="help-toggle help-accordion" type="button" aria-expanded="false" aria-controls="helpMore1"><span>Lihat langkah</span><svg class="icon"><use href="#i-chevron-down"/></svg></button>
+                <div class="help-more" id="helpMore1"><div class="help-more-in">
+                  <ol class="help-steps">
+                    <li>Tambahkan akun Instagram di menu <strong>Akun Sosial</strong>.</li>
+                    <li>Simpan sesi login lewat <strong>Perbarui Cookie</strong> atau <strong>Import Cookie IG</strong>.</li>
+                    <li>Di <strong>Dashboard</strong>, aktifkan minimal satu mode lalu pastikan worker tidak dijeda.</li>
+                    <li>Pantau status order di <strong>Tugas Saya</strong>: <em>on_check</em> = menunggu verifikasi PR.Social, <em>settled</em> = settlement instan dari API, <em>ignored</em> = dilewati. Saldo &amp; status final ada di PR.Social.</li>
+                  </ol>
+                  <p class="help-note">Semua proses berjalan lokal di komputermu. Password Instagram tidak pernah ditampilkan atau dikirim ke server lain.</p>
+                </div></div>
+                <div class="help-card-foot">
+                  <button class="btn btn-ghost btn-sm" data-goto="dashboard" type="button">Buka Dashboard <svg class="icon"><use href="#i-arrow"/></svg></button>
+                </div>
+              </article>
+
+              <article class="card help-card help-guide" data-topic="akun" data-searchable>
+                <div class="help-card-top">
+                  <div class="help-icon cyan"><svg class="icon"><use href="#i-users"/></svg></div>
+                  <span class="help-tag">Akun &amp; sesi</span>
+                </div>
+                <h3>Menambah &amp; menghubungkan akun</h3>
+                <p class="help-lead">Akun yang ditautkan dipakai worker untuk mengambil order sesuai platformnya. Kamu bisa menambah beberapa akun sekaligus.</p>
+                <button class="help-toggle help-accordion" type="button" aria-expanded="false" aria-controls="helpMore2"><span>Lihat langkah</span><svg class="icon"><use href="#i-chevron-down"/></svg></button>
+                <div class="help-more" id="helpMore2"><div class="help-more-in">
+                  <ol class="help-steps">
+                    <li>Buka menu <strong>Akun Sosial</strong>, lalu klik <strong>Hubungkan akun</strong>.</li>
+                    <li>Pilih platform lewat pemilih ikon (bisa dicari dan menampilkan daftar live PR.Social).</li>
+                    <li>Tempel username atau URL profil. Pisahkan beberapa akun dengan koma, spasi, atau baris baru.</li>
+                    <li>Klik <strong>Hubungkan</strong>. Akun aktif akan muncul di tabel dan siap dipilih worker.</li>
+                  </ol>
+                  <p class="help-note">Status akun dan konfirmasi profil diambil dari PR.Social. Akun dengan status tidak aktif tidak akan dipakai worker.</p>
+                </div></div>
+                <div class="help-card-foot">
+                  <button class="btn btn-ghost btn-sm" data-goto="accounts" type="button">Buka Akun Sosial <svg class="icon"><use href="#i-arrow"/></svg></button>
+                </div>
+              </article>
+
+              <article class="card help-card help-guide" data-topic="akun" data-searchable>
+                <div class="help-card-top">
+                  <div class="help-icon green"><svg class="icon"><use href="#i-zap"/></svg></div>
+                  <span class="help-tag">Penting</span>
+                </div>
+                <h3>Executor Instagram asli (like/follow nyata)</h3>
+                <p class="help-lead">Executor adalah mesin yang mengeksekusi order. Mode <code>auto</code> hanya melapor otomatis sehingga dibayar <code>$0.00</code>; mode <code>instagram</code> menjalankan like/follow sungguhan lewat browser Playwright dengan sesi login milikmu.</p>
+                <button class="help-toggle help-accordion" type="button" aria-expanded="false" aria-controls="helpMore3"><span>Lihat langkah</span><svg class="icon"><use href="#i-chevron-down"/></svg></button>
+                <div class="help-more" id="helpMore3"><div class="help-more-in">
+                  <ol class="help-steps">
+                    <li>Pastikan <code>executor.mode</code> bernilai <code>instagram</code> di <code>config.json</code>.</li>
+                    <li>Buka <strong>Akun Sosial</strong> → <strong>Perbarui Cookie</strong>. Jendela login browser akan terbuka; setelah kamu login manual, sesi disimpan otomatis ke <code>sessions/instagram_&lt;akun&gt;.json</code> (0600), diverifikasi, dan akun ditautkan ke PR.Social.</li>
+                    <li>Alternatif tanpa jendela login: <strong>Import Cookie IG</strong> — tempel atau unggah cookie hasil ekspor browser.</li>
+                    <li>Jika sesi ditolak atau muncul <strong>“Confirm you're human”</strong>, worker menjeda akun itu otomatis. Selesaikan verifikasi di Instagram, lalu klik <strong>Perbarui Cookie</strong> lagi.</li>
+                  </ol>
+                  <p class="help-note warn">Jangan pernah membagikan isi file sesi atau cookie kepada siapa pun, termasuk lewat chat atau screenshot.</p>
+                </div></div>
+                <div class="help-card-foot">
+                  <button class="btn btn-ghost btn-sm" data-goto="accounts" type="button">Atur sesi Instagram <svg class="icon"><use href="#i-arrow"/></svg></button>
+                </div>
+              </article>
+
+              <article class="card help-card help-guide" data-topic="akun" data-searchable>
+                <div class="help-card-top">
+                  <div class="help-icon purple"><svg class="icon"><use href="#i-activity"/></svg></div>
+                  <span class="help-tag">Akun &amp; sesi</span>
+                </div>
+                <h3>Mode worker: Batch, Single, Traffic</h3>
+                <p class="help-lead">Tiga mode bisa dinyalakan atau dimatikan terpisah dan tersimpan ke <code>config.json</code>. Semua mode tetap menghormati tombol jeda.</p>
+                <button class="help-toggle help-accordion" type="button" aria-expanded="false" aria-controls="helpMore4"><span>Lihat perbedaan</span><svg class="icon"><use href="#i-chevron-down"/></svg></button>
+                <div class="help-more" id="helpMore4"><div class="help-more-in">
+                  <ul class="help-steps">
+                    <li><strong>Batch</strong> — mengambil order untuk semua akun aktif, kecuali akun yang dimatikan dari worker.</li>
+                    <li><strong>Single</strong> — hanya memproses akun yang kamu pilih di Dashboard atau Akun Sosial. Cocok bila ingin fokus ke satu akun.</li>
+                    <li><strong>Traffic</strong> — menambah kunjungan profil sesuai layanan yang tersedia.</li>
+                    <li><strong>Per akun</strong> — kamu bisa mematikan akun tertentu dari worker tanpa menghapusnya, dan memilih akun untuk mode Single.</li>
+                    <li><strong>Goal harian</strong> — target penghasilan harian diatur dari kartu Dashboard dan dihitung dari <em>cair langsung</em> (settlement instan API) hari ini (UTC); <em>on_check</em> Instagram yang menunggu verifikasi belum dihitung.</li>
+                  </ul>
+                </div></div>
+                <div class="help-card-foot">
+                  <button class="btn btn-ghost btn-sm" data-goto="dashboard" type="button">Atur di Dashboard <svg class="icon"><use href="#i-arrow"/></svg></button>
+                </div>
+              </article>
+
+              <article class="card help-card help-guide" data-topic="generate" data-searchable>
+                <div class="help-card-top">
+                  <div class="help-icon purple"><svg class="icon"><use href="#i-wand"/></svg></div>
+                  <span class="help-tag">Generate</span>
+                </div>
+                <h3>Generate Akun PR.SOCIAL</h3>
+                <p class="help-lead">Membuat akun PR.SOCIAL baru otomatis lewat Playwright, termasuk mengambil API key yang langsung disimpan ke <code>config.json</code>.</p>
+                <button class="help-toggle help-accordion" type="button" aria-expanded="false" aria-controls="helpMore5"><span>Lihat langkah</span><svg class="icon"><use href="#i-chevron-down"/></svg></button>
+                <div class="help-more" id="helpMore5"><div class="help-more-in">
+                  <ol class="help-steps">
+                    <li>Buka <strong>Generate Akun → Akun PR.SOCIAL</strong>.</li>
+                    <li>Atur jumlah akun, prefix username, dan email (alias atau IMAP).</li>
+                    <li><strong>Mode Tampil</strong> disarankan agar challenge interaktif seperti Turnstile bisa diselesaikan langsung di jendela browser.</li>
+                    <li>Setelah selesai, API key tersimpan di riwayat akun. Klik <strong>Pakai token</strong> untuk menjadikannya token aktif.</li>
+                  </ol>
+                </div></div>
+                <div class="help-card-foot">
+                  <button class="btn btn-ghost btn-sm" data-goto="generate" type="button">Buka Generate <svg class="icon"><use href="#i-arrow"/></svg></button>
+                </div>
+              </article>
+
+              <article class="card help-card help-guide" data-topic="generate" data-searchable>
+                <div class="help-card-top">
+                  <div class="help-icon cyan"><svg class="icon"><use href="#i-user-plus"/></svg></div>
+                  <span class="help-tag">Generate</span>
+                </div>
+                <h3>Generate Akun Platform</h3>
+                <p class="help-lead">Membuat akun sekaligus mendaftarkannya di platform pihak ketiga (Instagram, TikTok, X, GitHub, Reddit, Mastodon, Bluesky, dan lainnya).</p>
+                <button class="help-toggle help-accordion" type="button" aria-expanded="false" aria-controls="helpMore6"><span>Lihat langkah</span><svg class="icon"><use href="#i-chevron-down"/></svg></button>
+                <div class="help-more" id="helpMore6"><div class="help-more-in">
+                  <ol class="help-steps">
+                    <li>Buka <strong>Generate Akun → Akun Platform</strong>, pilih platform dan mode formulir.</li>
+                    <li>Playwright mengisi formulir, mengambil kode OTP/tautan verifikasi lewat IMAP, dan melanjutkan otomatis setelah CAPTCHA diselesaikan di jendela tampil.</li>
+                    <li>Browser memakai Chromium Playwright atau otomatis beralih ke Brave/Chrome/Chromium sistem.</li>
+                    <li>Status ditampilkan jujur: <em>terdaftar</em>, <em>perlu verifikasi</em>, <em>perlu tindakan</em>, atau <em>gagal</em>. Platform yang mewajibkan nomor HP tidak bisa dilewati otomatis.</li>
+                  </ol>
+                  <p class="help-note">Disarankan IP rumah/4G tanpa VPN/proxy, email unik per akun, dan jangan mendaftar beruntun dalam jumlah besar.</p>
+                </div></div>
+                <div class="help-card-foot">
+                  <button class="btn btn-ghost btn-sm" data-goto="generate" type="button">Buka Generate <svg class="icon"><use href="#i-arrow"/></svg></button>
+                </div>
+              </article>
+
+              <article class="card help-card help-guide" data-topic="generate" data-searchable>
+                <div class="help-card-top">
+                  <div class="help-icon amber"><svg class="icon"><use href="#i-mail"/></svg></div>
+                  <span class="help-tag">Generate</span>
+                </div>
+                <h3>Verifikasi email IMAP</h3>
+                <p class="help-lead">Agar kode OTP dan tautan verifikasi diambil otomatis saat generate akun. Gunakan <strong>app password</strong>, bukan password utama email.</p>
+                <button class="help-toggle help-accordion" type="button" aria-expanded="false" aria-controls="helpMore7"><span>Lihat catatan</span><svg class="icon"><use href="#i-chevron-down"/></svg></button>
+                <div class="help-more" id="helpMore7"><div class="help-more-in">
+                  <ul class="help-steps">
+                    <li>Untuk Gmail, gunakan alamat dasar (bukan plus-alias) sebagai kotak masuk IMAP; plus-alias tetap dicocokkan lewat header <code>To</code>/<code>Cc</code>.</li>
+                    <li>Isi host, port (default 993), user, dan app password di halaman Generate.</li>
+                    <li>App password hanya disimpan di memori sesi ini dan tidak ditulis ke file konfigurasi.</li>
+                    <li>Jika IMAP belum diatur, verifikasi yang butuh email akan berstatus <em>perlu tindakan</em>.</li>
+                  </ul>
+                </div></div>
+                <div class="help-card-foot">
+                  <button class="btn btn-ghost btn-sm" data-goto="generate" type="button">Atur di Generate <svg class="icon"><use href="#i-arrow"/></svg></button>
+                </div>
+              </article>
+
+              <article class="card help-card help-guide" data-topic="jaringan" data-searchable>
+                <div class="help-card-top">
+                  <div class="help-icon amber"><svg class="icon"><use href="#i-layers"/></svg></div>
+                  <span class="help-tag">Platform</span>
+                </div>
+                <h3>Daftar platform PR.Social</h3>
+                <p class="help-lead">Katalog berisi <strong id="helpCatalogCount">103</strong> platform resmi PR.Social. Saat sesi browser tersimpan di folder <code>sessions</code>, GUI juga menyinkronkan daftar <strong>live</strong> dari cabinet PR.Social.</p>
+                <button class="help-toggle help-accordion" type="button" aria-expanded="false" aria-controls="helpMore8"><span>Lihat detail</span><svg class="icon"><use href="#i-chevron-down"/></svg></button>
+                <div class="help-more" id="helpMore8"><div class="help-more-in">
+                  <ul class="help-steps">
+                    <li><strong>Katalog</strong> — 103 platform lengkap dengan ikon dan warna brand, selalu tersedia meski offline.</li>
+                    <li><strong>Live</strong> — jumlah order aktif per platform, diambil dari cabinet PR.Social lewat tombol <strong>Sync platform</strong>.</li>
+                    <li>Sinkronisasi live hanya membaca data publik cabinet; cookie sesi tidak pernah ditampilkan ke state atau log.</li>
+                  </ul>
+                </div></div>
+                <div class="help-card-foot">
+                  <button class="btn btn-ghost btn-sm" data-goto="services" type="button">Lihat Tugas &amp; Layanan <svg class="icon"><use href="#i-arrow"/></svg></button>
+                </div>
+              </article>
+
+              <article class="card help-card help-guide" data-topic="keamanan" data-searchable>
+                <div class="help-card-top">
+                  <div class="help-icon green"><svg class="icon"><use href="#i-key"/></svg></div>
+                  <span class="help-tag">Keamanan</span>
+                </div>
+                <h3>Mengganti token aktif</h3>
+                <p class="help-lead">Token API adalah kunci akses ke akun PR.Social-mu. Setelah generate selesai, token baru tersimpan di riwayat akun.</p>
+                <button class="help-toggle help-accordion" type="button" aria-expanded="false" aria-controls="helpMore9"><span>Lihat langkah</span><svg class="icon"><use href="#i-chevron-down"/></svg></button>
+                <div class="help-more" id="helpMore9"><div class="help-more-in">
+                  <ol class="help-steps">
+                    <li>Buka halaman <strong>Generate Akun</strong> dan lihat riwayat akun PR.SOCIAL.</li>
+                    <li>Klik <strong>Pakai token</strong> pada baris akun yang diinginkan.</li>
+                    <li>Token aktif di <code>config.json</code> langsung diganti; token lama tidak hilang sampai kamu menggantinya.</li>
+                    <li>Token di GUI selalu ditampilkan tersamar. Jangan pernah menyalin token ke chat atau screenshot publik.</li>
+                  </ol>
+                </div></div>
+                <div class="help-card-foot">
+                  <button class="btn btn-ghost btn-sm" data-goto="generate" type="button">Kelola token <svg class="icon"><use href="#i-arrow"/></svg></button>
+                </div>
+              </article>
+
+              <article class="card help-card help-guide" data-topic="keamanan" data-searchable>
+                <div class="help-card-top">
+                  <div class="help-icon red"><svg class="icon"><use href="#i-shield"/></svg></div>
+                  <span class="help-tag">Keamanan</span>
+                </div>
+                <h3>Keamanan lokal &amp; file sensitif</h3>
+                <p class="help-lead">GUI hanya mendengarkan di <code>127.0.0.1</code> dan tidak membuka port ke jaringan. File berisi rahasia disimpan dengan izin 600 (hanya bisa dibaca pemilik komputer).</p>
+                <button class="help-toggle help-accordion" type="button" aria-expanded="false" aria-controls="helpMore10"><span>Lihat rincian</span><svg class="icon"><use href="#i-chevron-down"/></svg></button>
+                <div class="help-more" id="helpMore10"><div class="help-more-in">
+                  <ul class="help-steps">
+                    <li><code>config.json</code>, sesi Instagram di <code>sessions/</code>, dan file kredensial hasil generate disimpan dengan izin <code>0600</code>.</li>
+                    <li>Token dan password tidak pernah ditampilkan penuh di GUI maupun log.</li>
+                    <li>Jangan membagikan folder proyek, file <code>config.json</code>, folder <code>sessions</code>, atau screenshot yang memuat token/kredensial.</li>
+                    <li>Di perangkat bersama, hapus sesi Instagram yang tidak dipakai lewat menu Akun Sosial.</li>
+                  </ul>
+                </div></div>
+                <div class="help-card-foot">
+                  <button class="btn btn-ghost btn-sm" data-scroll="helpSecurity" type="button">Lihat aturan keamanan <svg class="icon"><use href="#i-arrow"/></svg></button>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section class="help-faq-section" id="helpFaqSection" aria-labelledby="helpFaqTitle">
+            <div class="help-sec-head">
+              <div>
+                <span class="help-sec-kicker"><svg class="icon"><use href="#i-alert"/></svg>Solusi masalah</span>
+                <h3 id="helpFaqTitle">Pertanyaan yang sering muncul</h3>
+                <p>Gejala yang paling sering dialami pengguna baru, dijelaskan dengan bahasa sehari-hari.</p>
+              </div>
+            </div>
+            <div class="help-faq-list" id="helpFaqList">
+              <article class="help-faq" data-topic="masalah" data-searchable>
+                <button class="help-faq-btn help-accordion" type="button" aria-expanded="false" aria-controls="helpFaqBody1">
+                  <span class="help-faq-num">01</span>
+                  <span class="help-faq-q">Penghasilan di aplikasi <code>$0.00</code> / saldo belum bertambah — apa yang salah?<span class="help-faq-badge">Pembayaran</span></span>
+                  <svg class="icon help-faq-chev"><use href="#i-chevron-down"/></svg>
+                </button>
+                <div class="help-faq-body" id="helpFaqBody1"><div class="help-faq-body-in"><div class="help-faq-content">
+                  <p>Ada empat penyebab paling umum:</p>
+                  <ul>
+                    <li><strong>Executor masih mode <code>auto</code>.</strong> Mode ini hanya melapor otomatis sehingga tidak ada aksi nyata dan pembayaran <code>$0.00</code>. Pastikan mode <code>instagram</code> aktif dan sesi login tersimpan.</li>
+                    <li><strong>Order masih <em>on_check</em>.</strong> Like/Follow Instagram dibayar setelah verifikasi PR.Social melihat aksinya (like biasanya cepat, follow beberapa jam). API membalas <em>on_check</em> dan tidak menyediakan rekonsiliasi status final, jadi kartu “cair langsung” di aplikasi bisa tetap <code>$0.00</code> walaupun PR.Social sudah menerima penghasilan.</li>
+                    <li><strong>Saldo PR.Social masih dibekukan.</strong> Penghasilan yang sudah diterima ditahan 24–48 jam sebelum bisa ditarik. Cek saldo, status diterima/diperiksa, dan riwayat resmi di <a href="https://pr.social/worker/history" target="_blank" rel="noopener noreferrer">PR.Social → Riwayat</a>.</li>
+                    <li><strong>Semua order dilewati (<em>ignored</em>)</strong> karena akun dimatikan, tidak dipilih di mode Single, atau profil target tidak tersedia/privat.</li>
+                  </ul>
+                  <div class="help-faq-foot">
+                    <button class="btn btn-soft btn-sm" data-goto="accounts" type="button">Cek Akun Sosial <svg class="icon"><use href="#i-arrow"/></svg></button>
+                    <button class="btn btn-ghost btn-sm" data-goto="tasks" type="button">Lihat Tugas Saya</button>
+                    <a class="btn btn-ghost btn-sm" href="https://pr.social/worker/history" target="_blank" rel="noopener noreferrer">Riwayat PR.Social <svg class="icon"><use href="#i-external"/></svg></a>
+                  </div>
+                </div></div></div>
+              </article>
+
+              <article class="help-faq" data-topic="masalah" data-searchable>
+                <button class="help-faq-btn help-accordion" type="button" aria-expanded="false" aria-controls="helpFaqBody2">
+                  <span class="help-faq-num">02</span>
+                  <span class="help-faq-q">Kenapa banyak tugas berstatus “Dilewati” (ignored)?<span class="help-faq-badge">Tugas</span></span>
+                  <svg class="icon help-faq-chev"><use href="#i-chevron-down"/></svg>
+                </button>
+                <div class="help-faq-body" id="helpFaqBody2"><div class="help-faq-body-in"><div class="help-faq-content">
+                  <p>Worker sengaja melewati order agar tidak membuang waktu atau melanggar batas platform. Penyebab yang biasa muncul:</p>
+                  <ul>
+                    <li>Akun sedang dimatikan dari worker (<strong>worker off</strong>) atau tidak dipilih saat mode <strong>Single</strong>.</li>
+                    <li>Status akun di PR.Social tidak aktif.</li>
+                    <li>Profil target tidak ditemukan, privat, atau aksi seperti/ikuti tidak tersedia.</li>
+                    <li>Sesi Instagram akun bermasalah sehingga aksi tidak bisa dijalankan.</li>
+                  </ul>
+                  <p>Detail alasan tiap tugas bisa dibaca di kolom keterangan pada halaman <strong>Tugas Saya</strong>.</p>
+                  <div class="help-faq-foot">
+                    <button class="btn btn-soft btn-sm" data-goto="tasks" type="button">Buka Tugas Saya <svg class="icon"><use href="#i-arrow"/></svg></button>
+                  </div>
+                </div></div></div>
+              </article>
+
+              <article class="help-faq" data-topic="masalah" data-searchable>
+                <button class="help-faq-btn help-accordion" type="button" aria-expanded="false" aria-controls="helpFaqBody3">
+                  <span class="help-faq-num">03</span>
+                  <span class="help-faq-q">Worker berjalan tapi tidak mengambil tugas sama sekali?<span class="help-faq-badge">Worker</span></span>
+                  <svg class="icon help-faq-chev"><use href="#i-chevron-down"/></svg>
+                </button>
+                <div class="help-faq-body" id="helpFaqBody3"><div class="help-faq-body-in"><div class="help-faq-content">
+                  <p>Cek daftar berikut secara berurutan:</p>
+                  <ul>
+                    <li>Pastikan worker <strong>tidak dijeda</strong> (tombol jeda/lanjut di topbar atau Dashboard).</li>
+                    <li>Minimal satu mode (<strong>Batch</strong>, <strong>Single</strong>, atau <strong>Traffic</strong>) aktif di Dashboard.</li>
+                    <li>Ada akun berstatus aktif dan tidak dimatikan dari worker.</li>
+                    <li>Jika mode Single aktif, pastikan minimal satu akun dipilih.</li>
+                    <li>Jika ada peringatan sesi Instagram, perbarui cookie akun tersebut terlebih dahulu.</li>
+                    <li>Coba <strong>Refresh layanan</strong> di Dashboard untuk memuat ulang daftar order.</li>
+                  </ul>
+                  <div class="help-faq-foot">
+                    <button class="btn btn-soft btn-sm" data-goto="dashboard" type="button">Buka Dashboard <svg class="icon"><use href="#i-arrow"/></svg></button>
+                  </div>
+                </div></div></div>
+              </article>
+
+              <article class="help-faq" data-topic="akun" data-searchable>
+                <button class="help-faq-btn help-accordion" type="button" aria-expanded="false" aria-controls="helpFaqBody4">
+                  <span class="help-faq-num">04</span>
+                  <span class="help-faq-q">Muncul peringatan “sesi kedaluwarsa” atau “Confirm you're human”?<span class="help-faq-badge">Sesi IG</span></span>
+                  <svg class="icon help-faq-chev"><use href="#i-chevron-down"/></svg>
+                </button>
+                <div class="help-faq-body" id="helpFaqBody4"><div class="help-faq-body-in"><div class="help-faq-content">
+                  <p>Artinya Instagram menolak sesi tersimpan atau meminta verifikasi manusia. Worker otomatis menjeda akun tersebut agar tidak terus mencoba.</p>
+                  <ol class="help-steps">
+                    <li>Buka Instagram di browser, login ke akun tersebut, dan selesaikan verifikasi “Confirm you're human”.</li>
+                    <li>Kembali ke <strong>Akun Sosial</strong> lalu klik <strong>Perbarui Cookie</strong> (login manual di jendela browser) atau <strong>Import Cookie IG</strong>.</li>
+                    <li>Setelah tersimpan, akun kembali aktif dan akan dipakai worker pada siklus berikutnya.</li>
+                  </ol>
+                  <p>Jika akun dibiarkan, order untuk akun itu akan terus dilewati sampai sesi diperbarui.</p>
+                  <div class="help-faq-foot">
+                    <button class="btn btn-soft btn-sm" data-goto="accounts" type="button">Perbarui sesi <svg class="icon"><use href="#i-arrow"/></svg></button>
+                  </div>
+                </div></div></div>
+              </article>
+
+              <article class="help-faq" data-topic="akun" data-searchable>
+                <button class="help-faq-btn help-accordion" type="button" aria-expanded="false" aria-controls="helpFaqBody5">
+                  <span class="help-faq-num">05</span>
+                  <span class="help-faq-q">Apa bedanya akun “worker off”, “tidak dipilih”, dan “single”?<span class="help-faq-badge">Akun</span></span>
+                  <svg class="icon help-faq-chev"><use href="#i-chevron-down"/></svg>
+                </button>
+                <div class="help-faq-body" id="helpFaqBody5"><div class="help-faq-body-in"><div class="help-faq-content">
+                  <ul>
+                    <li><strong>Worker off</strong> — sakelar per akun di Akun Sosial. Akun tetap tertaut ke PR.Social, tetapi tidak dipakai worker sama sekali; preferensi ini tersimpan di <code>config.json</code>.</li>
+                    <li><strong>Tidak dipilih (Single)</strong> — akun hanya dilewati saat mode Single aktif; di mode Batch akun tetap bisa dipakai bila worker on.</li>
+                    <li><strong>Aktif efektif</strong> — akun dipakai worker hanya jika statusnya aktif di PR.Social, worker on, dan (bila Single) akun itu dipilih.</li>
+                  </ul>
+                  <div class="help-faq-foot">
+                    <button class="btn btn-soft btn-sm" data-goto="accounts" type="button">Atur akun <svg class="icon"><use href="#i-arrow"/></svg></button>
+                  </div>
+                </div></div></div>
+              </article>
+
+              <article class="help-faq" data-topic="keamanan" data-searchable>
+                <button class="help-faq-btn help-accordion" type="button" aria-expanded="false" aria-controls="helpFaqBody6">
+                  <span class="help-faq-num">06</span>
+                  <span class="help-faq-q">Apakah data saya dikirim ke luar komputer ini?<span class="help-faq-badge">Keamanan</span></span>
+                  <svg class="icon help-faq-chev"><use href="#i-chevron-down"/></svg>
+                </button>
+                <div class="help-faq-body" id="helpFaqBody6"><div class="help-faq-body-in"><div class="help-faq-content">
+                  <p>GUI hanya berjalan di <code>127.0.0.1</code> sehingga tidak bisa diakses dari jaringan lain. Aplikasi hanya berkomunikasi dengan:</p>
+                  <ul>
+                    <li><strong>API PR.Social</strong> untuk mengambil order, melapor hasil, dan sinkronisasi layanan/akun.</li>
+                    <li><strong>Platform target</strong> (misalnya Instagram) saat generate akun atau menjalankan like/follow dengan sesi milikmu.</li>
+                    <li><strong>Server IMAP emailmu</strong> hanya jika kamu mengisi verifikasi IMAP.</li>
+                  </ul>
+                  <p>Tidak ada telemetri tambahan. File sensitif disimpan lokal dengan izin <code>0600</code>.</p>
+                  <div class="help-faq-foot">
+                    <button class="btn btn-soft btn-sm" data-scroll="helpSecurity" type="button">Baca aturan keamanan <svg class="icon"><use href="#i-arrow"/></svg></button>
+                  </div>
+                </div></div></div>
+              </article>
+
+              <article class="help-faq" data-topic="generate" data-searchable>
+                <button class="help-faq-btn help-accordion" type="button" aria-expanded="false" aria-controls="helpFaqBody7">
+                  <span class="help-faq-num">07</span>
+                  <span class="help-faq-q">Generate akun gagal atau berstatus “perlu tindakan”?<span class="help-faq-badge">Generate</span></span>
+                  <svg class="icon help-faq-chev"><use href="#i-chevron-down"/></svg>
+                </button>
+                <div class="help-faq-body" id="helpFaqBody7"><div class="help-faq-body-in"><div class="help-faq-content">
+                  <p>Sebagian platform memang menolak pendaftaran otomatis atau mewajibkan verifikasi tambahan. Itu bukan bug:</p>
+                  <ul>
+                    <li>Platform yang mewajibkan nomor HP (mis. Telegram, WhatsApp, WeChat, Max, Threads) langsung ditandai <em>perlu tindakan</em> dan tidak bisa dilewati otomatis.</li>
+                    <li>CAPTCHA atau challenge interaktif harus diselesaikan di jendela browser <strong>mode Tampil</strong>; aplikasi melanjutkan otomatis setelah selesai.</li>
+                    <li>Gunakan email unik per akun dan koneksi rumah/4G tanpa VPN/proxy, serta hindari mendaftar beruntun.</li>
+                  </ul>
+                  <div class="help-faq-foot">
+                    <button class="btn btn-soft btn-sm" data-goto="generate" type="button">Buka Generate <svg class="icon"><use href="#i-arrow"/></svg></button>
+                  </div>
+                </div></div></div>
+              </article>
+
+              <article class="help-faq" data-topic="jaringan" data-searchable>
+                <button class="help-faq-btn help-accordion" type="button" aria-expanded="false" aria-controls="helpFaqBody8">
+                  <span class="help-faq-num">08</span>
+                  <span class="help-faq-q">Kenapa jumlah platform live berbeda dengan katalog?<span class="help-faq-badge">Platform</span></span>
+                  <svg class="icon help-faq-chev"><use href="#i-chevron-down"/></svg>
+                </button>
+                <div class="help-faq-body" id="helpFaqBody8"><div class="help-faq-body-in"><div class="help-faq-content">
+                  <p>Katalog berisi 103 platform resmi dan selalu tersedia. Angka <strong>live</strong> hanya muncul bila folder <code>sessions</code> menyimpan sesi browser PR.Social yang masih login; isinya jumlah order aktif per platform dari cabinet PR.Social. Tanpa sesi tersebut, aplikasi tetap berfungsi penuh dengan katalog.</p>
+                  <div class="help-faq-foot">
+                    <button class="btn btn-soft btn-sm" data-goto="services" type="button">Buka Tugas &amp; Layanan <svg class="icon"><use href="#i-arrow"/></svg></button>
+                  </div>
+                </div></div></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="help-security" id="helpSecurity" aria-labelledby="helpSecurityTitle">
+            <div class="help-sec-head">
+              <div>
+                <span class="help-sec-kicker"><svg class="icon"><use href="#i-shield"/></svg>Keamanan &amp; data</span>
+                <h3 id="helpSecurityTitle">Aturan aman &amp; lokasi penyimpanan data</h3>
+                <p>Pahami apa yang boleh dan tidak boleh dibagikan, serta di mana file penting tersimpan.</p>
+              </div>
+            </div>
+            <div class="help-security-grid">
+              <div class="card help-safety">
+                <h3><svg class="icon"><use href="#i-lock"/></svg>Aturan aman singkat</h3>
+                <ul class="help-checks">
+                  <li><svg class="icon"><use href="#i-check"/></svg><span><strong>GUI hanya di <code>127.0.0.1</code></strong> — tidak terbuka untuk komputer atau jaringan lain.</span></li>
+                  <li><svg class="icon"><use href="#i-check"/></svg><span><strong>File sensitif bermode <code>0600</code></strong> — hanya pemilik komputer yang bisa membacanya.</span></li>
+                  <li><svg class="icon"><use href="#i-check"/></svg><span><strong>Token &amp; password tidak tampil penuh</strong> di GUI, state, atau log.</span></li>
+                  <li><svg class="icon"><use href="#i-check"/></svg><span><strong>Jangan bagikan</strong> folder proyek, <code>config.json</code>, folder <code>sessions</code>, atau screenshot berisi rahasia.</span></li>
+                  <li><svg class="icon"><use href="#i-check"/></svg><span><strong>Hati-hati saat berbagi log</strong> — kirim hanya baris pesan tanpa token, cookie, atau kredensial.</span></li>
+                  <li><svg class="icon"><use href="#i-check"/></svg><span><strong>Perangkat bersama?</strong> Hapus sesi Instagram yang tidak dipakai lewat menu Akun Sosial.</span></li>
+                </ul>
+              </div>
+              <div class="card help-paths">
+                <h3><svg class="icon"><use href="#i-database"/></svg>Di mana data kamu disimpan?</h3>
+                <div class="help-path-list">
+                  <div class="help-path-row">
+                    <div class="help-path-main"><strong>Konfigurasi utama</strong><small>Token API, mode worker, goal harian</small></div>
+                    <div class="help-path-code"><code id="helpPathConfig">config.json</code><span class="help-perm">0600</span></div>
+                  </div>
+                  <div class="help-path-row">
+                    <div class="help-path-main"><strong>Riwayat &amp; progres</strong><small>Order yang pernah diproses dan progres goal</small></div>
+                    <div class="help-path-code"><code id="helpPathState">state.json</code><span class="help-perm soft">lokal</span></div>
+                  </div>
+                  <div class="help-path-row">
+                    <div class="help-path-main"><strong>Sesi login Instagram</strong><small>Cookie browser per akun (rahasia)</small></div>
+                    <div class="help-path-code"><code id="helpPathSessions">sessions/instagram_&lt;akun&gt;.json</code><span class="help-perm">0600</span></div>
+                  </div>
+                  <div class="help-path-row">
+                    <div class="help-path-main"><strong>Akun PR.SOCIAL hasil generate</strong><small>Email, username, dan API key</small></div>
+                    <div class="help-path-code"><code id="helpPathOutput">registered_accounts.json</code><span class="help-perm">0600</span></div>
+                  </div>
+                  <div class="help-path-row">
+                    <div class="help-path-main"><strong>Kredensial akun platform</strong><small>Password akun pihak ketiga (rahasia)</small></div>
+                    <div class="help-path-code"><code id="helpPathPlatformOutput">generated_platform_accounts.json</code><span class="help-perm">0600</span></div>
+                  </div>
+                </div>
+                <p class="help-path-note">Semua file berada di folder proyek lokal. Jangan mengunggahnya ke cloud publik atau mengirimkannya lewat chat.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="help-glossary" id="helpGlossarySection" aria-labelledby="helpGlossaryTitle">
+            <div class="help-sec-head">
+              <div>
+                <span class="help-sec-kicker"><svg class="icon"><use href="#i-help"/></svg>Kamus singkat</span>
+                <h3 id="helpGlossaryTitle">Istilah penting, dijelaskan sederhana</h3>
+                <p>Biar tidak bingung saat membaca status atau pesan di aplikasi.</p>
+              </div>
+            </div>
+            <div class="help-term-grid" id="helpGlossaryList">
+              <article class="help-term" data-topic="mulai" data-searchable>
+                <strong>Token / API key</strong>
+                <p>Kunci akses ke akun PR.Social-mu. Ditampilkan tersamar di GUI dan tidak boleh dibagikan ke siapa pun.</p>
+              </article>
+              <article class="help-term" data-topic="mulai" data-searchable>
+                <strong>Cookie / sesi Instagram</strong>
+                <p>“Kunci login” browser ke Instagram agar like/follow bisa berjalan tanpa login ulang. Disimpan di folder <code>sessions</code> dengan izin 0600.</p>
+              </article>
+              <article class="help-term" data-topic="mulai" data-searchable>
+                <strong>Executor</strong>
+                <p>Mesin yang menjalankan order: <code>auto</code> hanya lapor otomatis ($0.00), <code>instagram</code> menjalankan like/follow nyata lewat browser.</p>
+              </article>
+              <article class="help-term" data-topic="mulai" data-searchable>
+                <strong>Batch / Single / Traffic</strong>
+                <p>Mode pengambilan order: Batch untuk semua akun aktif, Single hanya akun pilihan, Traffic untuk kunjungan profil.</p>
+              </article>
+              <article class="help-term" data-topic="mulai" data-searchable>
+                <strong>On check vs Settled</strong>
+                <p><em>On check</em> = order sudah dikerjakan, menunggu verifikasi platform. <em>Settled</em> = sudah terverifikasi dan dibayar.</p>
+              </article>
+              <article class="help-term" data-topic="mulai" data-searchable>
+                <strong>Ignored (dilewati)</strong>
+                <p>Order tidak dikerjakan karena akun off/tidak dipilih, sesi bermasalah, atau profil target tidak tersedia/privat.</p>
+              </article>
+              <article class="help-term" data-topic="mulai" data-searchable>
+                <strong>Playwright</strong>
+                <p>Browser otomatis yang dipakai untuk login, generate akun, dan menjalankan like/follow. Bisa tampil di layar atau tanpa jendela.</p>
+              </article>
+              <article class="help-term" data-topic="mulai" data-searchable>
+                <strong>IMAP</strong>
+                <p>Protokol untuk membaca email verifikasi/OTP secara otomatis. Butuh app password yang hanya disimpan di memori sesi.</p>
+              </article>
+            </div>
+          </section>
+
+          <div class="help-advanced" id="helpAdvanced">
+            <div class="card help-shortcuts">
+              <h3><svg class="icon"><use href="#i-terminal"/></svg>Shortcut keyboard</h3>
+              <div class="help-key-list">
+                <div class="help-key-row"><span>Pindah menu cepat (saat tidak mengetik)</span><span class="keys"><kbd>1</kbd><span>–</span><kbd>8</kbd></span></div>
+                <div class="help-key-row"><span>Fokus ke kolom pencarian panduan</span><span class="keys"><kbd>/</kbd></span></div>
+                <div class="help-key-row"><span>Tutup dialog atau dropdown</span><span class="keys"><kbd>Esc</kbd></span></div>
+                <div class="help-key-row"><span>Navigasi &amp; pilih opsi dropdown</span><span class="keys"><kbd>↑</kbd><kbd>↓</kbd><kbd>Enter</kbd></span></div>
+              </div>
+              <p class="help-path-note">Mode ringan di topbar (default aktif) mematikan animasi berat agar GUI tetap responsif di laptop; klik untuk beralih ke tampilan penuh.</p>
+            </div>
+            <div class="card help-cli">
+              <h3><svg class="icon"><use href="#i-server"/></svg>Mode lanjutan lewat terminal</h3>
+              <div class="help-cmd-list">
+                <div class="help-cmd">
+                  <div class="help-cmd-copy"><code>python -m prsocial tui</code><small>Menjalankan tampilan TUI lama di terminal.</small></div>
+                  <button class="btn btn-soft btn-sm help-copy" type="button" data-copy="python -m prsocial tui" aria-label="Salin perintah TUI"><svg class="icon"><use href="#i-copy"/></svg><span>Salin</span></button>
+                </div>
+                <div class="help-cmd">
+                  <div class="help-cmd-copy"><code>python -m prsocial run</code><small>Menjalankan worker headless tanpa membuka GUI.</small></div>
+                  <button class="btn btn-soft btn-sm help-copy" type="button" data-copy="python -m prsocial run" aria-label="Salin perintah worker headless"><svg class="icon"><use href="#i-copy"/></svg><span>Salin</span></button>
+                </div>
+              </div>
+              <p class="help-path-note">Jalankan perintah dari folder proyek. Jangan pernah menempelkan token atau cookie ke dalam perintah yang kamu bagikan.</p>
+            </div>
+          </div>
+
+          <div class="card help-info">
+            <div class="card-head">
+              <div><h2>Informasi aplikasi</h2><p>Konfigurasi aktif &amp; koneksi API — hanya menampilkan nilai yang aman</p></div>
+            </div>
+            <div class="info-grid" id="helpConfigInfo"></div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- ================= MODALS ================= -->
+  <div class="modal" id="modalLink" aria-hidden="true">
+    <div class="modal-backdrop" data-close="modalLink"></div>
+    <div class="modal-dialog modal-lg" role="dialog" aria-modal="true" aria-labelledby="linkModalTitle">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Akun sosial</div>
+          <h2 id="linkModalTitle">Hubungkan akun</h2>
+          <p class="modal-sub">Pilih platform default, lalu tempel username atau URL profil.</p>
+        </div>
+        <button class="btn btn-ghost btn-icon-only" type="button" data-close="modalLink" aria-label="Tutup"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <form id="linkForm" novalidate>
+        <div class="form-field">
+          <label for="linkPlatform">Platform default</label>
+          <div class="picker" id="linkPicker">
+            <button class="picker-trigger" id="linkPickerTrigger" type="button" aria-expanded="false">
+              <span class="picker-value" id="linkPickerValue">Pilih platform…</span>
+              <span class="picker-hint">klik untuk ganti</span>
+              <span class="picker-caret-wrap"><svg class="icon picker-caret"><use href="#i-chevron-down"/></svg></span>
+            </button>
+            <select class="sr-select" id="linkPlatform"></select>
+            <div class="picker-panel" id="linkPickerPanel">
+              <div class="picker-search">
+                <svg class="icon"><use href="#i-search"/></svg>
+                <input id="linkPickerSearch" type="search" placeholder="Cari platform: Instagram, TikTok, YouTube…" autocomplete="off">
+              </div>
+              <div class="picker-live-wrap" id="linkPickerLiveWrap">
+                <div class="picker-section-title">Aktif di PR.Social <span id="linkLiveCount"></span></div>
+                <div class="picker-live" id="linkPickerLive"></div>
+              </div>
+              <div class="picker-section-title">Semua platform <span id="linkGridCount"></span></div>
+              <div class="picker-grid" id="linkPickerGrid"></div>
+              <div class="picker-empty hidden" id="linkPickerEmpty">Platform tidak ditemukan.</div>
+            </div>
+          </div>
+          <small>Dipakai untuk username polos; link profil mendeteksi platform sendiri. <span id="linkLiveHint"></span></small>
+        </div>
+        <div class="form-field">
+          <label for="linkUsernames">Username / URL profil</label>
+          <textarea class="input textarea" id="linkUsernames" rows="4" placeholder="@username, nama_lain, atau https://www.tiktok.com/@akun"></textarea>
+          <small>Pisahkan beberapa akun dengan koma, spasi, atau baris baru.</small>
+        </div>
+        <div class="form-error hidden" id="linkError"></div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" data-close="modalLink">Batal</button>
+          <button class="btn btn-primary" id="linkSubmitBtn" type="submit"><svg class="icon"><use href="#i-link"/></svg><span>Hubungkan akun</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modalCookieImport" aria-hidden="true">
+    <div class="modal-backdrop" data-close="modalCookieImport"></div>
+    <div class="modal-dialog modal-lg" role="dialog" aria-modal="true" aria-labelledby="cookieImportTitle">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Sesi Instagram</div>
+          <h2 id="cookieImportTitle">Import cookie Instagram</h2>
+          <p class="modal-sub">Cookie disimpan lokal ke <code>sessions/instagram_&lt;akun&gt;.json</code> (0600), diverifikasi, lalu akun ditautkan ke API key PR.Social &amp; <code>single.accounts</code>.</p>
+        </div>
+        <button class="btn btn-ghost btn-icon-only" type="button" data-close="modalCookieImport" aria-label="Tutup"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <form id="cookieImportForm" novalidate>
+        <div class="form-field">
+          <label for="cookieImportUser">Username Instagram</label>
+          <input class="input" id="cookieImportUser" type="text" placeholder="mis. akuncontoh (kosongkan jika exporter berisi account)" autocomplete="off" spellcheck="false">
+          <small>Wajib untuk ekspor Playwright / Cookie-Editor / header. Format exporter <code>{accounts:[...]}</code> boleh multi-akun tanpa username.</small>
+        </div>
+        <div class="form-field">
+          <label for="cookieImportFile">File ekspor cookie (opsional)</label>
+          <input class="input" id="cookieImportFile" type="file" accept=".json,.txt,application/json,text/plain">
+          <small>Didukung: Playwright <code>{"cookies":[...]}</code>, Cookie-Editor/EditThisCookie <code>[...]</code>, exporter <code>{"accounts":[...]}</code>, header <code>name=value; ...</code>, Netscape <code>cookies.txt</code>.</small>
+        </div>
+        <div class="form-field">
+          <label for="cookieImportText">JSON / isi cookie</label>
+          <textarea class="input textarea" id="cookieImportText" rows="7" placeholder='Tempel isi file JSON cookie di sini, atau pilih file di atas' autocomplete="off" spellcheck="false"></textarea>
+          <small>Nilai cookie tidak pernah ditampilkan ulang, dicatat ke log, atau dikirim ke luar komputer ini.</small>
+        </div>
+        <label class="check-row"><input type="checkbox" id="cookieImportVerify" checked> Verifikasi login di browser headless sebelum disimpan</label>
+        <label class="check-row"><input type="checkbox" id="cookieImportLink" checked> Tautkan ke PR.Social (<code>/accounts/add</code>) &amp; tambahkan ke <code>single.accounts</code></label>
+        <div class="form-error hidden" id="cookieImportError"></div>
+        <div id="cookieImportResult"></div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" data-close="modalCookieImport">Tutup</button>
+          <button class="btn btn-primary" id="cookieImportSubmitBtn" type="submit"><svg class="icon"><use href="#i-download"/></svg><span>Import &amp; Tautkan</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modalCookieRefresh" aria-hidden="true">
+    <div class="modal-backdrop" data-close="modalCookieRefresh"></div>
+    <div class="modal-dialog modal-lg" role="dialog" aria-modal="true" aria-labelledby="cookieRefreshTitle">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Sesi Instagram</div>
+          <h2 id="cookieRefreshTitle">Perbarui cookie (login ulang)</h2>
+          <p class="modal-sub">Aplikasi membuka jendela browser Instagram. Login manual sekali di jendela itu; setelah login terdeteksi, cookie terbaru disimpan otomatis ke <code>sessions/instagram_&lt;akun&gt;.json</code> (0600), akun ditautkan ke PR.Social, dan worker lanjut otomatis. Password tidak pernah disimpan.</p>
+        </div>
+        <button class="btn btn-ghost btn-icon-only" type="button" data-close="modalCookieRefresh" aria-label="Tutup"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <form id="cookieRefreshForm" novalidate>
+        <div class="form-field">
+          <label for="cookieRefreshUser">Username Instagram</label>
+          <input class="input" id="cookieRefreshUser" type="text" placeholder="mis. akuncontoh" autocomplete="off" spellcheck="false">
+          <small>Login di jendela browser harus memakai akun dengan username ini; akun lain akan ditolak.</small>
+        </div>
+        <div class="alert alert-warning">
+          <svg class="icon"><use href="#i-alert"/></svg>
+          <div class="alert-body">
+            <strong>Kapan perlu login ulang?</strong>
+            <span>Hanya saat sesi kedaluwarsa/ditolak Instagram. Cookie tidak bisa diperpanjang otomatis tanpa login ulang karena password tidak disimpan. Alternatif tanpa login ulang di sini: <strong>Import Cookie IG</strong> dari browser yang sudah login.</span>
+          </div>
+        </div>
+        <div class="alert alert-danger hidden" id="cookieRefreshError"></div>
+        <div id="cookieRefreshStatus"></div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" data-close="modalCookieRefresh">Tutup</button>
+          <button class="btn btn-danger hidden" id="cookieRefreshCancelBtn" type="button">Batalkan login</button>
+          <button class="btn btn-primary" id="cookieRefreshStartBtn" type="submit"><svg class="icon"><use href="#i-refresh"/></svg><span>Login Ulang &amp; Perbarui</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modalExtActivity" aria-hidden="true">
+    <div class="modal-backdrop" data-close="modalExtActivity"></div>
+    <div class="modal-dialog ext-activity-dialog" role="dialog" aria-modal="true" aria-labelledby="extActivityTitle">
+      <div class="modal-head ext-activity-head">
+        <div>
+          <div class="eyebrow"><svg class="icon"><use href="#i-activity"/></svg> Worker Web</div>
+          <h2 id="extActivityTitle">Aktivitas Tugas</h2>
+          <p class="modal-sub">Ringkasan run live, hasil verifikasi, dan log auto — tersembunyi dari halaman utama.</p>
+        </div>
+        <button class="btn btn-ghost btn-icon-only" type="button" data-close="modalExtActivity" aria-label="Tutup">
+          <svg class="icon"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="ext-activity-body">
+        <section class="ext-activity-section" id="extActivityRunSec">
+          <div class="ext-activity-sec-head">
+            <span class="badge purple">run</span>
+            <strong>Run live</strong>
+            <span class="ext-activity-hint">Counts, hasil, dan log terbaru</span>
+          </div>
+          <div class="ext-run-counts" id="extRunCounts"></div>
+          <div class="ext-run-results" id="extRunResults"></div>
+          <div class="ext-run-log" id="extRunLog"></div>
+        </section>
+        <section class="ext-activity-section" id="extActivityAutoSec">
+          <div class="ext-activity-sec-head">
+            <span class="badge green">auto</span>
+            <strong>Otomasi background</strong>
+            <span class="ext-activity-hint">Status siklus &amp; log</span>
+          </div>
+          <div class="ext-auto-meta">
+            <span class="ext-auto-sub" id="extAutoSub">otomasi background · auto konfirmasi pending</span>
+            <div class="ext-auto-stats" id="extAutoStats"></div>
+          </div>
+          <div class="ext-auto-grid" id="extAutoGrid"></div>
+          <div class="ext-auto-log hidden" id="extAutoLog"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modalExtSessionImport" aria-hidden="true">
+    <div class="modal-backdrop" data-close="modalExtSessionImport"></div>
+    <div class="modal-dialog modal-lg" role="dialog" aria-modal="true" aria-labelledby="extImportTitle">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Sesi browser platform</div>
+          <h2 id="extImportTitle">Import sesi dari browser biasa</h2>
+          <p class="modal-sub">Dipakai bila login di browser otomasi ditolak platform (mis. X menampilkan <em>“Sorry, you are not allowed to log in at this time”</em>). Login dulu lewat Brave/Chrome biasa, ekspor cookie platform (atau storage state untuk Telegram Web K), lalu tempel di sini. File disimpan ke <code>sessions/web_&lt;platform&gt;.json</code> (0600); nilai cookie/penyimpanan sesi tidak pernah ditampilkan ulang atau dicatat ke log.</p>
+        </div>
+        <button class="btn btn-ghost btn-icon-only" type="button" data-close="modalExtSessionImport" aria-label="Tutup"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <form id="extImportForm" novalidate>
+        <div class="form-field">
+          <label for="extImportPlatform">Platform</label>
+          <select class="input" id="extImportPlatform">
+            <option value="twitter">X (Twitter)</option>
+            <option value="github">GitHub</option>
+            <option value="tiktok">TikTok</option>
+            <option value="telegram">Telegram</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="extImportFile">File sesi / ekspor cookie (opsional)</label>
+          <input class="input" id="extImportFile" type="file" accept=".json,.txt,application/json,text/plain">
+          <small>Didukung: Playwright storage state <code>{"cookies":[...],"origins":[...]}</code>, Cookie-Editor/EditThisCookie <code>[...]</code>, Netscape <code>cookies.txt</code>, atau header <code>Cookie</code>.</small>
+        </div>
+        <div class="form-field">
+          <label for="extImportText">JSON sesi / cookie / header Cookie</label>
+          <textarea class="input textarea" id="extImportText" rows="7" placeholder='Contoh header: auth_token=...; ct0=...  — atau tempel JSON ekspor cookie x.com / JSON storage state {"cookies":[],"origins":[...]} untuk Telegram' autocomplete="off" spellcheck="false"></textarea>
+          <small id="extImportHint"></small>
+        </div>
+        <div class="alert alert-warning">
+          <svg class="icon"><use href="#i-info"/></svg>
+          <div class="alert-body">
+            <strong>Cara cepat (X/Twitter):</strong>
+            <span>Login normal di browser biasa → buka DevTools (F12) → tab Network → refresh x.com → pilih request dokumen → salin nilai header <code>Cookie</code> (pastikan ada <code>auth_token</code> dan <code>ct0</code>), lalu tempel di kolom atas. Atau pakai ekstensi Cookie-Editor → Export → JSON untuk domain x.com. Jangan pernah bagikan cookie ini ke orang lain.</span>
+            <strong style="display:block;margin-top:8px">Telegram:</strong>
+            <span>Telegram Web K login lewat <code>localStorage</code> di <code>web.telegram.org</code> (mis. <code>account1</code>, <code>dcN_auth_key</code>), bukan cookie. Ekspor storage state Playwright yang menyertakan <code>origins[].localStorage</code> dari sesi <code>https://web.telegram.org</code>, atau klik <strong>Hubungkan</strong> untuk login manual di jendela browser.</span>
+          </div>
+        </div>
+        <div class="form-error hidden" id="extImportError"></div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" data-close="modalExtSessionImport">Tutup</button>
+          <button class="btn btn-primary" id="extImportSubmitBtn" type="submit"><svg class="icon"><use href="#i-download"/></svg><span>Import &amp; Simpan (0600)</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modalUnlink" aria-hidden="true">
+    <div class="modal-backdrop" data-close="modalUnlink"></div>
+    <div class="modal-dialog modal-sm" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow danger">Lepas akun</div>
+          <h2>Lepas akun ini?</h2>
+        </div>
+        <button class="btn btn-ghost btn-icon-only" type="button" data-close="modalUnlink" aria-label="Tutup"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <p class="modal-text" id="unlinkText"></p>
+      <div class="form-error hidden" id="unlinkError"></div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" data-close="modalUnlink">Batal</button>
+        <button class="btn btn-danger" id="unlinkConfirmBtn" type="button"><svg class="icon"><use href="#i-trash"/></svg><span>Lepas akun</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modalGoal" aria-hidden="true">
+    <div class="modal-backdrop" data-close="modalGoal"></div>
+    <div class="modal-dialog modal-sm" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Target harian</div>
+          <h2 id="goalModalTitle">Atur goal harian</h2>
+        </div>
+        <button class="btn btn-ghost btn-icon-only" type="button" data-close="modalGoal" aria-label="Tutup"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <p class="modal-text">Target dihitung dari <strong>cair langsung</strong> (settlement instan dari respons API) hari ini (UTC). Order Instagram yang masih <em>on_check</em> belum dihitung sampai diterima PR.Social. Isi <code>0</code> untuk menonaktifkan target.</p>
+      <form id="goalForm">
+        <div class="form-field">
+          <label for="goalInput">Target harian (USD)</label>
+          <input class="input" id="goalInput" type="number" min="0" max="1000000" step="0.0001" inputmode="decimal" placeholder="contoh: 0.5" required>
+          <small>Contoh: <code>0.5</code> = target $0.5000 per hari. Earnings hari ini: <span id="goalCurrentHint">$0.0000</span>.</small>
+        </div>
+        <div class="form-field">
+          <label for="goalAction">Saat target tercapai</label>
+          <select class="input" id="goalAction">
+            <option value="notify">Catat log &amp; notifikasi (worker tetap jalan)</option>
+            <option value="stop">Hentikan worker</option>
+          </select>
+        </div>
+        <div class="form-error hidden" id="goalFormError"></div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" data-close="modalGoal">Batal</button>
+          <button class="btn btn-primary" id="goalSaveBtn" type="submit"><svg class="icon"><use href="#i-check"/></svg><span>Simpan target</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modalEarningsSim" aria-hidden="true">
+    <div class="modal-backdrop" data-close="modalEarningsSim"></div>
+    <div class="modal-dialog sim-dialog" role="dialog" aria-modal="true" aria-labelledby="simModalTitle">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Pengaturan</div>
+          <h2 id="simModalTitle">Data Penghasilan</h2>
+          <p class="modal-sub">Atur angka penghasilan yang tampil di dashboard secara realtime.</p>
+        </div>
+        <button class="btn btn-ghost btn-icon-only" type="button" data-close="modalEarningsSim" aria-label="Tutup"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <label class="switch-row sim-master">
+        <span><strong>Aktifkan pengaturan realtime</strong><small>Setiap perubahan langsung diterapkan ke dashboard.</small></span>
+        <input type="checkbox" id="earningsSimEnabled">
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+      <div class="sim-grid">
+        <div class="form-field">
+          <label for="simTodayEarned">Penghasilan hari ini (USD)</label>
+          <input class="input" id="simTodayEarned" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="0.0000">
+        </div>
+        <div class="form-field">
+          <label for="simTodayTasks">Tugas hari ini</label>
+          <input class="input" id="simTodayTasks" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="form-field">
+          <label for="simBalance">Saldo PR.Social (USD)</label>
+          <input class="input" id="simBalance" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="0.0000">
+        </div>
+        <div class="form-field">
+          <label for="simFrozen">Dana ditahan (USD)</label>
+          <input class="input" id="simFrozen" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="0.0000">
+        </div>
+        <div class="form-field">
+          <label for="simWithdrawable">Bisa ditarik (USD)</label>
+          <input class="input" id="simWithdrawable" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="0.0000">
+        </div>
+        <div class="form-field">
+          <label for="simTotalEarned">Total all-time (USD)</label>
+          <input class="input" id="simTotalEarned" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="0.0000">
+        </div>
+        <div class="form-field">
+          <label for="simTotalTasks">Total tugas resmi</label>
+          <input class="input" id="simTotalTasks" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+        </div>
+        <div class="form-field">
+          <label for="simReviewSum">On check resmi (USD)</label>
+          <input class="input" id="simReviewSum" type="number" min="0" step="0.0001" inputmode="decimal" placeholder="0.0000">
+        </div>
+        <div class="form-field">
+          <label for="simReviewTasks">Tugas on_check</label>
+          <input class="input" id="simReviewTasks" type="number" min="0" step="1" inputmode="numeric" placeholder="0">
+        </div>
+      </div>
+      <div class="sim-preview" id="earningsSimPreview" aria-live="polite">
+        <span>Hari ini <strong id="simPreviewToday">$0.0000</strong></span>
+        <span>Saldo <strong id="simPreviewBalance">$0.0000</strong></span>
+        <span>All-time <strong id="simPreviewTotal">$0.0000</strong></span>
+      </div>
+      <div class="modal-actions sim-actions">
+        <button class="btn btn-ghost" id="earningsSimReset" type="button">Reset</button>
+        <button class="btn btn-primary" type="button" data-close="modalEarningsSim">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modalShutdown" aria-hidden="true">
+    <div class="modal-backdrop" data-close="modalShutdown"></div>
+    <div class="modal-dialog modal-sm" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow danger">Keluar</div>
+          <h2>Matikan worker &amp; GUI?</h2>
+        </div>
+        <button class="btn btn-ghost btn-icon-only" type="button" data-close="modalShutdown" aria-label="Tutup"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <p class="modal-text">Worker akan dihentikan dan server lokal GUI ditutup. Kamu bisa menjalankannya lagi kapan saja dengan <code>python -m prsocial gui</code>.</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" type="button" data-close="modalShutdown">Batal</button>
+        <button class="btn btn-danger" id="shutdownConfirmBtn" type="button"><svg class="icon"><use href="#i-power"/></svg><span>Ya, keluar</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modalDiagnose" aria-hidden="true">
+    <div class="modal-backdrop" data-close="modalDiagnose"></div>
+    <div class="modal-dialog modal-lg diag-dialog" role="dialog" aria-modal="true" aria-labelledby="diagTitle">
+      <div class="diag-head">
+        <div>
+          <div class="eyebrow"><svg class="icon"><use href="#i-activity"/></svg> Kesehatan sistem</div>
+          <h2 id="diagTitle">Diagnosa Sistem</h2>
+          <p class="modal-sub" id="diagTimestamp">Menganalisa kesehatan sistem, worker, akun, layanan &amp; keamanan…</p>
+        </div>
+        <button class="btn btn-ghost btn-icon-only" type="button" data-close="modalDiagnose" aria-label="Tutup"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="diag-body-wrap">
+        <div class="diag-scroll" id="diagBody">
+          <div class="diag-loading" id="diagLoading">
+            <div class="diag-radar" aria-hidden="true">
+              <span></span><span></span><span></span>
+              <svg class="icon"><use href="#i-activity"/></svg>
+            </div>
+            <strong>Menganalisa sistem…</strong>
+            <span class="diag-load-step" id="diagLoadStep" aria-live="polite">Memeriksa konfigurasi &amp; token…</span>
+            <div class="diag-progress" aria-hidden="true"><i></i></div>
+            <small>Worker · akun · sesi Instagram · layanan · keamanan file</small>
+          </div>
+          <div class="diag-error hidden" id="diagError">
+            <strong>Diagnosa gagal dijalankan</strong>
+            <p id="diagErrorText"></p>
+          </div>
+          <div id="diagResult" class="hidden"></div>
+        </div>
+        <div class="diag-refreshing hidden" id="diagRefreshing" aria-hidden="true">
+          <div class="diag-refresh-card">
+            <div class="diag-radar diag-radar-sm">
+              <span></span><span></span><span></span>
+              <svg class="icon"><use href="#i-activity"/></svg>
+            </div>
+            <strong>Menganalisa ulang…</strong>
+            <span class="diag-load-step" id="diagRefreshStep">Memeriksa konfigurasi &amp; token…</span>
+            <div class="diag-progress"><i></i></div>
+          </div>
+        </div>
+      </div>
+      <div class="diag-foot">
+        <span class="diag-foot-note" id="diagFootNote">Read-only — tidak mengubah konfigurasi atau akun.</span>
+        <div class="diag-foot-actions">
+          <button class="btn btn-soft" id="diagCopyBtn" type="button" disabled><svg class="icon"><use href="#i-copy"/></svg><span>Salin laporan</span></button>
+          <button class="btn btn-primary" id="diagRefreshBtn" type="button"><svg class="icon"><use href="#i-refresh"/></svg><span>Periksa ulang</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="modalSessionAlert" aria-hidden="true">
+    <div class="modal-backdrop" data-close="modalSessionAlert"></div>
+    <div class="modal-dialog session-alert-dialog" role="alertdialog" aria-modal="true" aria-labelledby="sessionAlertTitle" aria-describedby="sessionAlertDesc">
+      <div class="session-alert-head">
+        <div class="session-alert-icon" aria-hidden="true"><svg class="icon"><use href="#i-alert"/></svg></div>
+        <div class="session-alert-heading">
+          <div class="eyebrow danger">Notifikasi Worker</div>
+          <h2 id="sessionAlertTitle">Sesi Instagram ditahan</h2>
+          <p class="modal-sub" id="sessionAlertDesc">Akun dijeda otomatis oleh worker sampai cookie diperbarui.</p>
+        </div>
+        <button class="btn btn-ghost btn-icon-only" type="button" data-close="modalSessionAlert" aria-label="Tutup notifikasi">
+          <svg class="icon"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="session-alert-list" id="sessionAlertList"></div>
+      <div class="session-alert-tip">
+        <svg class="icon"><use href="#i-info"/></svg>
+        <span>Selesaikan verifikasi di browser (bila diminta Instagram), lalu klik <strong>Perbarui Cookie</strong> atau <strong>Import Cookie</strong>. Worker otomatis melanjutkan akun setelah cookie baru tersimpan.</span>
+      </div>
+      <div class="modal-actions session-alert-actions">
+        <button class="btn btn-ghost" type="button" data-close="modalSessionAlert">Tutup</button>
+        <button class="btn btn-soft" id="sessionAlertOpenDiag" type="button"><svg class="icon"><use href="#i-activity"/></svg><span>Lihat Diagnosa</span></button>
+        <button class="btn btn-primary" id="sessionAlertOpenAccounts" type="button"><svg class="icon"><use href="#i-users"/></svg><span>Buka Akun Sosial</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal modal-feed-float" id="modalFeedFloat" aria-hidden="true">
+    <div class="modal-backdrop" data-close="modalFeedFloat"></div>
+    <div class="feed-float-panel" id="feedFloatPanel" role="dialog" aria-modal="true" aria-labelledby="feedFloatTitle">
+      <div class="feed-float-head" id="feedFloatDragHandle" title="Seret untuk memindahkan jendela">
+        <div class="feed-float-heading">
+          <span class="feed-float-grip" aria-hidden="true"><span></span><span></span><span></span></span>
+          <div>
+            <div class="eyebrow"><svg class="icon"><use href="#i-activity"/></svg> Mode mengambang</div>
+            <h2 id="feedFloatTitle">Live activity</h2>
+            <p>Log worker real-time · filter, cari &amp; salin sambil mengambang</p>
+          </div>
+        </div>
+        <div class="feed-float-head-actions">
+          <span class="badge badge-live"><span class="pulse"></span>LIVE</span>
+          <button class="btn btn-ghost btn-sm feed-float-close" id="feedFloatCloseBtn" type="button" data-close="modalFeedFloat" title="Tutup mode mengambang (Esc)" aria-label="Tutup mode mengambang">
+            <svg class="icon"><use href="#i-x"/></svg><span>Tutup</span>
+          </button>
+        </div>
+      </div>
+      <div class="feed-float-body" id="feedFloatBody"></div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  <script src="/static/platforms.js"></script>
+  <script src="/static/app.js"></script>
+  <script>
+    (function () {
+      if (!("serviceWorker" in navigator)) return;
+      var host = location.hostname;
+      var secure = location.protocol === "https:" || host === "127.0.0.1" || host === "localhost";
+      if (!secure) return;
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("/sw.js").catch(function () {});
+      });
+    })();
+  </script>
+</body>
+</html>
