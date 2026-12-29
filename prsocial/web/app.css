@@ -8742,8 +8742,11 @@ html.lite #view-tools .tools-panel.active { animation: none; }
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     margin-bottom: 8px; gap: 4px;
   }
-  #view-accounts .accounts-chips .chip-card { padding: 5px 6px; }
-  #view-accounts .accounts-chips .chip-card strong { font-size: 13px; }
+  #view-accounts .accounts-chips .chip-card {
+    padding: 5px 6px; align-items: center; justify-content: center; text-align: center;
+  }
+  #view-accounts .accounts-chips .chip-label { text-align: center; }
+  #view-accounts .accounts-chips .chip-card strong { font-size: 13px; text-align: center; }
   #view-accounts .accounts-chips .chip-card.wide { display: none; }
 
   #view-accounts .acc-control-bar { padding: 7px 8px; gap: 5px; margin-bottom: 8px; border-radius: 11px; }
@@ -8861,4 +8864,86 @@ html.lite #view-tools .tools-panel.active { animation: none; }
   #view-accounts .accounts-table tbody tr.acc-row.acc-worker-off .acc-metric { opacity: 0.5; }
 
   #view-accounts .web-soc-card { margin-top: 8px; }
+}
+
+/* ============================== Akun Sosial — slim list for web-connected accounts ============================== */
+@media (max-width: 920px) {
+  #view-accounts .web-soc-card { margin-top: 8px; border-radius: 14px; }
+  #view-accounts .web-soc-card > .table-wrap { margin-top: 6px; overflow: visible; }
+  #view-accounts .web-soc-table { display: block; width: 100%; min-width: 0; }
+  #view-accounts .web-soc-table thead { display: none; }
+  #view-accounts .web-soc-table tbody {
+    display: flex; flex-direction: column; gap: 4px; padding: 0 6px 6px;
+  }
+  #view-accounts .web-soc-table tbody tr.web-soc-row {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px;
+    padding: 6px 8px; border-radius: 10px; min-width: 0;
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    background: linear-gradient(155deg, rgba(20, 31, 57, 0.56), rgba(9, 15, 30, 0.5));
+  }
+  #view-accounts .web-soc-table tbody tr.web-soc-row:hover {
+    background: linear-gradient(155deg, rgba(25, 38, 68, 0.66), rgba(10, 17, 34, 0.58));
+  }
+  #view-accounts .web-soc-table tbody td {
+    display: inline-flex; align-items: center; padding: 0; margin: 0;
+    border: none; min-width: 0; white-space: nowrap; text-align: left;
+  }
+  #view-accounts .web-soc-table tbody td::before { display: none; content: none; }
+
+  #view-accounts .web-soc-row td.web-soc-platform {
+    order: 1; flex: 0 1 auto; min-width: 0; overflow: hidden;
+  }
+  #view-accounts .web-soc-row td.web-soc-platform .account-platform {
+    gap: 4px; min-width: 0; max-width: 100%;
+  }
+  #view-accounts .web-soc-row td.web-soc-platform .plat-icon {
+    width: 19px; height: 19px; border-radius: 6px;
+  }
+  #view-accounts .web-soc-row td.web-soc-platform .plat-cell-copy strong {
+    font-size: 9.4px; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  #view-accounts .web-soc-row td.web-soc-platform .plat-cell-copy small { display: none; }
+
+  #view-accounts .web-soc-row td.web-soc-user {
+    order: 2; flex: 1 1 0; min-width: 38px; overflow: hidden;
+  }
+  #view-accounts .web-soc-row td.web-soc-user .mono {
+    display: block; width: 100%; font-size: 10.4px; color: #e0e7ff;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  #view-accounts .web-soc-row td.web-soc-status {
+    order: 3; flex: none; margin-left: auto;
+  }
+  #view-accounts .web-soc-row td.web-soc-status .badge {
+    font-size: 7px; padding: 2px 5px; gap: 2px; white-space: nowrap;
+  }
+
+  #view-accounts .web-soc-row td.web-soc-note {
+    order: 4; flex: 0 1 auto; gap: 3px; overflow: hidden;
+  }
+  #view-accounts .web-soc-row td.web-soc-note:has(> .faint) { display: none; }
+  #view-accounts .web-soc-row td.web-soc-note .badge {
+    font-size: 6.8px; padding: 1px 4px; margin: 0; gap: 2px;
+  }
+
+  #view-accounts .web-soc-row td.web-soc-followers,
+  #view-accounts .web-soc-row td.web-soc-tasks {
+    flex: none; gap: 3px; font-size: 8.2px; color: var(--muted);
+  }
+  #view-accounts .web-soc-row td.web-soc-followers { order: 5; }
+  #view-accounts .web-soc-row td.web-soc-tasks { order: 6; }
+  #view-accounts .web-soc-row td.web-soc-followers::before,
+  #view-accounts .web-soc-row td.web-soc-tasks::before {
+    content: attr(data-short); display: inline; margin: 0;
+    font-size: 6.2px; font-weight: 750; letter-spacing: 0.3px;
+    text-transform: uppercase; color: var(--faint);
+  }
+
+  #view-accounts .web-soc-row td.web-soc-verified {
+    order: 7; flex: 0 1 auto; margin-left: auto; max-width: 100%;
+    font-size: 7.4px; color: var(--faint);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  #view-accounts .web-soc-card .empty-state { padding: 16px 10px; }
+  #view-accounts .web-soc-card .loading-row { padding: 12px 10px; font-size: 9.6px; }
 }

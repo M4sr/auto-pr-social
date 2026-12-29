@@ -2529,14 +2529,17 @@
       const notes = [];
       if (a.is_default) notes.push('<span class="badge purple">Default</span>');
       if (String(a.status || "").toLowerCase() === "approved") notes.push('<span class="badge cyan">Worker Web</span>');
+      const followersTxt = a.followers == null ? "—" : String(a.followers);
+      const tasksTxt = a.task_count == null ? "0" : String(a.task_count);
+      const verifiedTxt = fmtWebStamp(a.verified_at);
       return '<tr class="web-soc-row">' +
         '<td data-label="Platform" class="web-soc-platform">' + platformCell(normalizePlatform(plat) || plat || "?") + "</td>" +
-        '<td data-label="Username" class="web-soc-user"><span class="mono">@' + esc(user) + "</span></td>" +
+        '<td data-label="Username" class="web-soc-user" title="@' + esc(user) + '"><span class="mono">@' + esc(user) + "</span></td>" +
         '<td data-label="Status" class="web-soc-status">' + webSocStatusBadge(a.status) + "</td>" +
         '<td data-label="Keterangan" class="web-soc-note">' + (notes.length ? notes.join(" ") : '<span class="faint">—</span>') + "</td>" +
-        '<td data-label="Followers" class="right mono web-soc-followers">' + (a.followers == null ? "—" : esc(a.followers)) + "</td>" +
-        '<td data-label="Tasks" class="right mono web-soc-tasks">' + esc(a.task_count == null ? 0 : a.task_count) + "</td>" +
-        '<td data-label="Terverifikasi" class="web-soc-verified">' + esc(fmtWebStamp(a.verified_at)) + "</td>" +
+        '<td data-label="Followers" data-short="Flw" class="right mono web-soc-followers" title="Followers: ' + esc(followersTxt) + '">' + esc(followersTxt) + "</td>" +
+        '<td data-label="Tasks" data-short="Task" class="right mono web-soc-tasks" title="Tasks: ' + esc(tasksTxt) + '">' + esc(tasksTxt) + "</td>" +
+        '<td data-label="Terverifikasi" class="web-soc-verified" title="Terverifikasi: ' + esc(verifiedTxt) + '">' + esc(verifiedTxt) + "</td>" +
         "</tr>";
     }).join("");
   }

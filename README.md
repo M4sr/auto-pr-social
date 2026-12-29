@@ -180,7 +180,10 @@ Menu:
    Status/Check/Konfirmasi di tengah, kontrol Worker/Single, lalu metrik
    Followers/Posts/Tasks sejajar; username panjang dipotong dengan ellipsis
    agar tidak menimbulkan overflow (desktop tetap tabel rapi dengan ellipsis
-   username).
+   username). Chip statistik di layar ≤920px rata tengah, dan bagian **Akun
+   sosial web terhubung** memakai daftar baris ramping (platform + username +
+   status, lalu badge Default/Worker Web + metrik + tanggal verifikasi) alih-alih
+   kartu tinggi.
    **Kontrol worker per akun:** setiap baris punya sakelar **Worker On/Off**
    (`accounts.disabled` di `config.json`) dan tombol **Single Pilih/Dipilih**
    (`single.accounts` + `single.explicit_selection`). Akun **Worker Off**
