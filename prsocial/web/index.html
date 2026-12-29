@@ -1086,26 +1086,26 @@
             <div class="tools-hero-copy">
               <div class="eyebrow">Alat PR.Social · /tools</div>
               <h2>Alat <span>PR.Social Tools</span></h2>
-              <p>Pantau <strong>Jelajah (PR Surf)</strong>, <strong>Web Worker Telegram</strong>, dan <strong>aplikasi Android</strong> dari halaman resmi PR.Social. Data ringkasan diambil read-only; aksi akun Web Worker tetap lewat konfirmasi.</p>
+              <p>Ringkasan read-only untuk <strong>Jelajah (PR Surf)</strong>, <strong>Web Worker Telegram</strong>, dan <strong>aplikasi Android</strong>. Aksi akun tetap dikirim setelah konfirmasi.</p>
               <div class="tools-hero-pills">
                 <span class="badge gray" id="toolsSessionBadge">SESI —</span>
                 <span class="badge cyan" id="toolsStateBadge">BELUM DIMUAT</span>
                 <span class="tools-hero-note" id="toolsHeroNote">Read-only · tanpa bypass verifikasi</span>
               </div>
             </div>
-            <div class="tools-hero-metrics">
-              <span>Jelajah <b id="toolsStatSurf">—</b></span>
-              <span>Web Worker <b id="toolsStatWorker">—</b></span>
-              <span>Aplikasi <b id="toolsStatApp">—</b></span>
-              <span>Total Web <b id="toolsStatEarned">—</b></span>
-            </div>
             <div class="tools-hero-actions">
               <button class="btn btn-soft btn-sm" id="toolsRefreshBtn" type="button" title="Ambil ulang data Alat PR.Social (read-only)">
                 <svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span>
               </button>
               <a class="btn btn-soft btn-sm" id="toolsOpenSite" href="https://pr.social/tools" target="_blank" rel="noopener noreferrer" title="Buka halaman resmi Alat PR.Social">
-                <svg class="icon"><use href="#i-external"/></svg><span>Buka PR.Social Alat</span>
+                <svg class="icon"><use href="#i-external"/></svg><span>Buka PR.Social</span>
               </a>
+            </div>
+            <div class="tools-hero-metrics">
+              <span>Jelajah <b id="toolsStatSurf">—</b></span>
+              <span>Web Worker <b id="toolsStatWorker">—</b></span>
+              <span>Aplikasi <b id="toolsStatApp">—</b></span>
+              <span>Total Web <b id="toolsStatEarned">—</b></span>
             </div>
           </div>
 
@@ -1114,16 +1114,31 @@
             <div class="alert-body"><strong id="toolsAlertTitle">Gagal memuat Alat PR.Social.</strong><span id="toolsAlertText"></span></div>
           </div>
 
-          <div class="card tools-honest">
-            <span class="tools-honest-ico"><svg class="icon"><use href="#i-shield"/></svg></span>
-            <div>
-              <strong>Batas otomatis yang jujur</strong>
-              <p>Yang otomatis di menu ini: ringkasan read-only + aksi akun Web Worker resmi (jeda, lanjutkan, putuskan, hapus) yang selalu minta konfirmasi. Yang tetap manual di situs/app resmi: menjalankan kunjungan <strong>Jelajah/PR Surf</strong> di browser sendiri, menambah akun Telegram (login ponsel atau unggah sesi), serta memasang aplikasi Android. Menu ini tidak mencoba melewati pemeriksaan anti-bot atau verifikasi PR.Social.</p>
-            </div>
+          <details class="card tools-honest">
+            <summary>
+              <span class="tools-honest-ico"><svg class="icon"><use href="#i-shield"/></svg></span>
+              <span class="tools-honest-copy">
+                <strong>Batas otomatis yang jujur</strong>
+                <small>Read-only + aksi Web Worker terkonfirmasi · tanpa bypass verifikasi</small>
+              </span>
+            </summary>
+            <p>Ringkasan di menu ini read-only dan aksi akun Web Worker (jeda, lanjutkan, putuskan, hapus) selalu minta konfirmasi. Menjalankan kunjungan <strong>Jelajah/PR Surf</strong>, menambah akun Telegram, dan memasang aplikasi Android tetap manual di situs/app resmi PR.Social.</p>
+          </details>
+
+          <div class="tools-tabs" role="tablist" aria-label="Bagian Alat PR.Social">
+            <button class="tools-tab active" id="toolsTabSurf" type="button" role="tab" aria-selected="true" aria-controls="toolsSurfCard" data-tools-tab="surf">
+              <svg class="icon"><use href="#i-globe"/></svg><span>Jelajah</span><small>PR Surf</small>
+            </button>
+            <button class="tools-tab" id="toolsTabWorker" type="button" role="tab" aria-selected="false" aria-controls="toolsWorkerCard" data-tools-tab="worker" tabindex="-1">
+              <svg class="icon"><use href="#i-layers"/></svg><span>Web Worker</span><small>Telegram</small>
+            </button>
+            <button class="tools-tab" id="toolsTabApp" type="button" role="tab" aria-selected="false" aria-controls="toolsAppCard" data-tools-tab="app" tabindex="-1">
+              <svg class="icon"><use href="#i-rocket"/></svg><span>Aplikasi</span><small>Android</small>
+            </button>
           </div>
 
           <div class="tools-grid">
-            <article class="card tools-card tools-card-surf" id="toolsSurfCard">
+            <article class="card tools-card tools-card-surf tools-panel active" id="toolsSurfCard" data-tools-panel="surf" role="tabpanel" aria-labelledby="toolsTabSurf">
               <div class="tools-card-head">
                 <span class="tools-card-ico tone-cyan"><svg class="icon"><use href="#i-globe"/></svg></span>
                 <div class="tools-card-title">
@@ -1140,14 +1155,19 @@
                 <div class="tools-kpi"><span>Batas hari</span><strong id="toolsSurfDay">—</strong><small id="toolsSurfDaySub">—</small></div>
               </div>
               <div class="tools-surf-next" id="toolsSurfNext"></div>
-              <div class="tools-list-block">
-                <div class="tools-list-head"><strong>Berikutnya</strong><span id="toolsSurfUpcomingMeta">—</span></div>
-                <div class="tools-upcoming" id="toolsSurfUpcoming"></div>
-              </div>
-              <div class="tools-list-block">
-                <div class="tools-list-head"><strong>Riwayat 14 hari</strong><span id="toolsSurfHistoryMeta">—</span></div>
-                <div class="tools-history" id="toolsSurfHistory"></div>
-              </div>
+              <details class="tools-more">
+                <summary>Antrean berikutnya &amp; riwayat 14 hari</summary>
+                <div class="tools-more-body tools-detail-cols">
+                  <div class="tools-list-block">
+                    <div class="tools-list-head"><strong>Berikutnya</strong><span id="toolsSurfUpcomingMeta">—</span></div>
+                    <div class="tools-upcoming" id="toolsSurfUpcoming"></div>
+                  </div>
+                  <div class="tools-list-block">
+                    <div class="tools-list-head"><strong>Riwayat 14 hari</strong><span id="toolsSurfHistoryMeta">—</span></div>
+                    <div class="tools-history" id="toolsSurfHistory"></div>
+                  </div>
+                </div>
+              </details>
               <div class="tools-card-foot">
                 <span class="tools-foot-note" id="toolsSurfHint">Dijalankan manual di browser kamu sendiri.</span>
                 <a class="btn btn-soft btn-sm" id="toolsOpenSurf" href="https://pr.social/surf/view" target="_blank" rel="noopener noreferrer">
@@ -1156,7 +1176,7 @@
               </div>
             </article>
 
-            <article class="card tools-card tools-card-worker" id="toolsWorkerCard">
+            <article class="card tools-card tools-card-worker tools-panel" id="toolsWorkerCard" data-tools-panel="worker" role="tabpanel" aria-labelledby="toolsTabWorker" hidden>
               <div class="tools-card-head">
                 <span class="tools-card-ico tone-purple"><svg class="icon"><use href="#i-layers"/></svg></span>
                 <div class="tools-card-title">
@@ -1173,23 +1193,28 @@
                 <div class="tools-kpi"><span>Penghasilan</span><strong id="toolsWorkerEarned">—</strong><small id="toolsWorkerEarnedSub">—</small></div>
               </div>
               <div class="tools-list-block">
-                <div class="tools-list-head"><strong>Rata-rata bayaran per aksi</strong><span id="toolsWorkerRatesMeta">—</span></div>
-                <div class="tools-chips" id="toolsWorkerRates"></div>
-              </div>
-              <div class="tools-list-block">
-                <div class="tools-list-head"><strong>Level &amp; batas</strong><span id="toolsWorkerLevelsMeta">—</span></div>
-                <div class="tools-chips" id="toolsWorkerLevels"></div>
-              </div>
-              <div class="tools-list-block">
                 <div class="tools-list-head"><strong>Akun Web Worker</strong><span id="toolsWorkerAccountsMeta">—</span></div>
                 <div class="tools-accounts" id="toolsWorkerAccounts"></div>
                 <div class="empty-state tools-empty hidden" id="toolsWorkerEmpty">
                   <div class="empty-icon"><svg class="icon"><use href="#i-layers"/></svg></div>
                   <h3>Belum ada akun Telegram tertaut</h3>
-                  <p>Tambahkan akun lewat halaman resmi PR.Social → Alat → Web Worker (login ponsel atau unggah sesi). Menu ini tidak menyimpan password, OTP, atau sesi Telegram.</p>
+                  <p>Tambahkan akun lewat halaman resmi PR.Social → Alat → Web Worker. Menu ini tidak menyimpan password, OTP, atau sesi Telegram.</p>
                   <a class="btn btn-soft" href="https://pr.social/tools" target="_blank" rel="noopener noreferrer"><svg class="icon"><use href="#i-external"/></svg>Buka Web Worker</a>
                 </div>
               </div>
+              <details class="tools-more">
+                <summary>Bayaran per aksi &amp; level/batas</summary>
+                <div class="tools-more-body tools-detail-cols">
+                  <div class="tools-list-block">
+                    <div class="tools-list-head"><strong>Rata-rata bayaran per aksi</strong><span id="toolsWorkerRatesMeta">—</span></div>
+                    <div class="tools-chips" id="toolsWorkerRates"></div>
+                  </div>
+                  <div class="tools-list-block">
+                    <div class="tools-list-head"><strong>Level &amp; batas</strong><span id="toolsWorkerLevelsMeta">—</span></div>
+                    <div class="tools-chips" id="toolsWorkerLevels"></div>
+                  </div>
+                </div>
+              </details>
               <div class="tools-card-foot">
                 <span class="tools-foot-note" id="toolsWorkerHint">Aksi akun dikirim ke PR.Social hanya setelah konfirmasi.</span>
                 <a class="btn btn-soft btn-sm" id="toolsOpenWorker" href="https://pr.social/tools" target="_blank" rel="noopener noreferrer">
@@ -1198,7 +1223,7 @@
               </div>
             </article>
 
-            <article class="card tools-card tools-card-app" id="toolsAppCard">
+            <article class="card tools-card tools-card-app tools-panel" id="toolsAppCard" data-tools-panel="app" role="tabpanel" aria-labelledby="toolsTabApp" hidden>
               <div class="tools-card-head">
                 <span class="tools-card-ico tone-green"><svg class="icon"><use href="#i-rocket"/></svg></span>
                 <div class="tools-card-title">
@@ -1225,7 +1250,10 @@
             </article>
           </div>
 
-          <div class="tools-meta" id="toolsMeta"><svg class="icon"><use href="#i-info"/></svg><span>Belum dimuat — data Alat PR.Social akan diambil otomatis saat menu ini dibuka.</span></div>
+          <details class="tools-source">
+            <summary><svg class="icon"><use href="#i-info"/></svg><span>Info data &amp; sumber</span></summary>
+            <div class="tools-meta" id="toolsMeta"><svg class="icon"><use href="#i-info"/></svg><span>Belum dimuat — data Alat PR.Social akan diambil otomatis saat menu ini dibuka.</span></div>
+          </details>
         </section>
 
         <!-- ================= PENARIKAN / WALLET ================= -->

@@ -189,7 +189,7 @@
       })(),
     },
     webSocials: { data: null, busy: false, loaded: false },
-    tools: { data: null, busy: false, loaded: false, actionBusy: false, error: "", renderSig: "" },
+    tools: { data: null, busy: false, loaded: false, actionBusy: false, error: "", renderSig: "", tab: "surf" },
     wallet: {
       data: null, busy: false, loaded: false, error: "", renderSig: "",
       actionBusy: false, lastResult: null,
@@ -3176,6 +3176,28 @@
       return { label: "Siap", cls: "cyan", hint: "Ada situs berikutnya di antrean Jelajah." };
     }
     return { label: "Dijeda", cls: "amber", hint: "Jelajah sedang dijeda atau menunggu jadwal berikutnya." };
+  }
+
+  const TOOLS_TAB_KEY = "prs.toolsTab";
+
+  function setToolsTab(tab, persist) {
+    const allowed = ["surf", "worker", "app"];
+    const next = allowed.indexOf(tab) !== -1 ? tab : "surf";
+    state.tools.tab = next;
+    document.querySelectorAll("#view-tools .tools-tab").forEach((btn) => {
+      const on = btn.dataset.toolsTab === next;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-selected", on ? "true" : "false");
+      btn.tabIndex = on ? 0 : -1;
+    });
+    document.querySelectorAll("#view-tools .tools-panel").forEach((panel) => {
+      const on = panel.dataset.toolsPanel === next;
+      panel.classList.toggle("active", on);
+      panel.hidden = !on;
+    });
+    if (persist) {
+      try { window.localStorage.setItem(TOOLS_TAB_KEY, next); } catch (e) { /* noop */ }
+    }
   }
 
   function renderTools(data) {
@@ -9608,6 +9630,30 @@
     }
     const toolsRefreshBtn = $("toolsRefreshBtn");
     if (toolsRefreshBtn) toolsRefreshBtn.addEventListener("click", () => loadToolsSnapshot(true));
+    const toolsTabsEl = document.querySelector("#view-tools .tools-tabs");
+    if (toolsTabsEl) {
+      toolsTabsEl.addEventListener("click", (evt) => {
+        const tab = evt.target.closest(".tools-tab[data-tools-tab]");
+        if (tab) setToolsTab(tab.dataset.toolsTab, true);
+      });
+      toolsTabsEl.addEventListener("keydown", (evt) => {
+        if (["ArrowLeft", "ArrowRight", "Home", "End"].indexOf(evt.key) === -1) return;
+        const tabs = Array.from(toolsTabsEl.querySelectorAll(".tools-tab[data-tools-tab]"));
+        const idx = tabs.indexOf(document.activeElement);
+        if (idx === -1) return;
+        evt.preventDefault();
+        let nextIdx = idx;
+        if (evt.key === "ArrowRight") nextIdx = (idx + 1) % tabs.length;
+        else if (evt.key === "ArrowLeft") nextIdx = (idx - 1 + tabs.length) % tabs.length;
+        else if (evt.key === "Home") nextIdx = 0;
+        else nextIdx = tabs.length - 1;
+        tabs[nextIdx].focus();
+        setToolsTab(tabs[nextIdx].dataset.toolsTab, true);
+      });
+    }
+    let initialToolsTab = "surf";
+    try { initialToolsTab = window.localStorage.getItem(TOOLS_TAB_KEY) || "surf"; } catch (e) { /* noop */ }
+    setToolsTab(initialToolsTab, false);
     const toolsWorkerAccounts = $("toolsWorkerAccounts");
     if (toolsWorkerAccounts) {
       toolsWorkerAccounts.addEventListener("click", (evt) => {
