@@ -656,7 +656,7 @@ cd auto-pr-social</code></pre>
             </div>
           </div>
           <div class="tip ok"><span class="tip-ico">✅</span><span><strong>Hasil yang diharapkan:</strong> di akhir muncul tulisan <strong>“Selesai. Langkah berikutnya:”</strong>. Kalau ada peringatan kecil soal browser, lanjut dulu ke langkah berikutnya.</span></div>
-          <div class="tip warn"><span class="tip-ico">⚠️</span><span>Jangan jalankan <code>pip install playwright</code> di Termux. Di Android, Playwright harus dari paket Termux (<code>python-playwright</code>) seperti yang dilakukan script.</span></div>
+          <div class="tip warn"><span class="tip-ico">⚠️</span><span>Jangan jalankan <code>pip install playwright</code> di Termux. Di Android, Playwright harus dari paket Termux (<code>python-playwright</code>) seperti yang dilakukan script. Kalau paket browser belum lengkap, jalankan: <code>pkg update -y &amp;&amp; pkg install -y x11-repo &amp;&amp; pkg update -y &amp;&amp; pkg install -y chromium nodejs python-playwright</code>, lalu restart server.</span></div>
           <div class="step-foot">
             <small>Langkah 3 dari 9</small>
             <button class="done-btn" type="button" data-done="3" aria-pressed="false">○ Tandai selesai</button>
@@ -938,7 +938,17 @@ bash scripts/termux-start.sh</code></pre>
           </details>
           <details>
             <summary>Error saat install Playwright / Chromium</summary>
-            <div class="faq-body"><p>Jangan pakai <code>pip install playwright</code> di Termux. Pakai paket Termux:</p><p><code>pkg install -y x11-repo &amp;&amp; pkg install -y chromium nodejs python-playwright</code></p><p>Atau jalankan ulang <code>bash scripts/termux-install.sh</code>.</p></div>
+            <div class="faq-body"><p>Jangan pakai <code>pip install playwright</code> di Termux. Pakai paket Termux (perhatikan <code>pkg update</code> setelah menambah <code>x11-repo</code>):</p><p><code>pkg update -y &amp;&amp; pkg install -y x11-repo &amp;&amp; pkg update -y &amp;&amp; pkg install -y chromium nodejs python-playwright</code></p><p>Atau jalankan ulang <code>bash scripts/termux-install.sh</code>; script akan menguji browser headless dan menampilkan detail kalau gagal.</p></div>
+          </details>
+          <details>
+            <summary>“Perbarui Cookie” gagal: tidak ada browser Chromium / jendela tidak bisa dibuka</summary>
+            <div class="faq-body">
+              <p>Di Termux, tombol <strong>Perbarui Cookie</strong> membuka jendela browser tampil. Cek dua hal ini:</p>
+              <p><strong>1. Paket browser belum lengkap.</strong> Jalankan perintah ini, lalu restart server:</p>
+              <p><code>pkg update -y &amp;&amp; pkg install -y x11-repo &amp;&amp; pkg update -y &amp;&amp; pkg install -y chromium nodejs python-playwright</code></p>
+              <p><strong>2. Tidak ada layar X.</strong> Jendela browser tampil butuh <strong>Termux:X11</strong> atau VNC dengan <code>DISPLAY</code> aktif. Kalau tidak ada, gunakan tombol <strong>Import Cookie IG</strong> di halaman Akun Sosial, atau jalankan aplikasi lewat Termux:X11/VNC.</p>
+              <p>Mode headless (worker, Worker Web live) tetap jalan tanpa layar X selama uji browser di install script berhasil.</p>
+            </div>
           </details>
           <details>
             <summary>Aplikasi berhenti sendiri saat layar HP mati</summary>

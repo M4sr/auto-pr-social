@@ -35,9 +35,12 @@ echo "==> Memasang rich (opsional, untuk TUI legacy)…"
 if [ "${TERMUX_INSTALL_BROWSER:-1}" != "0" ]; then
   echo "==> Memasang Chromium + Node.js + Playwright Termux (untuk aksi Instagram & Worker Web live)…"
   if pkg install -y x11-repo; then
+    # x11-repo baru menambahkan repo; indeks paket harus di-refresh dulu sebelum
+    # chromium/python-playwright bisa ditemukan.
+    pkg update -y || true
     if ! pkg install -y chromium nodejs python-playwright; then
       echo "Peringatan: paket browser belum lengkap. Coba manual:"
-      echo "  pkg install x11-repo && pkg install chromium nodejs python-playwright"
+      echo "  pkg update -y && pkg install -y x11-repo && pkg update -y && pkg install -y chromium nodejs python-playwright"
     fi
   else
     echo "Peringatan: x11-repo gagal dipasang; browser otomatis dilewati."
@@ -46,15 +49,43 @@ else
   echo "Melewati pemasangan Chromium/Playwright (TERMUX_INSTALL_BROWSER=0)."
 fi
 
+browser_ready=0
 if "$PYTHON_BIN" -c "import playwright.sync_api" >/dev/null 2>&1; then
   if command -v chromium-browser >/dev/null 2>&1 || command -v chromium >/dev/null 2>&1; then
-    echo "Browser otomatis siap: Playwright Termux + Chromium ditemukan."
+    echo "Browser otomatis ditemukan: Playwright Termux + Chromium. Menguji mode headless…"
+    if PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" "$PYTHON_BIN" - <<'PY'
+import sys
+try:
+    from playwright.sync_api import sync_playwright
+    from prsocial.platform_signup import _launch_browser
+    with sync_playwright() as p:
+        browser = _launch_browser(p, headless=True, log=None)
+        try:
+            page = browser.new_page()
+            page.goto("about:blank", timeout=15000)
+        finally:
+            browser.close()
+except Exception as exc:
+    print("Detail: %s" % str(exc)[:500], file=sys.stderr)
+    raise SystemExit(1)
+PY
+    then
+      browser_ready=1
+      echo "Uji browser headless: OK."
+    else
+      echo "Peringatan: Chromium/Playwright terpasang tetapi uji headless gagal (lihat Detail di atas)."
+      echo "           Coba pasang ulang: pkg update -y && pkg install -y chromium nodejs python-playwright"
+    fi
   else
-    echo "Catatan: Playwright ada tetapi Chromium belum ditemukan. Jalankan: pkg install chromium"
+    echo "Catatan: Playwright ada tetapi Chromium belum ditemukan. Jalankan:"
+    echo "  pkg update -y && pkg install -y x11-repo && pkg update -y && pkg install -y chromium nodejs python-playwright"
   fi
 else
   echo "Catatan: Playwright Termux belum terpasang; aksi Instagram & Worker Web live belum aktif."
-  echo "         Pasang dengan: pkg install x11-repo && pkg install python-playwright chromium nodejs"
+  echo "         Pasang dengan: pkg update -y && pkg install -y x11-repo && pkg update -y && pkg install -y chromium nodejs python-playwright"
+fi
+if [ "$browser_ready" != "1" ] && [ "${TERMUX_INSTALL_BROWSER:-1}" != "0" ]; then
+  echo "Catatan: browser otomatis (headless) belum siap; GUI & import sesi tetap bisa dipakai."
 fi
 
 if [ -d "$ROOT/.venv" ]; then
@@ -73,6 +104,7 @@ Selesai. Langkah berikutnya:
   2. Jalankan server:
        bash scripts/termux-start.sh
   3. Buka URL yang tercetak di Chrome Android, lalu menu ⋮ → Add to Home screen.
-  4. Login browser tampil (opsional) butuh termux-x11/VNC; mode headless & import sesi
-     tetap jalan tanpa layar tambahan.
+  4. Tombol "Perbarui Cookie" membuka jendela browser tampil, jadi butuh layar X
+     (Termux:X11/VNC). Tanpa itu, gunakan "Import Cookie IG" di halaman Akun Sosial.
+     Aksi otomatis/headless & import sesi tetap jalan tanpa layar tambahan.
 EOF

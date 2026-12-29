@@ -445,10 +445,29 @@ def interactive_instagram_login(cfg, username, session_dir=None, timeout=300,
         return {"ok": False, "error": str(exc), "session_file": None}
     try:
         from playwright.sync_api import sync_playwright
-        from .platform_signup import _launch_browser
+        from .platform_signup import (
+            _launch_browser,
+            browser_runtime_info,
+            is_termux,
+            termux_browser_install_command,
+        )
     except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "error": "Playwright belum terpasang: %s" % str(exc)[:120],
+        return {"ok": False, "error": "Playwright belum terpasang: %s" % str(exc)[:160],
                 "session_file": None}
+
+    if is_termux():
+        info = browser_runtime_info()
+        if not info.get("playwright") or not info.get("chromium"):
+            return {"ok": False,
+                    "error": ("Browser otomatis Termux belum lengkap. Jalankan: %s, "
+                              "lalu restart server." % termux_browser_install_command()),
+                    "session_file": None}
+        if not info.get("display"):
+            return {"ok": False,
+                    "error": ("Di Termux, login browser tampil butuh layar X "
+                              "(Termux:X11/VNC) dan DISPLAY belum aktif. Alternatif tanpa "
+                              "layar: gunakan Import Cookie IG dari browser yang sudah login."),
+                    "session_file": None}
 
     path = instagram_session_path(cfg, username, session_dir)
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
@@ -464,7 +483,7 @@ def interactive_instagram_login(cfg, username, session_dir=None, timeout=300,
                 browser = _launch_browser(p, headless=False)
             except Exception as exc:  # noqa: BLE001
                 return {"ok": False,
-                        "error": "browser login gagal dibuka: %s" % str(exc)[:160],
+                        "error": "browser login gagal dibuka: %s" % str(exc)[:360],
                         "session_file": None}
             context = None
             try:
@@ -546,7 +565,7 @@ def interactive_instagram_login(cfg, username, session_dir=None, timeout=300,
                 except Exception:  # noqa: BLE001
                     pass
     except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "error": "login ulang gagal: %s" % str(exc)[:180],
+        return {"ok": False, "error": "login ulang gagal: %s" % str(exc)[:360],
                 "session_file": None}
 
     if state is None:

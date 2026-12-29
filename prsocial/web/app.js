@@ -8878,9 +8878,27 @@
     if (userInput) userInput.disabled = !!ig.running;
   }
 
+  function renderCookieRefreshEnv() {
+    const host = $("cookieRefreshEnv");
+    if (!host) return;
+    const b = (state.data && state.data.browser) || null;
+    if (!b || !b.termux) { host.classList.add("hidden"); host.innerHTML = ""; return; }
+    const bits = [];
+    if (!b.playwright || !b.chromium) {
+      bits.push("Browser otomatis Termux belum lengkap. Jalankan di Termux: <code>pkg update -y &amp;&amp; pkg install -y x11-repo &amp;&amp; pkg update -y &amp;&amp; pkg install -y chromium nodejs python-playwright</code>, lalu restart server.");
+    }
+    if (!b.display) {
+      bits.push("Layar X (Termux:X11/VNC) belum aktif — tombol login tampil tidak bisa membuka jendela browser. Gunakan <strong>Import Cookie IG</strong>.");
+    }
+    if (!bits.length) { host.classList.add("hidden"); host.innerHTML = ""; return; }
+    host.innerHTML = "<strong>Mode Termux:</strong> " + bits.join(" ");
+    host.classList.remove("hidden");
+  }
+
   function openCookieRefreshModal(username) {
     const errEl = $("cookieRefreshError");
     if (errEl) { errEl.textContent = ""; errEl.classList.add("hidden"); }
+    renderCookieRefreshEnv();
     const form = $("cookieRefreshForm");
     if (form) form.reset();
     const wanted = String(username || "").trim().replace(/^@+/, "");

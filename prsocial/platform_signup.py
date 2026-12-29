@@ -2154,6 +2154,12 @@ def browser_candidates():
     return out
 
 
+def has_display():
+    """True when an X11/Wayland display is available for a visible browser."""
+    return bool(str(os.environ.get("DISPLAY") or "").strip()
+                or str(os.environ.get("WAYLAND_DISPLAY") or "").strip())
+
+
 def browser_runtime_info():
     """Small, non-sensitive summary of browser automation readiness."""
     termux = is_termux()
@@ -2162,6 +2168,7 @@ def browser_runtime_info():
         "playwright": playwright_available(),
         "chromium": "",
         "node": "",
+        "display": has_display(),
     }
     for _label, exe in browser_candidates():
         if exe and os.path.isfile(exe) and os.access(exe, os.X_OK):
@@ -2174,9 +2181,15 @@ def browser_runtime_info():
     return info
 
 
+def termux_browser_install_command():
+    return ("pkg update -y && pkg install -y x11-repo && pkg update -y && "
+            "pkg install -y chromium nodejs python-playwright")
+
+
 def termux_browser_hint():
-    return ("Di Termux: pkg install x11-repo && pkg install -y chromium nodejs "
-            "python-playwright, lalu restart server.")
+    return ("Di Termux jalankan: %s, lalu restart server. Untuk jendela browser "
+            "tampil (Perbarui Cookie/login IG), pakai Termux:X11/VNC atau pilih "
+            "Import Cookie IG." % termux_browser_install_command())
 
 
 def _launch_browser(playwright, headless, log=None):
@@ -2188,7 +2201,10 @@ def _launch_browser(playwright, headless, log=None):
         "--disable-gpu",
     ]
     tried = []
-    for label, exe in browser_candidates():
+    errors = []
+    candidates = browser_candidates()
+    system_found = any(exe for _label, exe in candidates if exe)
+    for label, exe in candidates:
         tried.append(label)
         try:
             kwargs = {"headless": headless, "args": args}
@@ -2206,14 +2222,25 @@ def _launch_browser(playwright, headless, log=None):
             if callable(log):
                 log("Browser otomasi: %s (%s)." % (label, exe))
             return browser
-        except Exception:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001
+            errors.append("%s: %s" % (label, _err_text(exc, 180)))
             continue
     if is_termux():
-        msg = ("Tidak ada browser Chromium yang bisa dijalankan di Termux (dicoba: %s). %s"
-               % (", ".join(tried), termux_browser_hint()))
-        if not headless:
-            msg += (" Mode tampil (headed) juga butuh layar X seperti termux-x11/VNC; "
-                    "gunakan mode headless atau import sesi.")
+        if not headless and not has_display():
+            msg = ("Jendela browser tampil tidak bisa dibuka di Termux karena tidak ada "
+                   "layar X (DISPLAY/WAYLAND_DISPLAY). Gunakan Import Cookie IG, atau "
+                   "jalankan lewat Termux:X11/VNC. Jika Chromium belum terpasang: %s"
+                   % termux_browser_install_command())
+        elif not system_found:
+            msg = ("Chromium Termux belum terpasang. Jalankan: %s, lalu restart server."
+                   % termux_browser_install_command())
+        else:
+            detail = (" Detail: " + errors[0]) if errors else ""
+            msg = ("Chromium Termux ditemukan tetapi gagal dijalankan (dicoba: %s). "
+                   "Coba pasang ulang: %s.%s"
+                   % (", ".join(tried), termux_browser_install_command(), detail))
+        if not headless and has_display():
+            msg += (" Pastikan layar X aktif (Termux:X11/VNC) lalu coba lagi.")
         raise RuntimeError(msg)
     raise RuntimeError(
         "Tidak ada browser Chromium yang bisa dijalankan (dicoba: %s). "

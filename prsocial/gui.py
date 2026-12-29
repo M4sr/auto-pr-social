@@ -59,6 +59,7 @@ from .platform_signup import (
     playwright_available,
     run_batch as run_platform_signup,
     termux_browser_hint,
+    termux_browser_install_command,
 )
 from .worker import STRATEGIES, Worker
 from .external_worker import ExternalError, ExternalWorker
@@ -2248,6 +2249,16 @@ class GuiBackend:
             if self._ig_refresh.get("running"):
                 raise GuiError("Login ulang @%s masih berjalan — selesaikan atau batalkan dulu."
                                % self._ig_refresh.get("username"))
+            if is_termux():
+                info = browser_runtime_info()
+                if not info.get("playwright") or not info.get("chromium"):
+                    raise GuiError(
+                        "Browser otomatis Termux belum lengkap. Jalankan: %s, lalu restart server."
+                        % termux_browser_install_command())
+                if not info.get("display"):
+                    raise GuiError(
+                        "Di Termux, login browser tampil butuh layar X (Termux:X11/VNC) dan "
+                        "DISPLAY belum aktif. Alternatif tanpa layar: gunakan Import Cookie IG.")
             self._ig_refresh = {
                 "running": True, "username": username,
                 "message": "Membuka jendela browser login Instagram…",
@@ -2278,7 +2289,7 @@ class GuiBackend:
                 progress=lambda msg: self._set_ig_refresh(message=msg),
                 should_cancel=self._ig_refresh_cancel.is_set)
         except Exception as exc:  # noqa: BLE001
-            result = {"ok": False, "error": "login ulang gagal: %s" % str(exc)[:180]}
+            result = {"ok": False, "error": "login ulang gagal: %s" % str(exc)[:360]}
         if result.get("ok"):
             self._set_ig_refresh(message="Login berhasil — menautkan ke PR.Social…")
             link_res = None
@@ -2621,6 +2632,7 @@ class GuiBackend:
             "session_issues": (self.worker.session_issues()
                                if hasattr(self.worker, "session_issues") else []),
             "ig_refresh": self.ig_refresh_state(),
+            "browser": browser_runtime_info(),
             "feed": self.feed.snapshot()[-120:],
             "tasks": tasks,
             "services": services,
