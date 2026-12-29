@@ -597,7 +597,7 @@
               <strong>Tugas Worker API ada di sini dan di PR.Social → Untuk pengembang → Riwayat.</strong>
               <span>Halaman “Tugas saya” di web PR.Social (pr.social/my-tasks) hanya untuk tugas akun profil web, bukan API key. Status <em>on_check</em> berarti sudah dilaporkan tetapi belum dibayar — PR.Social membayar setelah verifikasinya melihat aksi tersebut.</span>
             </div>
-            <a class="btn btn-soft btn-sm" href="https://pr.social/worker/history" target="_blank" rel="noopener noreferrer">
+            <a class="btn btn-soft btn-sm" href="https://pr.social/worker/history" target="_blank" rel="noopener noreferrer" title="Buka riwayat PR.Social" aria-label="Buka riwayat PR.Social">
               <svg class="icon"><use href="#i-external"/></svg><span>Riwayat PR.Social</span>
             </a>
           </div>
@@ -633,23 +633,23 @@
             <div class="task-stats">
               <div class="task-stat tone-amber">
                 <span class="task-stat-ico"><svg class="icon"><use href="#i-clock"/></svg></span>
-                <div class="task-stat-copy"><span class="task-stat-label">Diambil</span><strong id="taskStatAssigned">0</strong><small>belum dilaporkan</small></div>
+                <div class="task-stat-copy"><span class="task-stat-label" data-short="Diambil">Diambil</span><strong id="taskStatAssigned">0</strong><small>belum dilaporkan</small></div>
               </div>
               <div class="task-stat tone-cyan">
                 <span class="task-stat-ico"><svg class="icon"><use href="#i-eye"/></svg></span>
-                <div class="task-stat-copy"><span class="task-stat-label">On check</span><strong id="taskStatCheck">0</strong><small>menunggu verifikasi PR.Social</small></div>
+                <div class="task-stat-copy"><span class="task-stat-label" data-short="On check">On check</span><strong id="taskStatCheck">0</strong><small>menunggu verifikasi PR.Social</small></div>
               </div>
               <div class="task-stat tone-green">
                 <span class="task-stat-ico"><svg class="icon"><use href="#i-check"/></svg></span>
-                <div class="task-stat-copy"><span class="task-stat-label">Cair langsung</span><strong id="taskStatSettled">0</strong><small>settlement instan dari API</small></div>
+                <div class="task-stat-copy"><span class="task-stat-label" data-short="Cair">Cair langsung</span><strong id="taskStatSettled">0</strong><small>settlement instan dari API</small></div>
               </div>
               <div class="task-stat tone-red">
                 <span class="task-stat-ico"><svg class="icon"><use href="#i-alert"/></svg></span>
-                <div class="task-stat-copy"><span class="task-stat-label">Gagal / dilepas</span><strong id="taskStatFailed">0</strong><small id="taskStatFailedSub">0 gagal · 0 dilepas</small></div>
+                <div class="task-stat-copy"><span class="task-stat-label" data-short="Gagal">Gagal / dilepas</span><strong id="taskStatFailed">0</strong><small id="taskStatFailedSub">0 gagal · 0 dilepas</small></div>
               </div>
               <div class="task-stat tone-purple wide">
                 <span class="task-stat-ico"><svg class="icon"><use href="#i-sparkles"/></svg></span>
-                <div class="task-stat-copy"><span class="task-stat-label">Estimasi pending (on_check)</span><strong id="taskStatPending">$0.0000</strong><small>estimasi reward menunggu verifikasi — belum tentu semua diterima</small></div>
+                <div class="task-stat-copy"><span class="task-stat-label" data-short="Pending">Estimasi pending (on_check)</span><strong id="taskStatPending">$0.0000</strong><small>estimasi reward menunggu verifikasi — belum tentu semua diterima</small></div>
               </div>
             </div>
           </div>
@@ -1155,7 +1155,7 @@
                   <p id="extCatalogSub">Pilih tab platform — daftar nyata diambil dari jaringan PR.Social web (read-only).</p>
                 </div>
               </div>
-              <a class="btn btn-soft btn-sm" id="extOpenSite" href="https://pr.social/tasks" target="_blank" rel="noopener noreferrer" title="Buka halaman tugas PR.Social">
+              <a class="btn btn-soft btn-sm" id="extOpenSite" href="https://pr.social/tasks" target="_blank" rel="noopener noreferrer" title="Buka halaman tugas PR.Social" aria-label="Buka halaman tugas PR.Social">
                 <svg class="icon"><use href="#i-external"/></svg><span>Buka PR.Social</span>
               </a>
             </div>
@@ -1178,7 +1178,7 @@
                 <option value="">Semua aksi</option>
               </select>
               <div class="toolbar-spacer"></div>
-              <button class="btn btn-soft ext-refresh-btn" id="extRefreshBtn" type="button" title="Muat ulang katalog platform terhubung (read-only)">
+              <button class="btn btn-soft ext-refresh-btn" id="extRefreshBtn" type="button" title="Muat ulang katalog platform terhubung (read-only)" aria-label="Muat ulang katalog web">
                 <svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span>
               </button>
             </div>
@@ -1397,10 +1397,10 @@
               </div>
             </div>
             <div class="wd-hero-actions">
-              <button class="btn btn-soft btn-sm" id="walletRefreshBtn" type="button" title="Ambil ulang data Wallet PR.Social (read-only)">
+              <button class="btn btn-soft btn-sm" id="walletRefreshBtn" type="button" title="Ambil ulang data Wallet PR.Social (read-only)" aria-label="Refresh Wallet PR.Social">
                 <svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span>
               </button>
-              <a class="btn btn-soft btn-sm" id="walletOpenSite" href="https://pr.social/wallet" target="_blank" rel="noopener noreferrer" title="Buka halaman Wallet resmi PR.Social">
+              <a class="btn btn-soft btn-sm" id="walletOpenSite" href="https://pr.social/wallet" target="_blank" rel="noopener noreferrer" title="Buka halaman Wallet resmi PR.Social" aria-label="Buka halaman Wallet PR.Social">
                 <svg class="icon"><use href="#i-external"/></svg><span>Buka Wallet</span>
               </a>
             </div>
