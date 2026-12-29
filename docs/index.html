@@ -980,9 +980,11 @@ termux-x11 :0 &amp;
 export DISPLAY=:0</code></pre>
               </div>
               <ol class="faq-steps" start="3">
-                <li>Buka aplikasi <strong>Termux:X11</strong> (biarkan tetap berjalan).</li>
-                <li>Di sesi Termux yang sama (setelah <code>export DISPLAY=:0</code>), restart server: <code>bash scripts/termux-start.sh</code>. Lalu klik <strong>Perbarui Cookie</strong> — jendela Chromium akan muncul di layar Termux:X11.</li>
+                <li>Buka aplikasi <strong>Termux:X11</strong> (biarkan tetap berjalan). <strong>Layar Termux:X11 memang kosong/gelap</strong> — aplikasi itu hanya layar tambahan, bukan browser. Jangan cari halaman login IG di aplikasinya.</li>
+                <li>Di sesi Termux yang sama (setelah <code>export DISPLAY=:0</code>), restart server: <code>bash scripts/termux-start.sh</code>. Pastikan <code>echo $DISPLAY</code> menampilkan <code>:0</code>.</li>
+                <li>Buka GUI di Chrome HP → <strong>Akun Sosial</strong> → <strong>Perbarui Cookie</strong>. Baru setelah itu jendela Chromium muncul di layar Termux:X11 dan menampilkan halaman login Instagram.</li>
               </ol>
+              <p><strong>Kontrol di layar Termux:X11:</strong> sentuh/ketuk = klik; tombol Back atau keyboard tambahan (aktifkan lewat <em>Preferences → Show additional keyboard</em>) untuk mengetik; geser dua jari untuk scroll. Kalau layar tetap hitam setelah Chromium diluncurkan, coba jalankan ulang layar X dengan <code>termux-x11 :0 -legacy-drawing &amp;</code>.</p>
               <p><code>termux-x11 :0 &amp;</code> harus tetap berjalan selama login. Kalau HP restart, ulangi langkah 2–4.</p>
             </div>
           </details>
