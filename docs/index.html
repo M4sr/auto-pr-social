@@ -337,6 +337,12 @@
   }
   .seg-btn.on { background: rgba(34, 211, 238, 0.14); border-color: rgba(34, 211, 238, 0.32); color: #a5f3fc; }
   .seg-panel.hidden { display: none; }
+  .seg-panel > p { margin: 9px 0 6px; font-size: 13px; color: #cbd5e1; }
+  .seg-panel .mini-grid { margin-top: 8px; }
+  .mini-card code, .terms code {
+    padding: 1px 4px; border-radius: 4px; background: rgba(2, 6, 16, 0.5);
+    color: #e2e8f0; font-size: 10.5px; overflow-wrap: anywhere;
+  }
 
   .mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
   .mini-card {
@@ -663,36 +669,78 @@ cd auto-pr-social</code></pre>
           <span class="step-num">4</span>
           <div class="step-title">
             <h2>Buat file konfigurasi &amp; isi API key</h2>
-            <p>Menyalin contoh konfigurasi, mengamankan izin filenya, lalu menempelkan API key PR.Social.</p>
+            <p>Mulai dari nol dengan menempel API key, atau pindahkan data dari PC kalau sudah pernah memakai aplikasi ini.</p>
           </div>
           <div class="step-tags"><span class="tag wajib">Wajib</span><span class="tag hati">Rahasia</span></div>
         </div>
         <div class="step-body">
-          <p>Jalankan perintah ini:</p>
-          <div class="cmd-box">
-            <div class="cmd-top">
-              <span class="cmd-label"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span>Termux</span>
-              <button class="copy-btn" type="button">📋 Salin</button>
+          <div class="seg-group">
+            <div class="seg" role="tablist" aria-label="Cara menyiapkan data aplikasi">
+              <button class="seg-btn on" type="button" role="tab" aria-selected="true" data-seg="fresh">🆕 Baru mulai dari nol</button>
+              <button class="seg-btn" type="button" role="tab" aria-selected="false" data-seg="migrate">💻 Pindah dari PC</button>
             </div>
-            <pre><code>cp config.example.json config.json
+            <div class="seg-panel" data-panel="fresh">
+              <p>Jalankan perintah ini:</p>
+              <div class="cmd-box">
+                <div class="cmd-top">
+                  <span class="cmd-label"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span>Termux</span>
+                  <button class="copy-btn" type="button">📋 Salin</button>
+                </div>
+                <pre><code>cp config.example.json config.json
 chmod 600 config.json
 nano config.json</code></pre>
-          </div>
-          <p>Di dalam editor Nano, cari baris berikut (biasanya paling atas):</p>
-          <div class="cmd-box">
-            <div class="cmd-top">
-              <span class="cmd-label"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span>Contoh baris yang diubah</span>
-              <button class="copy-btn" type="button">📋 Salin</button>
+              </div>
+              <p>Di dalam editor Nano, cari baris berikut (biasanya paling atas):</p>
+              <div class="cmd-box">
+                <div class="cmd-top">
+                  <span class="cmd-label"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span>Contoh baris yang diubah</span>
+                  <button class="copy-btn" type="button">📋 Salin</button>
+                </div>
+                <pre><code>"api_token": "prsa_REPLACE_WITH_YOUR_KEY",</code></pre>
+              </div>
+              <p>Ganti bagian <code>prsa_REPLACE_WITH_YOUR_KEY</code> dengan API key milikmu dari <a href="https://pr.social/worker/key" target="_blank" rel="noopener noreferrer">pr.social/worker/key</a>. Pertahankan tanda kutip <code>"..."</code> dan koma di akhir baris.</p>
+              <ul class="check-list">
+                <li>Simpan file: tekan <kbd>Ctrl</kbd> + <kbd>O</kbd>, lalu <kbd>Enter</kbd>.</li>
+                <li>Keluar dari Nano: tekan <kbd>Ctrl</kbd> + <kbd>X</kbd>.</li>
+                <li>Kalau ada yang salah, buka lagi dengan <code>nano config.json</code>.</li>
+              </ul>
+              <div class="tip warn"><span class="tip-ico">🔒</span><span><strong>Jangan pernah membagikan API key</strong> ke chat, screenshot, atau repo. Kalau bocor, segera buat ulang kunci di situs PR.Social. File <code>config.json</code> hanya tersimpan di HP kamu.</span></div>
             </div>
-            <pre><code>"api_token": "prsa_REPLACE_WITH_YOUR_KEY",</code></pre>
+            <div class="seg-panel hidden" data-panel="migrate">
+              <p>Kalau sudah pernah memakai auto-pr-social di PC dan ingin lanjut di Termux, pindahkan file data berikut ke folder <code>~/auto-pr-social</code>. Kode aplikasi tidak perlu dipindah karena sudah di-clone dari GitHub.</p>
+              <div class="mini-grid" aria-label="Daftar file yang dipindahkan dari PC">
+                <div class="mini-card"><b>📦 Wajib dipindah</b><span><code>config.json</code>, <code>state.json</code>, <code>external_state.json</code>, dan seluruh isi folder <code>sessions/</code> (semua file sesi login).</span></div>
+                <div class="mini-card"><b>➕ Opsional</b><span><code>generated_platform_accounts.json</code>; <code>registered_accounts.json</code> kalau ada; <code>emails.txt</code> kalau memakai mode email list.</span></div>
+                <div class="mini-card"><b>🚫 Jangan dipindah</b><span><code>.venv/</code> (binary Linux tidak cocok dengan Android), <code>.git/</code>, folder kode <code>prsocial/</code>, dan <code>__pycache__/</code>.</span></div>
+              </div>
+              <p>Hentikan dulu aplikasi di PC agar file state tidak sedang ditulis. Salin file lewat USB ke folder <code>Download/auto-pr-transfer/</code> di HP, lalu jalankan perintah ini di Termux:</p>
+              <div class="cmd-box">
+                <div class="cmd-top">
+                  <span class="cmd-label"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span>Termux — salin data dari HP</span>
+                  <button class="copy-btn" type="button">📋 Salin</button>
+                </div>
+                <pre><code>termux-setup-storage
+cd ~/auto-pr-social
+mkdir -p sessions
+cp /sdcard/Download/auto-pr-transfer/config.json .
+cp /sdcard/Download/auto-pr-transfer/state.json .
+cp /sdcard/Download/auto-pr-transfer/external_state.json .
+cp /sdcard/Download/auto-pr-transfer/generated_platform_accounts.json . 2&gt;/dev/null || true
+cp /sdcard/Download/auto-pr-transfer/sessions/*.json sessions/</code></pre>
+              </div>
+              <p>Setelah itu kunci izin file sensitif dengan perintah berikut:</p>
+              <div class="cmd-box">
+                <div class="cmd-top">
+                  <span class="cmd-label"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span>Termux — kunci izin file</span>
+                  <button class="copy-btn" type="button">📋 Salin</button>
+                </div>
+                <pre><code>chmod 700 sessions
+chmod 600 config.json state.json external_state.json generated_platform_accounts.json sessions/*.json 2&gt;/dev/null || true</code></pre>
+              </div>
+              <div class="tip warn"><span class="tip-ico">🔒</span><span>Jangan mengirim file-file ini lewat chat atau cloud publik. Setelah selesai menyalin, hapus folder <code>auto-pr-transfer</code> dari Download. Kalau di PC kamu memakai path absolut di <code>config.json</code>, ubah ke path relatif/default agar cocok di Termux.</span></div>
+              <div class="tip ok"><span class="tip-ico">✅</span><span><strong>Hasil yang diharapkan:</strong> <code>config.json</code>, state, dan file sesi ada di <code>~/auto-pr-social</code>, lalu <code>python -m prsocial health</code> berhasil (dicek di Langkah 5).</span></div>
+            </div>
           </div>
-          <p>Ganti bagian <code>prsa_REPLACE_WITH_YOUR_KEY</code> dengan API key milikmu dari <a href="https://pr.social/worker/key" target="_blank" rel="noopener noreferrer">pr.social/worker/key</a>. Pertahankan tanda kutip <code>"..."</code> dan koma di akhir baris.</p>
-          <ul class="check-list">
-            <li>Simpan file: tekan <kbd>Ctrl</kbd> + <kbd>O</kbd>, lalu <kbd>Enter</kbd>.</li>
-            <li>Keluar dari Nano: tekan <kbd>Ctrl</kbd> + <kbd>X</kbd>.</li>
-            <li>Kalau ada yang salah, buka lagi dengan <code>nano config.json</code>.</li>
-          </ul>
-          <div class="tip warn"><span class="tip-ico">🔒</span><span><strong>Jangan pernah membagikan API key</strong> ke chat, screenshot, atau repo. Kalau bocor, segera buat ulang kunci di situs PR.Social. File <code>config.json</code> hanya tersimpan di HP kamu.</span></div>
           <div class="step-foot">
             <small>Langkah 4 dari 9</small>
             <button class="done-btn" type="button" data-done="4" aria-pressed="false">○ Tandai selesai</button>

@@ -103,6 +103,50 @@ Simpan & keluar dari Nano:
    Jangan pernah membagikan API key ke chat, screenshot, atau repo.
    Kalau bocor, segera buat ulang kunci di situs PR.Social.
 
+💻 ALTERNATIF — PINDAH DATA DARI PC (kalau sudah pernah pakai di PC)
+   Tidak perlu bikin config dari nol. Pindahkan file berikut ke ~/auto-pr-social:
+
+   [WAJIB]
+     • config.json
+     • state.json
+     • external_state.json
+     • sessions/  (seluruh file sesi login di dalamnya)
+
+   [OPSIONAL]
+     • generated_platform_accounts.json
+     • registered_accounts.json (kalau ada)
+     • emails.txt (kalau memakai mode email list)
+
+   [JANGAN DIPINDAH]
+     • .venv/   (binary Linux tidak cocok dengan Android)
+     • .git/    (kode diambil dari GitHub)
+     • prsocial/, __pycache__/, cache browser PC
+
+   Langkah pindah aman:
+   1. Hentikan dulu aplikasi di PC supaya state tidak sedang ditulis.
+   2. Salin file lewat USB ke folder Download/auto-pr-transfer/ di HP.
+      Jangan lewat chat atau cloud publik.
+   3. Jalankan di Termux:
+
+      termux-setup-storage
+      cd ~/auto-pr-social
+      mkdir -p sessions
+      cp /sdcard/Download/auto-pr-transfer/config.json .
+      cp /sdcard/Download/auto-pr-transfer/state.json .
+      cp /sdcard/Download/auto-pr-transfer/external_state.json .
+      cp /sdcard/Download/auto-pr-transfer/generated_platform_accounts.json . 2>/dev/null || true
+      cp /sdcard/Download/auto-pr-transfer/sessions/*.json sessions/
+
+   4. Kunci izin file sensitif:
+
+      chmod 700 sessions
+      chmod 600 config.json state.json external_state.json generated_platform_accounts.json sessions/*.json 2>/dev/null || true
+
+   5. Hapus folder auto-pr-transfer dari Download setelah selesai.
+      Kalau config.json dari PC memakai path absolut, ganti ke path relatif/default.
+
+   ✅ Lanjut ke Langkah 5 untuk cek koneksi API.
+
 ────────────────────────────────────────────────────────────
 LANGKAH 5 — CEK KONEKSI KE API
 ────────────────────────────────────────────────────────────
