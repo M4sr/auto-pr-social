@@ -360,6 +360,16 @@
     margin: 26px 0 10px; font-size: 15px; letter-spacing: -0.2px;
   }
   .section-title span { font-size: 18px; }
+  .section-sub { margin: -4px 0 11px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  .trouble-box {
+    margin: 0 0 10px; padding: 12px 13px; border-radius: 13px; min-width: 0;
+    border: 1px solid rgba(251, 191, 36, 0.28); background: rgba(251, 191, 36, 0.05);
+  }
+  .trouble-head { display: flex; align-items: center; gap: 7px; margin-bottom: 6px; font-size: 12.5px; color: #fde68a; }
+  .trouble-box > p { margin: 0 0 8px; font-size: 12px; line-height: 1.5; color: #e2e8f0; overflow-wrap: anywhere; }
+  .trouble-box > p code { padding: 1px 4px; border-radius: 4px; background: rgba(2, 6, 16, 0.5); font-size: 11px; overflow-wrap: anywhere; }
+  .trouble-box .cmd-box { margin: 7px 0; }
+  .trouble-note { margin: 6px 0 0; font-size: 11.5px; line-height: 1.5; color: #fcd34d; overflow-wrap: anywhere; }
   .faq { display: flex; flex-direction: column; gap: 7px; }
   .faq details {
     border: 1px solid var(--line); border-radius: 13px; background: var(--panel);
@@ -471,7 +481,7 @@
   @media print {
     body { background: #fff; color: #111; }
     .topbar, .toc, .toast, .copy-btn, .done-btn, .finish-actions, .seg { display: none !important; }
-    .hero, .step-card, .faq details, .term, .finish { box-shadow: none; break-inside: avoid; background: #fff; border-color: #ccc; }
+    .hero, .step-card, .faq details, .term, .finish, .trouble-box { box-shadow: none; break-inside: avoid; background: #fff; border-color: #ccc; }
     .hero h1 { color: #111; -webkit-text-fill-color: #111; }
     .cmd-box { background: #f4f4f5; }
     .cmd-box pre { color: #111; }
@@ -554,6 +564,7 @@
       <a href="#langkah-8" class="optional" data-toc="8"><span class="toc-dot">8</span><span class="toc-label">Jalan di background</span></a>
       <a href="#langkah-9" data-toc="9"><span class="toc-dot">9</span><span class="toc-label">Update aplikasi</span></a>
       <div class="toc-extra">
+        <a href="#masalah-termux"><span class="toc-dot">🧯</span><span class="toc-label">Masalah Termux</span></a>
         <a href="#solusi"><span class="toc-dot">🛠️</span><span class="toc-label">Solusi masalah</span></a>
         <a href="#kamus"><span class="toc-dot">📖</span><span class="toc-label">Kamus istilah</span></a>
       </div>
@@ -656,7 +667,7 @@ cd auto-pr-social</code></pre>
             </div>
           </div>
           <div class="tip ok"><span class="tip-ico">✅</span><span><strong>Hasil yang diharapkan:</strong> di akhir muncul tulisan <strong>“Selesai. Langkah berikutnya:”</strong>. Kalau ada peringatan kecil soal browser, lanjut dulu ke langkah berikutnya.</span></div>
-          <div class="tip warn"><span class="tip-ico">⚠️</span><span>Jangan jalankan <code>pip install playwright</code> di Termux. Di Android, Playwright harus dari paket Termux (<code>python-playwright</code>) seperti yang dilakukan script. Kalau paket browser belum lengkap, jalankan: <code>pkg update -y &amp;&amp; pkg install -y x11-repo &amp;&amp; pkg update -y &amp;&amp; pkg install -y chromium nodejs python-playwright</code>, lalu restart server.</span></div>
+          <div class="tip warn"><span class="tip-ico">⚠️</span><span>Jangan jalankan <code>pip install playwright</code> di Termux. Di Android, Playwright harus dari paket Termux (<code>python-playwright</code>) seperti yang dilakukan script. Kalau paket browser belum lengkap atau muncul error Chromium, ikuti <a href="#masalah-termux">Penanganan masalah Termux</a>.</span></div>
           <div class="step-foot">
             <small>Langkah 3 dari 9</small>
             <button class="done-btn" type="button" data-done="3" aria-pressed="false">○ Tandai selesai</button>
@@ -913,6 +924,49 @@ bash scripts/termux-start.sh</code></pre>
         </div>
       </section>
 
+      <section aria-labelledby="masalahTermuxTitle" id="masalah-termux">
+        <h2 class="section-title" id="masalahTermuxTitle"><span aria-hidden="true">🧯</span> Penanganan masalah Termux</h2>
+        <p class="section-sub">Khusus error browser, Chromium, Playwright, dan tombol <strong>Perbarui Cookie</strong> di Termux. Untuk masalah umum lain, lihat bagian di bawah.</p>
+        <div class="trouble-box">
+          <div class="trouble-head"><span aria-hidden="true">🔧</span><strong>Cek cepat browser Termux</strong></div>
+          <p>Jalankan perintah ini di Termux kalau Chromium/Playwright bermasalah, lalu <strong>restart server</strong> (<code>Ctrl</code>+<code>C</code>, lalu <code>bash scripts/termux-start.sh</code>):</p>
+          <div class="cmd-box">
+            <div class="cmd-top">
+              <span class="cmd-label"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span>Termux — pasang ulang browser</span>
+              <button class="copy-btn" type="button">📋 Salin</button>
+            </div>
+            <pre><code>pkg update -y &amp;&amp; pkg install -y x11-repo &amp;&amp; pkg update -y &amp;&amp; pkg install -y chromium nodejs python-playwright
+command -v chromium
+python -c "import playwright.sync_api; print('playwright OK')"</code></pre>
+          </div>
+          <p class="trouble-note">Jangan pakai <code>pip install playwright</code> di Termux — Playwright Android harus dari paket Termux <code>python-playwright</code>.</p>
+        </div>
+        <div class="faq">
+          <details>
+            <summary>“Tidak ada browser Chromium yang bisa dijalankan di Termux”</summary>
+            <div class="faq-body">
+              <p><strong>Penyebab:</strong> paket <code>chromium</code>, <code>nodejs</code>, atau <code>python-playwright</code> belum terpasang lengkap, atau daftar paket belum di-refresh setelah menambah <code>x11-repo</code>.</p>
+              <p><strong>Penanganan:</strong> jalankan perintah <strong>Cek cepat browser Termux</strong> di atas, lalu restart server. Kalau tetap gagal, jalankan ulang <code>bash scripts/termux-install.sh</code> — script akan menguji browser headless dan menampilkan detail error.</p>
+            </div>
+          </details>
+          <details>
+            <summary>“Perbarui Cookie” gagal: tidak ada browser Chromium / jendela tidak bisa dibuka</summary>
+            <div class="faq-body">
+              <p>Di Termux, tombol <strong>Perbarui Cookie</strong> membuka jendela browser tampil. Cek dua hal ini:</p>
+              <p><strong>1. Paket browser belum lengkap.</strong> Jalankan perintah <strong>Cek cepat browser Termux</strong> di atas, lalu restart server.</p>
+              <p><strong>2. Tidak ada layar X.</strong> Jendela browser tampil butuh <strong>Termux:X11</strong> atau VNC dengan <code>DISPLAY</code> aktif. Kalau tidak ada, gunakan tombol <strong>Import Cookie IG</strong> di halaman Akun Sosial, atau jalankan aplikasi lewat Termux:X11/VNC.</p>
+              <p>Mode headless (worker, Worker Web live) tetap jalan tanpa layar X selama uji browser di install script berhasil.</p>
+            </div>
+          </details>
+          <details>
+            <summary>Chromium sudah terpasang tetapi tetap gagal dijalankan</summary>
+            <div class="faq-body">
+              <p>Baca baris <strong>Detail:</strong> pada pesan error, lalu coba pasang ulang paket browser dan restart server. Pastikan juga <code>termux-x11</code>/VNC aktif kalau memakai browser tampil, dan jangan mencampur <code>pip install playwright</code> dengan paket Termux.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
       <section aria-labelledby="solusiTitle" id="solusi">
         <h2 class="section-title" id="solusiTitle"><span aria-hidden="true">🛠️</span> Solusi masalah umum</h2>
         <div class="faq">
@@ -935,20 +989,6 @@ bash scripts/termux-start.sh</code></pre>
           <details>
             <summary>Port 8765 sudah dipakai / alamat tidak bisa dibuka</summary>
             <div class="faq-body"><p>Ada proses lain di port itu. Ganti port, misalnya:</p><p><code>PORT=8766 bash scripts/termux-start.sh</code></p><p>Lalu buka <code>http://127.0.0.1:8766</code>.</p></div>
-          </details>
-          <details>
-            <summary>Error saat install Playwright / Chromium</summary>
-            <div class="faq-body"><p>Jangan pakai <code>pip install playwright</code> di Termux. Pakai paket Termux (perhatikan <code>pkg update</code> setelah menambah <code>x11-repo</code>):</p><p><code>pkg update -y &amp;&amp; pkg install -y x11-repo &amp;&amp; pkg update -y &amp;&amp; pkg install -y chromium nodejs python-playwright</code></p><p>Atau jalankan ulang <code>bash scripts/termux-install.sh</code>; script akan menguji browser headless dan menampilkan detail kalau gagal.</p></div>
-          </details>
-          <details>
-            <summary>“Perbarui Cookie” gagal: tidak ada browser Chromium / jendela tidak bisa dibuka</summary>
-            <div class="faq-body">
-              <p>Di Termux, tombol <strong>Perbarui Cookie</strong> membuka jendela browser tampil. Cek dua hal ini:</p>
-              <p><strong>1. Paket browser belum lengkap.</strong> Jalankan perintah ini, lalu restart server:</p>
-              <p><code>pkg update -y &amp;&amp; pkg install -y x11-repo &amp;&amp; pkg update -y &amp;&amp; pkg install -y chromium nodejs python-playwright</code></p>
-              <p><strong>2. Tidak ada layar X.</strong> Jendela browser tampil butuh <strong>Termux:X11</strong> atau VNC dengan <code>DISPLAY</code> aktif. Kalau tidak ada, gunakan tombol <strong>Import Cookie IG</strong> di halaman Akun Sosial, atau jalankan aplikasi lewat Termux:X11/VNC.</p>
-              <p>Mode headless (worker, Worker Web live) tetap jalan tanpa layar X selama uji browser di install script berhasil.</p>
-            </div>
           </details>
           <details>
             <summary>Aplikasi berhenti sendiri saat layar HP mati</summary>
