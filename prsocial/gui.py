@@ -222,7 +222,8 @@ class GuiBackend:
         self._tools_fetched_at = 0.0
         # otonomi Alat: buka PR Surf otomatis, kebijakan akun Web Worker,
         # dan monitor aplikasi (semua aksi akun lewat konfirmasi yang sama)
-        self.tools_auto = ToolsAutoController(self.cfg, emit=self.emit)
+        self.tools_auto = ToolsAutoController(
+            self.cfg, emit=self.emit, on_snapshot=self._tools_cache_from_auto)
 
         # Wallet PR.Social: snapshot read-only + penarikan/alamat terkonfirmasi
         self._wallet_lock = threading.RLock()
@@ -662,6 +663,25 @@ class GuiBackend:
         out = snap if isinstance(snap, dict) else {}
         out["auto"] = self.tools_auto_state()
         return out
+
+    def _tools_cache_from_auto(self, snap):
+        """Share a successful background auto fetch with the GUI tools cache."""
+        if not isinstance(snap, dict) or not snap.get("ok"):
+            return
+        stored = copy.deepcopy(snap)
+        now = time.time()
+        if not isinstance(stored.get("fetched_at"), (int, float)):
+            stored["fetched_at"] = round(now, 3)
+        if not isinstance(stored.get("fetched_iso"), str) or not stored.get("fetched_iso"):
+            stored["fetched_iso"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now))
+        stored["stale"] = False
+        if not isinstance(stored.get("warning"), str):
+            stored["warning"] = ""
+        if not isinstance(stored.get("error"), str):
+            stored["error"] = ""
+        with self._tools_lock:
+            self._tools_data = stored
+            self._tools_fetched_at = now
 
     def tools_snapshot(self, refresh=False):
         cache_ttl = 45.0

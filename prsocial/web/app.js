@@ -190,7 +190,7 @@
       })(),
     },
     webSocials: { data: null, busy: false, loaded: false },
-    tools: { data: null, busy: false, loaded: false, actionBusy: false, error: "", renderSig: "", tab: "surf", auto: null, autoBusy: false },
+    tools: { data: null, busy: false, loaded: false, actionBusy: false, error: "", renderSig: "", tab: "surf", auto: null, autoBusy: false, lastSyncAt: 0 },
     wallet: {
       data: null, busy: false, loaded: false, error: "", renderSig: "",
       actionBusy: false, lastResult: null,
@@ -3617,6 +3617,7 @@
 
     const autoNow = (state.data && state.data.tools_auto)
       || (snap && snap.auto) || state.tools.auto;
+    const autoRunning = !!(autoNow && autoNow.running);
     renderToolsAuto(autoNow);
 
     const refreshBtn = $("toolsRefreshBtn");
@@ -3678,7 +3679,8 @@
     if (ok) {
       heroNote = "Read-only · diperbarui " +
         (snap.fetched_iso ? fmtIsoTime(snap.fetched_iso) : fmtClock(snap.fetched_at)) +
-        (snap.stale ? " · data terakhir" : "");
+        (snap.stale ? " · data terakhir" : "") +
+        (autoRunning ? " · auto-sync aktif" : "");
     } else if (busy) {
       heroNote = "Memuat data read-only dari PR.Social…";
     }
@@ -3917,8 +3919,56 @@
     setText("toolsAppSurfSub", surfApp.open
       ? (surfApp.allowed ? ("terbuka · " + toolsInt(surfApp.tasks) + " tugas") : "dibatasi")
       : "tertutup");
-    setText("toolsAppDevices", toolsNumLabel(surfApp.device_count));
-    setText("toolsAppDevicesSub", "maks " + toolsInt(surfApp.max_devices) + " perangkat");
+    const devices = Array.isArray(surfApp.devices) ? surfApp.devices : [];
+    const deviceCount = devices.length || toolsInt(surfApp.device_count);
+    setText("toolsAppDevices", toolsNumLabel(deviceCount));
+    setText("toolsAppDevicesSub", "maks " + toolsInt(surfApp.max_devices) + " perangkat · sinkron otomatis");
+    const devicesEl = $("toolsAppDevicesList");
+    const devicesEmptyEl = $("toolsAppDevicesEmpty");
+    setText("toolsAppDevicesMeta", deviceCount
+      ? (toolsNumLabel(deviceCount) + " terhubung · maks " + toolsInt(surfApp.max_devices))
+      : "0 terhubung");
+    if (devices.length) {
+      if (devicesEmptyEl) devicesEmptyEl.classList.add("hidden");
+      if (devicesEl) {
+        devicesEl.innerHTML = devices.map((dev) => {
+          const item = (dev && typeof dev === "object") ? dev : {};
+          const kindRaw = String(item.kind || "").toLowerCase();
+          const kindLabel = kindRaw === "android" ? "Android"
+            : (kindRaw === "browser" ? "Browser" : (kindRaw ? kindRaw : "Perangkat"));
+          const stateRaw = String(item.state || "").toLowerCase();
+          const stateLabel = stateRaw === "active" ? "Aktif"
+            : (stateRaw === "revoked" || stateRaw === "blocked" ? "Diblokir"
+              : (stateRaw ? stateRaw : "Terhubung"));
+          const stateCls = stateRaw === "active" ? "green"
+            : ((stateRaw === "revoked" || stateRaw === "blocked") ? "red" : "gray");
+          const title = String(item.model || item.os || kindLabel);
+          const metaParts = [];
+          if (item.os && item.os !== title) metaParts.push(String(item.os));
+          if (item.version) metaParts.push("app v" + String(item.version));
+          if (item.seen) metaParts.push("terakhir " + String(item.seen));
+          if (item.country) metaParts.push(String(item.country));
+          const earnParts = [];
+          if (Number(item.today) > 0) earnParts.push("hari ini " + money(item.today));
+          if (Number(item.week) > 0) earnParts.push("minggu " + money(item.week));
+          return '<div class="tools-device" data-tools-device="' + esc(kindRaw || "device") + '">' +
+            '<div class="tools-device-main"><div class="tools-device-name"><strong>' +
+            esc(title) + '</strong><span class="badge ' + esc(stateCls) + '">' + esc(stateLabel) + "</span>" +
+            '<span class="tools-device-kind">' + esc(kindLabel) + "</span></div>" +
+            '<div class="tools-device-meta">' + esc(metaParts.join(" · ") || "Perangkat PR Surf") + "</div></div>" +
+            (earnParts.length ? '<div class="tools-device-earn">' + esc(earnParts.join(" · ")) + "</div>" : "") +
+            "</div>";
+        }).join("");
+      }
+    } else {
+      if (devicesEl) devicesEl.innerHTML = "";
+      if (devicesEmptyEl) {
+        devicesEmptyEl.textContent = deviceCount
+          ? "Detail perangkat belum tersedia dari PR.Social (" + toolsNumLabel(deviceCount) + " terhubung)."
+          : "Belum ada perangkat PR Surf yang terhubung.";
+        devicesEmptyEl.classList.remove("hidden");
+      }
+    }
     setText("toolsAppLimits", toolsInt(app.phone_limit) + " ponsel · " + toolsInt(app.per_phone) + "/ponsel");
     setText("toolsAppHint", app.on
       ? ("Ganti perangkat maks tiap " + toolsInt(app.change_days) + " hari. Pasang hanya dari tautan resmi PR.Social.")
@@ -3954,8 +4004,9 @@
   async function loadToolsSnapshot(force, quiet) {
     if (state.tools.busy) return;
     state.tools.busy = true;
+    state.tools.lastSyncAt = Date.now();
     const loadToken = force ? beginPageLoading("Memuat Alat PR.Social (read-only)…") : 0;
-    if (state.data && state.view === "tools") renderTools(state.data);
+    if (force && state.data && state.view === "tools") renderTools(state.data);
     try {
       const res = force
         ? await api("/api/tools/snapshot?refresh=1")
@@ -8909,6 +8960,13 @@
         loadPlatformGenHistory({ silent: true });
       }
       updateVolatileTexts(data);
+      if (activeViewName() === "tools" && !state.tools.busy && !document.hidden) {
+        const autoRunning = !!(data.tools_auto && data.tools_auto.running);
+        const syncEvery = autoRunning ? 6000 : 12000;
+        if ((Date.now() - (state.tools.lastSyncAt || 0)) >= syncEvery) {
+          loadToolsSnapshot(false, true);
+        }
+      }
       const sig = stateSignature(data);
       if (sig !== state.renderSig) {
         state.renderSig = sig;

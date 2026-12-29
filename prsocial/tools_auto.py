@@ -83,12 +83,14 @@ def _iso_now():
 class ToolsAutoController:
     """Background autonomy for the three PR.Social tools (read-safe actions)."""
 
-    def __init__(self, cfg, emit=None, fetch=None, action=None, opener=None):
+    def __init__(self, cfg, emit=None, fetch=None, action=None, opener=None,
+                 on_snapshot=None):
         self.cfg = cfg
         self._emit = emit if callable(emit) else (lambda level, msg: None)
         self._fetch = fetch or self._default_fetch
         self._action = action or self._default_action
         self._opener = opener or webbrowser.open
+        self._on_snapshot = on_snapshot if callable(on_snapshot) else None
         self._lock = threading.RLock()
         self._stop = threading.Event()
         self._thread = None
@@ -289,6 +291,11 @@ class ToolsAutoController:
                         due.append(name)
                 if due:
                     snap = self._fetch_safe()
+                    if snap.get("ok") and self._on_snapshot is not None:
+                        try:
+                            self._on_snapshot(copy.deepcopy(snap))
+                        except Exception:  # noqa: BLE001
+                            log.debug("tools auto: callback snapshot gagal", exc_info=True)
                     handlers = {
                         SECTION_SURF: self._surf_cycle,
                         SECTION_WORKER: self._worker_cycle,

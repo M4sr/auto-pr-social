@@ -7726,6 +7726,25 @@ html.lite .ext-auto-line { background-image: none !important; }
 .tools-chip-rate { flex-direction: column; align-items: flex-start; gap: 1px; }
 .tools-chip-empty { font-size: 10px; color: var(--faint); }
 
+.tools-devices { display: flex; flex-direction: column; gap: 6px; }
+.tools-device {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; min-width: 0;
+  padding: 8px 9px; border-radius: 11px;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  background: rgba(4, 9, 20, 0.3);
+}
+.tools-device-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; }
+.tools-device-name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.tools-device-name strong { font-size: 11px; overflow-wrap: anywhere; }
+.tools-device-name .badge { font-size: 8.5px; padding: 2px 6px; }
+.tools-device-kind {
+  font-size: 8px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+  color: var(--faint); border: 1px solid var(--border); border-radius: 5px; padding: 1px 4px;
+}
+.tools-device-meta { font-size: 9px; line-height: 1.35; color: var(--faint); overflow-wrap: anywhere; }
+.tools-device-earn { flex: none; font-size: 9px; color: #a7f3d0; text-align: right; }
+
 .tools-accounts { display: flex; flex-direction: column; gap: 6px; }
 .tools-acc {
   display: flex; align-items: center; justify-content: space-between;
@@ -9017,6 +9036,14 @@ html.lite #view-tools .tools-panel.active { animation: none; }
   #view-tools .tools-day-chip small { font-size: 6.8px; }
   #view-tools .tools-chip { padding: 3px 6px; gap: 3px; font-size: 8px; border-radius: 6px; }
   #view-tools .tools-chip small { font-size: 7.2px; }
+  #view-tools .tools-devices { gap: 5px; }
+  #view-tools .tools-device { padding: 7px 8px; border-radius: 9px; gap: 6px; }
+  #view-tools .tools-device-name { gap: 4px; }
+  #view-tools .tools-device-name strong { font-size: 9.4px; }
+  #view-tools .tools-device-name .badge { font-size: 7px; padding: 1px 4px; }
+  #view-tools .tools-device-kind { font-size: 6.8px; padding: 1px 3px; }
+  #view-tools .tools-device-meta { font-size: 8px; }
+  #view-tools .tools-device-earn { font-size: 7.8px; }
   #view-tools .tools-accounts { gap: 5px; }
   #view-tools .tools-acc { padding: 7px 8px; border-radius: 9px; gap: 5px; }
   #view-tools .tools-acc-main { flex: 1 1 130px; }
