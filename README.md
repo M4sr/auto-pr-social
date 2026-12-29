@@ -18,7 +18,7 @@ stdlib-only).
 **Layout responsif:** seluruh halaman diuji pada lebar desktop (1440), tablet
 (1024), dan ponsel (390/360) tanpa overflow horizontal. Di layar ≤680px tabel
 berubah menjadi kartu bertumpuk dengan label field, toolbar menjadi grid tombol
-yang tetap berlabel, KPI dashboard 2 kolom. Di layar ≤920px bottom-nav diganti **sidebar minimize (off-canvas drawer)** dengan tombol pemicu ramping (tab super tipis 22×46px bergradien halus di **tengah sisi kiri** layar dengan ikon hamburger beranimasi menjadi X); ketuk untuk membuka drawer berisi seluruh menu (ikon + label + badge + submenu + Alat cepat). Pemicu bergeser menjadi handle tutup di tepi kanan drawer; klik scrim, tombol `Esc`, memilih menu, atau memperlebar layar ke desktop otomatis menutupnya. **Sidebar v3:** header brand
+yang tetap berlabel, KPI dashboard 2 kolom. Di layar ≤920px bottom-nav diganti **sidebar minimize (off-canvas drawer)** dengan tombol pemicu ramping (tab super tipis 22×46px bergradien halus di **tengah sisi kiri** layar dengan ikon hamburger beranimasi menjadi X, aliran gradien di tepi, kilau berjalan, dan bar bergelombang halus); ketuk untuk membuka drawer berisi seluruh menu (ikon + label + badge + submenu + Alat cepat). Pemicu bergeser menjadi handle tutup di tepi kanan drawer; klik scrim, tombol `Esc`, memilih menu, atau memperlebar layar ke desktop otomatis menutupnya. **Sidebar v3:** header brand
 tetap di tempat; hanya daftar menu **Workspace** yang bisa digulir (scrollbar
 tipis, header & footer tidak ikut bergulir). Bagian bawah sidebar (Alat cepat,
 kartu status worker, tombol Keluar) dipisah dengan divider dan tetap terlihat.
