@@ -1,0 +1,118 @@
+════════════════════════════════════════════
+PANDUAN SETUP auto-pr-social DI TERMUX
+Repo: https://github.com/M4sr/auto-pr-social
+════════════════════════════════════════════
+
+1) SIAPKAN TERMUX
+Jalankan di aplikasi Termux (bukan root):
+
+pkg update -y && pkg upgrade -y
+pkg install -y git python nano termux-api
+
+Cek Python (harus 3.8 atau lebih baru):
+
+python --version
+
+
+2) AMBIL APLIKASI DARI GITHUB
+
+cd ~
+git clone https://github.com/M4sr/auto-pr-social.git
+cd auto-pr-social
+
+(Kalau sudah pernah clone, cukup: cd ~/auto-pr-social && git pull --ff-only origin main)
+
+
+3) PASANG DEPENDENSI
+
+bash scripts/termux-install.sh
+
+Itu otomatis memasang Python, rich, x11-repo, chromium, nodejs, dan python-playwright
+untuk fitur browser (Instagram & Worker Web).
+
+Kalau mau versi ringan tanpa browser (GUI + worker API tetap jalan):
+TERMUX_INSTALL_BROWSER=0 bash scripts/termux-install.sh
+
+
+4) BUAT KONFIGURASI
+
+cp config.example.json config.json
+chmod 600 config.json
+nano config.json
+
+Isi bagian "api_token" dengan API key dari:
+https://pr.social/worker/key  (klik "Buat kunci", formatnya prsa_...)
+
+Contoh:
+  "api_token": "prsa_xxxxxxxxxxxxxxxx",
+
+Simpan di nano: Ctrl+O → Enter → Ctrl+X
+
+Cek koneksi API:
+
+python -m prsocial health
+
+
+5) JALANKAN GUI
+
+bash scripts/termux-start.sh
+
+Tunggu sampai muncul alamat, biasanya:
+http://127.0.0.1:8765
+
+Buka di Chrome Android. Kalau browser tidak terbuka otomatis, buka URL di atas
+secara manual. Lalu menu Chrome ⋮ → Add to Home screen untuk akses cepat.
+
+Opsi menjalankan tanpa membuka browser otomatis:
+bash scripts/termux-start.sh --no-browser
+
+Akses dari HP/laptop lain di Wi-Fi yang sama:
+HOST=0.0.0.0 PORT=8765 bash scripts/termux-start.sh --no-browser
+(Catatan: GUI tidak pakai login, jadi hanya pakai di jaringan rumah pribadi,
+jangan buka 0.0.0.0 di jaringan publik. Hentikan dengan Ctrl+C.)
+
+
+6) OPSIONAL — IMPORT SESI PR.SOCIAL
+Kalau punya file session.json dari perangkat lain:
+
+bash scripts/termux-import-session.sh /sdcard/Download/session.json
+
+Untuk sesi Instagram / browser platform lain bisa lewat menu GUI:
+Import Cookie IG / Import sesi browser.
+
+
+7) BIAR JALAN TERUS DI BACKGROUND
+
+pkg install -y tmux
+tmux new -s prsocial
+cd ~/auto-pr-social
+bash scripts/termux-start.sh
+
+Keluar dari tmux tanpa mematikan aplikasi: tekan Ctrl+B lalu D.
+Balik lagi: tmux attach -t prsocial
+Matikan aplikasi: tmux attach -t prsocial lalu Ctrl+C.
+
+Script start sudah mengaktifkan wake-lock Termux. Supaya Android tidak mematikan
+proses, matikan optimasi baterai untuk aplikasi Termux di Pengaturan Android.
+
+
+8) CARA UPDATE APLIKASI
+
+Di jendela Termux yang menjalankan server, tekan Ctrl+C dulu.
+Lalu:
+
+cd ~/auto-pr-social
+git pull --ff-only origin main
+bash scripts/termux-start.sh
+
+Kalau update mengubah dependensi/browser, jalankan sekali lagi:
+bash scripts/termux-install.sh
+
+
+9) CATATAN PENTING
+- Jangan pakai folder .venv dari PC/Linux di Termux.
+- Jangan install Playwright lewat pip di Termux; pakai paket Termux
+  (python-playwright, chromium, nodejs) seperti di script install.
+- File sensitif config.json, state.json, sessions/ jangan dibagikan/di-commit.
+- Kalau kode token/API key bocor, segera buat ulang kunci di situs PR.Social.
+════════════════════════════════════════════
