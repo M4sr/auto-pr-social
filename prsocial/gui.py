@@ -85,6 +85,8 @@ STATIC_FILES = {
     "/static/app.css": ("app.css", "text/css; charset=utf-8"),
     "/static/app.js": ("app.js", "application/javascript; charset=utf-8"),
     "/static/platforms.js": ("platforms.js", "application/javascript; charset=utf-8"),
+    "/panduan": ("panduan-termux.html", "text/html; charset=utf-8"),
+    "/panduan-termux": ("panduan-termux.html", "text/html; charset=utf-8"),
     "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json; charset=utf-8"),
     "/sw.js": ("sw.js", "application/javascript; charset=utf-8"),
     "/static/icon-192.png": ("icon-192.png", "image/png"),

@@ -1,118 +1,243 @@
-════════════════════════════════════════════
-PANDUAN SETUP auto-pr-social DI TERMUX
-Repo: https://github.com/M4sr/auto-pr-social
-════════════════════════════════════════════
+╔══════════════════════════════════════════════════════════╗
+║  🚀 PANDUAN SETUP auto-pr-social DI TERMUX (UNTUK PEMULA)  ║
+║  Repo: https://github.com/M4sr/auto-pr-social              ║
+╚══════════════════════════════════════════════════════════╝
 
-1) SIAPKAN TERMUX
-Jalankan di aplikasi Termux (bukan root):
+Versi interaktif & berwarna (ada tombol salin + progres):
+  • Saat aplikasi berjalan, buka:  http://127.0.0.1:8765/panduan
+  • File di repo: prsocial/web/panduan-termux.html
+  • Atau lihat file ini: PANDUAN-TERMUX.txt
 
-pkg update -y && pkg upgrade -y
-pkg install -y git python nano termux-api
+────────────────────────────────────────────────────────────
+📋 SEBELUM MULAI
+────────────────────────────────────────────────────────────
+Siapkan:
+  [ ] HP Android + aplikasi Termux (pasang dari F-Droid / GitHub resmi)
+  [ ] Koneksi internet
+  [ ] API key PR.Social (format prsa_...) dari https://pr.social/worker/key
 
-Cek Python (harus 3.8 atau lebih baru):
+Cara pakai panduan ini:
+  • Salin perintah di antara garis ─── ke Termux, lalu tekan Enter.
+  • Kalau muncul pertanyaan Y/n, ketik y lalu Enter.
+  • Tanda ✅ = hasil yang seharusnya muncul.
+  • Jangan panik kalau ada peringatan kecil; cek bagian 🛠️ Solusi Masalah.
 
-python --version
+────────────────────────────────────────────────────────────
+LANGKAH 1 — SIAPKAN TERMUX & ALAT DASAR
+────────────────────────────────────────────────────────────
+Buka aplikasi Termux, lalu jalankan:
 
+  pkg update -y && pkg upgrade -y
+  pkg install -y git python nano termux-api
+  python --version
 
-2) AMBIL APLIKASI DARI GITHUB
+✅ Hasil yang diharapkan:
+   Versi Python 3.8 atau lebih baru, contoh: Python 3.12.x
 
-cd ~
-git clone https://github.com/M4sr/auto-pr-social.git
-cd auto-pr-social
+💡 Tips: kalau Termux bertanya soal mirror, tekan Enter untuk pilihan bawaan.
 
-(Kalau sudah pernah clone, cukup: cd ~/auto-pr-social && git pull --ff-only origin main)
+────────────────────────────────────────────────────────────
+LANGKAH 2 — AMBIL APLIKASI DARI GITHUB
+────────────────────────────────────────────────────────────
+Pertama kali install, jalankan satu per satu:
 
+  cd ~
+  git clone https://github.com/M4sr/auto-pr-social.git
+  cd auto-pr-social
 
-3) PASANG DEPENDENSI
+✅ Hasil yang diharapkan:
+   Muncul "Cloning into 'auto-pr-social'..." lalu selesai tanpa error.
+   Prompt kembali menjadi: ~/auto-pr-social $
 
-bash scripts/termux-install.sh
+🔁 Sudah pernah clone sebelumnya?
+   Tidak perlu clone lagi. Cukup: cd ~/auto-pr-social
+   (cara update ada di Langkah 9)
 
-Itu otomatis memasang Python, rich, x11-repo, chromium, nodejs, dan python-playwright
-untuk fitur browser (Instagram & Worker Web).
+────────────────────────────────────────────────────────────
+LANGKAH 3 — PASANG DEPENDENSI
+────────────────────────────────────────────────────────────
+Pilih SALAH SATU:
 
-Kalau mau versi ringan tanpa browser (GUI + worker API tetap jalan):
-TERMUX_INSTALL_BROWSER=0 bash scripts/termux-install.sh
+  [A] Mode Lengkap (disarankan, termasuk browser Chromium)
+      bash scripts/termux-install.sh
 
+  [B] Mode Ringan (tanpa browser, lebih hemat kuota & penyimpanan)
+      TERMUX_INSTALL_BROWSER=0 bash scripts/termux-install.sh
 
-4) BUAT KONFIGURASI
+✅ Hasil yang diharapkan:
+   Di akhir muncul tulisan "Selesai. Langkah berikutnya:".
+   Proses mode lengkap bisa beberapa menit.
 
-cp config.example.json config.json
-chmod 600 config.json
-nano config.json
+⚠️ PENTING:
+   Jangan jalankan "pip install playwright" di Termux!
+   Playwright di Android harus dari paket Termux (python-playwright),
+   persis seperti yang dipasang oleh script di atas.
 
-Isi bagian "api_token" dengan API key dari:
-https://pr.social/worker/key  (klik "Buat kunci", formatnya prsa_...)
+────────────────────────────────────────────────────────────
+LANGKAH 4 — BUAT KONFIGURASI & ISI API KEY
+────────────────────────────────────────────────────────────
+Jalankan:
 
-Contoh:
+  cp config.example.json config.json
+  chmod 600 config.json
+  nano config.json
+
+Di dalam editor Nano, cari baris paling atas:
+
+  "api_token": "prsa_REPLACE_WITH_YOUR_KEY",
+
+Ganti prsa_REPLACE_WITH_YOUR_KEY dengan API key kamu dari:
+  https://pr.social/worker/key
+
+Pertahankan tanda kutip "..." dan koma di akhir baris.
+Contoh bentuk yang benar:
   "api_token": "prsa_xxxxxxxxxxxxxxxx",
 
-Simpan di nano: Ctrl+O → Enter → Ctrl+X
+Simpan & keluar dari Nano:
+  1. Tekan Ctrl + O
+  2. Tekan Enter (konfirmasi nama file)
+  3. Tekan Ctrl + X (keluar)
 
-Cek koneksi API:
+🔒 RAHASIA:
+   Jangan pernah membagikan API key ke chat, screenshot, atau repo.
+   Kalau bocor, segera buat ulang kunci di situs PR.Social.
 
-python -m prsocial health
+────────────────────────────────────────────────────────────
+LANGKAH 5 — CEK KONEKSI KE API
+────────────────────────────────────────────────────────────
+Jalankan:
 
+  python -m prsocial health
 
-5) JALANKAN GUI
+✅ Hasil yang diharapkan:
+   Muncul status sehat / ok dari API PR.Social.
 
-bash scripts/termux-start.sh
+😵 Kalau error token/401:
+   Buka lagi: nano config.json
+   Pastikan API key tersalin lengkap, tanpa spasi, dan tetap di dalam kutip.
 
-Tunggu sampai muncul alamat, biasanya:
-http://127.0.0.1:8765
+────────────────────────────────────────────────────────────
+LANGKAH 6 — JALANKAN GUI & BUKA DI CHROME
+────────────────────────────────────────────────────────────
+Jalankan:
 
-Buka di Chrome Android. Kalau browser tidak terbuka otomatis, buka URL di atas
-secara manual. Lalu menu Chrome ⋮ → Add to Home screen untuk akses cepat.
+  bash scripts/termux-start.sh
 
-Opsi menjalankan tanpa membuka browser otomatis:
-bash scripts/termux-start.sh --no-browser
+✅ Hasil yang diharapkan:
+   Browser terbuka otomatis ke: http://127.0.0.1:8765
+   Kalau tidak terbuka otomatis, buka Chrome dan ketik alamat itu manual.
 
-Akses dari HP/laptop lain di Wi-Fi yang sama:
-HOST=0.0.0.0 PORT=8765 bash scripts/termux-start.sh --no-browser
-(Catatan: GUI tidak pakai login, jadi hanya pakai di jaringan rumah pribadi,
-jangan buka 0.0.0.0 di jaringan publik. Hentikan dengan Ctrl+C.)
+📲 Supaya cepat dibuka lagi:
+   Di Chrome: menu ⋮ → Add to Home screen.
 
+💡 Biarkan Termux tetap terbuka selama GUI dipakai.
 
-6) OPSIONAL — IMPORT SESI PR.SOCIAL
-Kalau punya file session.json dari perangkat lain:
+🌐 Ingin dibuka dari HP/laptop lain di Wi-Fi yang sama?
+  HOST=0.0.0.0 PORT=8765 bash scripts/termux-start.sh --no-browser
+  ⚠️ GUI tidak memakai login. Jangan buka di Wi-Fi publik!
 
-bash scripts/termux-import-session.sh /sdcard/Download/session.json
+🧭 Kenali menu utama:
+   🏠 Dashboard    : atur mode worker, mulai/jeda, lihat aktivitas
+   👥 Akun Sosial  : hubungkan akun IG, cookie, worker per akun
+   📝 Tugas Saya   : pantau tugas (diambil / dicek / cair)
+   💰 Penarikan    : saldo, metode penarikan, alamat payout
 
-Untuk sesi Instagram / browser platform lain bisa lewat menu GUI:
-Import Cookie IG / Import sesi browser.
+────────────────────────────────────────────────────────────
+LANGKAH 7 — (OPSIONAL) IMPORT SESI PR.SOCIAL
+────────────────────────────────────────────────────────────
+Kalau punya file session.json dari perangkat lain, taruh di Download HP:
 
+  bash scripts/termux-import-session.sh /sdcard/Download/session.json
 
-7) BIAR JALAN TERUS DI BACKGROUND
+✅ Sesi disimpan aman (chmod 600) dan isinya tidak ditampilkan.
 
-pkg install -y tmux
-tmux new -s prsocial
-cd ~/auto-pr-social
-bash scripts/termux-start.sh
+🍪 Untuk sesi Instagram / platform lain, pakai menu GUI:
+   Akun Sosial → Import Cookie IG
+   Worker Web → Import sesi browser
 
-Keluar dari tmux tanpa mematikan aplikasi: tekan Ctrl+B lalu D.
-Balik lagi: tmux attach -t prsocial
-Matikan aplikasi: tmux attach -t prsocial lalu Ctrl+C.
+────────────────────────────────────────────────────────────
+LANGKAH 8 — (OPSIONAL) BIAR JALAN TERUS DI BACKGROUND
+────────────────────────────────────────────────────────────
+Jalankan:
 
-Script start sudah mengaktifkan wake-lock Termux. Supaya Android tidak mematikan
-proses, matikan optimasi baterai untuk aplikasi Termux di Pengaturan Android.
+  pkg install -y tmux
+  tmux new -s prsocial
+  cd ~/auto-pr-social
+  bash scripts/termux-start.sh
 
+Cara pakai tmux:
+  • Keluar tanpa mematikan aplikasi : tekan Ctrl+B, lepas, lalu tekan D
+  • Kembali ke aplikasi            : tmux attach -t prsocial
+  • Matikan aplikasi               : masuk tmux lalu tekan Ctrl+C
 
-8) CARA UPDATE APLIKASI
+🔋 Di Pengaturan Android → Aplikasi → Termux → Baterai:
+   Matikan optimasi baterai supaya Android tidak mematikan proses.
 
-Di jendela Termux yang menjalankan server, tekan Ctrl+C dulu.
-Lalu:
+────────────────────────────────────────────────────────────
+LANGKAH 9 — CARA UPDATE APLIKASI
+────────────────────────────────────────────────────────────
+Hentikan server dulu dengan Ctrl+C, lalu jalankan:
 
-cd ~/auto-pr-social
-git pull --ff-only origin main
-bash scripts/termux-start.sh
+  cd ~/auto-pr-social
+  git pull --ff-only origin main
+  bash scripts/termux-start.sh
 
-Kalau update mengubah dependensi/browser, jalankan sekali lagi:
-bash scripts/termux-install.sh
+📦 Kalau update mengubah dependensi/browser, jalankan sekali lagi:
+   bash scripts/termux-install.sh
 
+🛟 config.json, state.json, dan folder sessions/ aman dan tidak ikut terhapus.
+   Kalau git pull gagal karena perubahan lokal, JANGAN langsung reset --hard.
+   Simpan pesan error-nya dulu.
 
-9) CATATAN PENTING
-- Jangan pakai folder .venv dari PC/Linux di Termux.
-- Jangan install Playwright lewat pip di Termux; pakai paket Termux
-  (python-playwright, chromium, nodejs) seperti di script install.
-- File sensitif config.json, state.json, sessions/ jangan dibagikan/di-commit.
-- Kalau kode token/API key bocor, segera buat ulang kunci di situs PR.Social.
-════════════════════════════════════════════
+────────────────────────────────────────────────────────────
+🛠️ SOLUSI MASALAH UMUM
+────────────────────────────────────────────────────────────
+❓ "command not found: pkg"
+   → Kamu menjalankan perintah di luar aplikasi Termux. Buka Termux dulu.
+
+❓ "git: command not found" / "python: command not found"
+   → Jalankan: pkg install -y git python nano termux-api
+
+❓ Error token / 401 saat cek API
+   → Periksa lagi isi "api_token" di config.json (lihat Langkah 4).
+
+❓ Browser tidak terbuka otomatis
+   → Normal di sebagian HP. Buka Chrome, ketik http://127.0.0.1:8765
+
+❓ Port 8765 sudah dipakai
+   → Ganti port: PORT=8766 bash scripts/termux-start.sh
+     Lalu buka http://127.0.0.1:8766
+
+❓ Error saat install Playwright / Chromium
+   → Pakai paket Termux, bukan pip:
+     pkg install -y x11-repo && pkg install -y chromium nodejs python-playwright
+   → Atau ulangi: bash scripts/termux-install.sh
+
+❓ Aplikasi berhenti saat layar HP mati
+   → Pakai tmux (Langkah 8) + matikan optimasi baterai Termux.
+
+❓ git pull gagal karena perubahan lokal
+   → Cek dengan: git status
+     Jangan reset --hard sebelum yakin. Simpan pesan error (tanpa token).
+
+────────────────────────────────────────────────────────────
+📖 KAMUS ISTILAH UNTUK PEMULA
+────────────────────────────────────────────────────────────
+• Terminal / Termux : aplikasi untuk mengetik perintah teks.
+• Perintah (command): teks yang diketik di terminal lalu tekan Enter.
+• Repo / GitHub     : tempat kode aplikasi disimpan online.
+• API key / token   : kunci rahasia akun PR.Social kamu. Jangan dibagikan!
+• Dependensi        : program pendukung agar semua fitur berjalan.
+• Sesi / cookie     : file login agar tidak perlu password berulang.
+
+────────────────────────────────────────────────────────────
+💡 TIPS AKHIR
+────────────────────────────────────────────────────────────
+• Jangan pakai folder .venv dari PC/Linux di Termux.
+• File sensitif: config.json, state.json, sessions/ — jangan di-commit/dibagikan.
+• Baca pesan error dengan tenang; biasanya solusinya ada di daftar di atas.
+• Butuh tampilan lebih interaktif? Buka http://127.0.0.1:8765/panduan
+  setelah aplikasi berjalan.
+
+Selamat! Kalau semua langkah selesai, aplikasi siap dipakai. 🎉
+════════════════════════════════════════════════════════════
