@@ -8036,10 +8036,41 @@ html.lite .ext-auto-line { background-image: none !important; }
 }
 
 .wd-form { display: flex; flex-direction: column; gap: 10px; }
-.wd-form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; align-items: end; }
-.wd-form-row .form-field { gap: 4px; }
-.wd-form-row .form-field label { font-size: 10.5px; }
-.wd-form-row .input { height: 38px; font-size: 11.5px; border-radius: 10px; }
+.wd-pick { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.wd-pick-label { font-size: 10.5px; font-weight: 650; color: var(--muted); }
+.wd-method-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px; }
+.wd-method-card {
+  display: flex; align-items: flex-start; gap: 7px; width: 100%; min-width: 0;
+  padding: 7px 8px; border-radius: 10px; text-align: left; font: inherit; color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.16); background: rgba(4, 9, 20, 0.3);
+  cursor: pointer; transition: border-color .15s, background .15s;
+}
+.wd-method-card:hover:not(:disabled) { border-color: rgba(52, 211, 153, 0.38); background: rgba(52, 211, 153, 0.05); }
+.wd-method-card.on { border-color: rgba(52, 211, 153, 0.55); background: rgba(52, 211, 153, 0.09); }
+.wd-method-card:focus-visible { outline: 2px solid rgba(52, 211, 153, 0.65); outline-offset: 1px; }
+.wd-method-card:disabled { opacity: 0.55; cursor: not-allowed; }
+.wd-method-radio {
+  flex: none; width: 13px; height: 13px; margin-top: 2px; border-radius: 50%;
+  border: 1.5px solid rgba(148, 163, 184, 0.5); display: grid; place-items: center;
+}
+.wd-method-card.on .wd-method-radio { border-color: #34d399; }
+.wd-method-card.on .wd-method-radio::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
+.wd-method-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.wd-method-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; min-width: 0; }
+.wd-method-top strong { font-size: 10px; font-weight: 700; color: #e2e8f0; overflow-wrap: anywhere; }
+.wd-method-body small { font-size: 8.4px; line-height: 1.35; color: var(--faint); overflow-wrap: anywhere; }
+.wd-method-state {
+  flex: none; padding: 1px 5px; border-radius: 999px; white-space: nowrap;
+  font-size: 7.2px; font-weight: 650; line-height: 1.4;
+  border: 1px solid rgba(148, 163, 184, 0.2); color: var(--muted); background: rgba(148, 163, 184, 0.06);
+}
+.wd-method-state.is-ready { color: #a7f3d0; border-color: rgba(52, 211, 153, 0.3); background: rgba(52, 211, 153, 0.08); }
+.wd-method-state.is-missing { color: #fde68a; border-color: rgba(251, 191, 36, 0.28); background: rgba(251, 191, 36, 0.07); }
+.wd-method-state.is-pending { color: #e9d5ff; border-color: rgba(192, 132, 252, 0.3); background: rgba(168, 85, 247, 0.08); }
+.wd-method-state.is-bad { color: #fecaca; border-color: rgba(248, 113, 113, 0.3); background: rgba(248, 113, 113, 0.07); }
+.wd-amount-field { gap: 4px; }
+.wd-amount-field label { font-size: 10.5px; }
+.wd-amount-field .input { height: 38px; font-size: 11.5px; border-radius: 10px; }
 .wd-amount-row { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .wd-amount-row .input { flex: 1 1 auto; min-width: 0; }
 .wd-max-btn { flex: none; padding: 0 9px; height: 38px; font-size: 10px; border-radius: 10px; }
@@ -8050,17 +8081,28 @@ html.lite .ext-auto-line { background-image: none !important; }
   font-size: 9.8px; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere;
 }
 .wd-address-block { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.wd-saved-addr {
-  display: flex; flex-direction: column; gap: 3px;
-  padding: 8px 9px; border-radius: 10px;
-  border: 1px solid rgba(52, 211, 153, 0.2);
-  background: rgba(52, 211, 153, 0.05);
+.wd-payout-box {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 9px; border-radius: 11px; min-width: 0;
+  border: 1px solid rgba(52, 211, 153, 0.2); background: rgba(52, 211, 153, 0.05);
 }
-.wd-saved-addr.hidden, .wd-address-block .hidden { display: none !important; }
-.wd-check { display: flex; align-items: flex-start; gap: 7px; font-size: 10.5px; line-height: 1.4; color: #d1fae5; cursor: pointer; }
-.wd-check input { margin: 2px 0 0; accent-color: #34d399; flex: none; }
-.wd-check b { font-family: var(--mono); font-weight: 650; overflow-wrap: anywhere; }
-.wd-saved-addr small { font-size: 9.2px; line-height: 1.4; color: var(--faint); }
+.wd-payout-box.wd-payout-empty {
+  border-style: dashed; border-color: rgba(251, 191, 36, 0.28); background: rgba(251, 191, 36, 0.045);
+}
+.wd-payout-box.hidden, .wd-address-block .hidden { display: none !important; }
+.wd-payout-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.wd-payout-kicker { font-size: 8px; font-weight: 650; letter-spacing: 0.45px; text-transform: uppercase; color: var(--faint); }
+.wd-payout-kicker b { color: #d1fae5; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.wd-payout-addr { font-family: var(--mono); font-size: 9.8px; color: #e2e8f0; overflow-wrap: anywhere; }
+.wd-payout-empty-title { font-size: 10.5px; font-weight: 650; line-height: 1.35; color: #fde68a; overflow-wrap: anywhere; }
+.wd-payout-badges { display: flex; flex-wrap: wrap; gap: 3px; }
+.wd-payout-badges:empty { display: none; }
+.wd-payout-badges .badge { font-size: 7.4px; padding: 1px 5px; }
+.wd-payout-actions { flex: none; display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 4px; max-width: 52%; }
+.wd-payout-actions:empty { display: none; }
+.wd-payout-note { font-size: 9.2px; line-height: 1.4; color: var(--faint); overflow-wrap: anywhere; }
+.wd-withdraw-addr-slot { min-width: 0; }
+.wd-withdraw-addr-slot:empty { display: none; }
 .wd-addr-input { font-family: var(--mono); font-size: 11px; }
 .wd-form-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
 .wd-form-actions .btn { gap: 5px; }
@@ -8136,8 +8178,16 @@ html.lite .ext-auto-line { background-image: none !important; }
   border: 1px solid rgba(148, 163, 184, 0.14); background: rgba(4, 9, 20, 0.26);
 }
 .wd-addr-editor.is-visible { display: flex; }
-.wd-addr-editor .wd-form-row { align-items: start; }
+.wd-addr-editor-current {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 5px;
+  padding: 6px 8px; border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.12); background: rgba(148, 163, 184, 0.045);
+  font-size: 9.2px; color: var(--faint);
+}
+.wd-addr-editor-current.hidden { display: none !important; }
+.wd-addr-editor-current code { font-family: var(--mono); color: #cbd5e1; overflow-wrap: anywhere; }
 .wd-addr-hint { font-size: 9.2px; line-height: 1.4; color: var(--faint); }
+.wd-addr-editor-note { margin: 0; font-size: 9.2px; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
 .wd-code-box {
   display: flex; flex-direction: column; gap: 7px;
   margin-top: 2px; padding: 10px; border-radius: 11px;
@@ -8253,21 +8303,33 @@ html.lite .ext-auto-line { background-image: none !important; }
   .wd-gate-sub { font-size: 6.9px; padding-left: 9px; padding-top: 2px; line-height: 1.3; }
 
   .wd-form { gap: 5px; }
-  .wd-form-row, .wd-addr-editor .wd-form-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; align-items: end;
-  }
-  .wd-form-row .form-field { gap: 2px; min-width: 0; }
-  .wd-form-row .form-field label { font-size: 7.2px; }
-  .wd-form-row .input { height: 29px; font-size: 8.6px; padding: 0 6px; border-radius: 7px; }
+  .wd-pick { gap: 3px; }
+  .wd-pick-label { font-size: 7.2px; }
+  .wd-method-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; }
+  .wd-method-card { padding: 4px 5px; gap: 4px; border-radius: 7px; }
+  .wd-method-radio { width: 9px; height: 9px; margin-top: 1px; }
+  .wd-method-card.on .wd-method-radio::after { width: 5px; height: 5px; }
+  .wd-method-top { gap: 3px; }
+  .wd-method-top strong { font-size: 7.2px; }
+  .wd-method-body small { font-size: 6.1px; line-height: 1.28; }
+  .wd-method-state { font-size: 5.4px; padding: 0 3px; }
+  .wd-amount-field { gap: 2px; }
+  .wd-amount-field label { font-size: 7.2px; }
+  .wd-amount-field .input { height: 29px; font-size: 8.6px; padding: 0 6px; border-radius: 7px; }
   .wd-amount-row { gap: 3px; }
   .wd-max-btn { height: 29px; padding: 0 5px; font-size: 7.4px; border-radius: 7px; }
   .wd-fee-line { padding: 4px 5px; font-size: 7px; line-height: 1.32; border-radius: 6px; }
   .wd-address-block { gap: 4px; }
-  .wd-saved-addr { padding: 4px 5px; border-radius: 7px; }
-  .wd-check { font-size: 7.6px; gap: 4px; align-items: center; }
-  .wd-check input { margin: 0; width: 11px; height: 11px; }
-  .wd-check b { white-space: nowrap; }
-  .wd-saved-addr small { display: none; }
+  .wd-payout-box { padding: 4px 5px; gap: 4px; border-radius: 7px; }
+  .wd-payout-main { gap: 1px; }
+  .wd-payout-kicker { font-size: 5.8px; letter-spacing: .25px; }
+  .wd-payout-addr { font-size: 7.4px; line-height: 1.25; }
+  .wd-payout-empty-title { font-size: 7.4px; }
+  .wd-payout-badges { gap: 2px; }
+  .wd-payout-badges .badge { font-size: 5.4px; padding: 0 3px; line-height: 1.5; }
+  .wd-payout-actions { gap: 2px; max-width: 46%; }
+  .wd-payout-actions .btn { padding: 3px 5px; font-size: 7px; border-radius: 6px; }
+  .wd-payout-note { font-size: 6.7px; line-height: 1.3; }
   .wd-addr-input { font-size: 8.4px !important; }
   .wd-form-actions { gap: 4px; }
   .wd-form-actions .btn { flex: 1 1 auto; justify-content: center; padding: 5px 8px; font-size: 8.4px; border-radius: 8px; }
@@ -8305,8 +8367,12 @@ html.lite .ext-auto-line { background-image: none !important; }
   .wd-addr-btn { padding: 3px 5px; font-size: 7px; border-radius: 6px; }
 
   .wd-addr-editor { padding: 6px 7px; border-radius: 9px; gap: 5px; margin-top: 6px; }
-  .wd-addr-editor .wd-form-row { align-items: start; }
-  .wd-addr-hint { font-size: 7px; }
+  .wd-addr-editor .form-field { gap: 2px; }
+  .wd-addr-editor .form-field label { font-size: 7.2px; }
+  .wd-addr-editor .input { height: 29px; font-size: 8.4px; padding: 0 6px; border-radius: 7px; }
+  .wd-addr-editor-current { padding: 3px 5px; border-radius: 6px; font-size: 6.8px; gap: 3px; }
+  .wd-addr-hint { font-size: 6.8px; line-height: 1.32; }
+  .wd-addr-editor-note { font-size: 6.8px; line-height: 1.32; }
   .wd-code-box { padding: 6px; border-radius: 8px; gap: 4px; }
   .wd-code-box strong { font-size: 8.4px; }
   .wd-code-box p { font-size: 7.4px; }

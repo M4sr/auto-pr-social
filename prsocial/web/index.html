@@ -1475,36 +1475,43 @@
               </div>
 
               <div class="wd-form" id="walletWithdrawForm">
-                <div class="wd-form-row">
-                  <div class="form-field">
-                    <label for="walletMethod">Metode penarikan</label>
-                    <select id="walletMethod" class="input" aria-haspopup="listbox" aria-expanded="false" disabled>
-                      <option value="">Belum ada metode</option>
-                    </select>
+                <div class="wd-pick">
+                  <span class="wd-pick-label" id="walletMethodLabel">Metode penarikan</span>
+                  <div class="wd-method-list" id="walletMethodList" role="radiogroup" aria-labelledby="walletMethodLabel">
+                    <div class="wd-inline-empty">Memuat metode penarikan…</div>
                   </div>
-                  <div class="form-field">
-                    <label for="walletAmount">Nominal (USD)</label>
-                    <div class="wd-amount-row">
-                      <input id="walletAmount" class="input" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" disabled>
-                      <button class="btn btn-ghost btn-sm wd-max-btn" id="walletMaxBtn" type="button" title="Isi dengan saldo maksimal yang bisa ditarik" disabled>Maks</button>
-                    </div>
+                  <select id="walletMethod" class="hidden" tabindex="-1" aria-hidden="true">
+                    <option value="">Belum ada metode</option>
+                  </select>
+                </div>
+                <div class="form-field wd-amount-field">
+                  <label for="walletAmount">Nominal (USD)</label>
+                  <div class="wd-amount-row">
+                    <input id="walletAmount" class="input" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" disabled>
+                    <button class="btn btn-ghost btn-sm wd-max-btn" id="walletMaxBtn" type="button" title="Isi dengan saldo maksimal yang bisa ditarik" disabled>Maks</button>
                   </div>
                 </div>
                 <div class="wd-fee-line" id="walletFeeHint">Minimal penarikan dan biaya akan muncul setelah data dimuat.</div>
 
-                <div class="wd-address-block">
-                  <div class="wd-saved-addr hidden" id="walletSavedAddrWrap">
-                    <label class="wd-check" for="walletUseSavedAddr">
-                      <input type="checkbox" id="walletUseSavedAddr" checked>
-                      <span>Pakai alamat payout tersimpan <b id="walletSavedAddrMasked">—</b></span>
-                    </label>
-                    <small id="walletSavedAddrNote">Alamat lengkap tidak ditampilkan ulang; server membacanya langsung dari Wallet PR.Social saat kamu konfirmasi.</small>
+                <div class="wd-address-block" id="walletAddressBlock">
+                  <div class="wd-payout-box" id="walletSavedAddrWrap">
+                    <div class="wd-payout-main">
+                      <span class="wd-payout-kicker">Alamat payout <b id="walletPayoutMethod">—</b></span>
+                      <code class="wd-payout-addr" id="walletSavedAddrMasked">—</code>
+                      <div class="wd-payout-badges" id="walletSavedAddrBadges"></div>
+                    </div>
+                    <div class="wd-payout-actions" id="walletSavedAddrActions"></div>
                   </div>
-                  <div class="form-field" id="walletCustomAddrWrap">
-                    <label for="walletAddress">Alamat payout</label>
-                    <input id="walletAddress" class="input wd-addr-input" type="text" autocomplete="off" spellcheck="false" placeholder="Masukkan alamat payout sesuai jaringan metode" disabled>
-                    <small id="walletAddressHint">Masukkan alamat payout yang benar untuk metode terpilih.</small>
+                  <div class="wd-payout-box wd-payout-empty hidden" id="walletPayoutEmpty">
+                    <div class="wd-payout-main">
+                      <span class="wd-payout-kicker">Alamat payout <b id="walletPayoutEmptyMethod">—</b></span>
+                      <span class="wd-payout-empty-title" id="walletPayoutEmptyTitle">Belum ada alamat payout</span>
+                      <div class="wd-payout-badges" id="walletPayoutEmptyBadges"></div>
+                    </div>
+                    <div class="wd-payout-actions" id="walletPayoutEmptyActions"></div>
                   </div>
+                  <small class="wd-payout-note" id="walletSavedAddrNote">Pilih metode lalu tambahkan alamat payout bila belum ada.</small>
+                  <div class="wd-withdraw-addr-slot" id="walletWithdrawAddrSlot"></div>
                 </div>
 
                 <div class="wd-form-actions">
@@ -1530,7 +1537,7 @@
                 <div class="wd-card-title">
                   <div class="eyebrow">Payout address</div>
                   <h2>Alamat Payout</h2>
-                  <p id="walletAddressSub">Alamat tersimpan per metode. Perubahan alamat butuh kode verifikasi resmi dari email PR.Social.</p>
+                  <p id="walletAddressSub">Satu alamat per metode. Tambah atau ubah langsung dari baris metode; jika PR.Social meminta verifikasi, masukkan kode 6 digit dari email.</p>
                 </div>
                 <span class="badge gray" id="walletAddrBadge">—</span>
               </div>
@@ -1539,36 +1546,32 @@
                 <div class="wd-inline-empty">Memuat alamat payout…</div>
               </div>
 
-              <div class="wd-addr-editor" id="walletAddrEditor">
-                <div class="wd-list-head"><strong id="walletAddrEditorTitle">Tambah / ubah alamat payout</strong><span id="walletAddrEditorMeta">—</span></div>
-                <div class="wd-form-row">
+              <div id="walletAddrEditorSlot">
+                <div class="wd-addr-editor" id="walletAddrEditor">
+                  <div class="wd-list-head"><strong id="walletAddrEditorTitle">Tambah alamat payout</strong><span id="walletAddrEditorMeta">—</span></div>
+                  <div class="wd-addr-editor-current hidden" id="walletAddrEditorCurrent"></div>
                   <div class="form-field">
-                    <label for="walletAddrMethod">Metode</label>
-                    <select id="walletAddrMethod" class="input" aria-haspopup="listbox" aria-expanded="false" disabled>
-                      <option value="">Belum ada metode</option>
-                    </select>
-                  </div>
-                  <div class="form-field">
-                    <label for="walletAddrInput">Alamat / nomor kartu</label>
+                    <label for="walletAddrInput" id="walletAddrInputLabel">Alamat payout</label>
                     <input id="walletAddrInput" class="input wd-addr-input" type="text" autocomplete="off" spellcheck="false" placeholder="Alamat payout baru" disabled>
                   </div>
-                </div>
-                <small class="wd-addr-hint" id="walletAddrHint">Alamat lengkap hanya dikirim ke PR.Social dan tidak ditampilkan lagi setelah disimpan.</small>
-                <div class="wd-form-actions">
-                  <button class="btn btn-primary btn-sm" id="walletAddrSaveBtn" type="button" disabled>
-                    <svg class="icon"><use href="#i-check"/></svg><span>Simpan Alamat</span>
-                  </button>
-                  <button class="btn btn-ghost btn-sm hidden" id="walletAddrCloseEditorBtn" type="button">Batal</button>
-                </div>
-                <div class="wd-code-box hidden" id="walletAddrCodeBox">
-                  <strong>Verifikasi alamat payout</strong>
-                  <p id="walletAddrCodeInfo">Masukkan kode 6 digit yang dikirim PR.Social ke email akun.</p>
-                  <div class="wd-code-row">
-                    <input id="walletAddrCodeInput" class="input wd-code-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 digit">
-                    <button class="btn btn-primary btn-sm" id="walletAddrCodeConfirmBtn" type="button">Verifikasi</button>
-                    <button class="btn btn-ghost btn-sm" id="walletAddrCodeCancelBtn" type="button">Batalkan Perubahan</button>
+                  <small class="wd-addr-hint" id="walletAddrHint">Alamat lengkap hanya dikirim ke PR.Social dan tidak ditampilkan lagi setelah disimpan.</small>
+                  <p class="wd-addr-editor-note" id="walletAddrEditorNote"></p>
+                  <div class="wd-form-actions">
+                    <button class="btn btn-primary btn-sm" id="walletAddrSaveBtn" type="button" disabled>
+                      <svg class="icon"><use href="#i-check"/></svg><span>Simpan Alamat</span>
+                    </button>
+                    <button class="btn btn-ghost btn-sm hidden" id="walletAddrCloseEditorBtn" type="button">Batal</button>
                   </div>
-                  <div class="wd-inline-err hidden" id="walletAddrCodeErr"></div>
+                  <div class="wd-code-box hidden" id="walletAddrCodeBox">
+                    <strong>Verifikasi alamat payout</strong>
+                    <p id="walletAddrCodeInfo">Masukkan kode 6 digit yang dikirim PR.Social ke email akun.</p>
+                    <div class="wd-code-row">
+                      <input id="walletAddrCodeInput" class="input wd-code-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 digit">
+                      <button class="btn btn-primary btn-sm" id="walletAddrCodeConfirmBtn" type="button">Verifikasi</button>
+                      <button class="btn btn-ghost btn-sm" id="walletAddrCodeCancelBtn" type="button">Batalkan Perubahan</button>
+                    </div>
+                    <div class="wd-inline-err hidden" id="walletAddrCodeErr"></div>
+                  </div>
                 </div>
               </div>
 
