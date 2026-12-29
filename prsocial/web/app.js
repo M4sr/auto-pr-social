@@ -609,6 +609,26 @@
     });
   }
 
+  const MOBILE_NAV_BREAKPOINT = 920;
+
+  function setMobileNavOpen(open) {
+    const isMobile = window.innerWidth <= MOBILE_NAV_BREAKPOINT;
+    const next = !!(open && isMobile);
+    document.body.classList.toggle("nav-open", next);
+    const btn = $("mobileSidebarBtn");
+    const scrim = $("sidebarScrim");
+    if (btn) {
+      btn.setAttribute("aria-expanded", next ? "true" : "false");
+      btn.setAttribute("aria-label", next ? "Tutup menu navigasi" : "Buka menu navigasi");
+      btn.title = next ? "Tutup menu navigasi" : "Menu navigasi";
+    }
+    if (scrim) scrim.setAttribute("aria-hidden", next ? "false" : "true");
+  }
+
+  function toggleMobileNav() {
+    setMobileNavOpen(!document.body.classList.contains("nav-open"));
+  }
+
   function goGenTab(tab) {
     state.genTab = tab === "platform" ? "platform" : "prsocial";
     if (state.view !== "generate") {
@@ -623,6 +643,7 @@
   function setView(view) {
     if (!VIEW_META[view]) return;
     state.view = view;
+    setMobileNavOpen(false);
     closeAllPickers();
     document.querySelectorAll(".nav-item").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.view === view);
@@ -8986,6 +9007,27 @@
     initPicker("link");
     initPgenPicker();
 
+    const mobileNavBtn = $("mobileSidebarBtn");
+    if (mobileNavBtn) mobileNavBtn.addEventListener("click", toggleMobileNav);
+    const sidebarScrim = $("sidebarScrim");
+    if (sidebarScrim) sidebarScrim.addEventListener("click", () => setMobileNavOpen(false));
+    document.querySelectorAll(".nav-subitem[data-gentab]").forEach((btn) => {
+      btn.addEventListener("click", () => setMobileNavOpen(false));
+    });
+    document.querySelectorAll(".side-tool").forEach((el) => {
+      el.addEventListener("click", () => setMobileNavOpen(false));
+    });
+    const closeMobileNavOnResize = () => {
+      if (window.innerWidth > MOBILE_NAV_BREAKPOINT) setMobileNavOpen(false);
+    };
+    if (window.matchMedia) {
+      const mobileNavMq = window.matchMedia("(max-width: " + MOBILE_NAV_BREAKPOINT + "px)");
+      if (mobileNavMq.addEventListener) mobileNavMq.addEventListener("change", closeMobileNavOnResize);
+      else if (mobileNavMq.addListener) mobileNavMq.addListener(closeMobileNavOnResize);
+    }
+    window.addEventListener("resize", closeMobileNavOnResize);
+    window.addEventListener("orientationchange", closeMobileNavOnResize);
+
     document.querySelectorAll(".nav-item").forEach((btn) => {
       btn.addEventListener("click", () => {
         if (btn.id === "navGenerate" || btn.dataset.view === "generate") state.genTab = "prsocial";
@@ -9683,6 +9725,7 @@
     syncLiteToggle();
     document.addEventListener("keydown", (evt) => {
       if (evt.key === "Escape") {
+        if (document.body.classList.contains("nav-open")) { setMobileNavOpen(false); return; }
         if (document.querySelector(".picker.open")) { closeAllPickers(); return; }
         if (anyModalOpen()) { closeTopModal(); return; }
         return;
