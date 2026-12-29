@@ -49,6 +49,7 @@
     <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 5.7A9.5 9.5 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.8M6.4 6.9A17 17 0 0 0 2.5 12s3.5 6.5 9.5 6.5a9 9 0 0 0 3.7-.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
     <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></symbol>
     <symbol id="i-tools" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18M10 13v2h4v-2"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2.6"/><path d="M3 10.5h18"/><path d="M16 15.2h2.2"/><path d="M6.5 6V4.6A1.6 1.6 0 0 1 8.1 3h7.3a1.6 1.6 0 0 1 1.6 1.6V6"/></symbol>
     <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.7 4.6L18 9.3l-4.3 1.7L12 15.6l-1.7-4.6L6 9.3l4.3-1.7z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/><path d="M5 15l.6 1.6L7 17l-1.4.6L5 19l-.6-1.4L3 17l1.4-.4z"/></symbol>
     <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5M3 17.5l9 5 9-5"/></symbol>
     <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6M4 11.5v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
@@ -123,6 +124,10 @@
           <span class="nav-ico"><svg class="icon"><use href="#i-tasks"/></svg></span>
           <span class="nav-copy"><strong data-short="Layanan">Tugas &amp; Layanan</strong><small>Order &amp; platform live</small></span>
           <span class="nav-badge tone-cyan" id="navBadgeServices" title="Layanan dengan order tersedia">0</span>
+        </button>
+        <button class="nav-item" data-view="wallet" type="button" title="Penarikan — tarik saldo &amp; alamat payout PR.Social">
+          <span class="nav-ico"><svg class="icon"><use href="#i-wallet"/></svg></span>
+          <span class="nav-copy"><strong data-short="Tarik">Penarikan</strong><small>Tarik saldo &amp; payout</small></span>
         </button>
         <div class="nav-group" id="navGenerateGroup">
           <div class="nav-parent-row">
@@ -1217,6 +1222,202 @@
           </div>
 
           <div class="tools-meta" id="toolsMeta"><svg class="icon"><use href="#i-info"/></svg><span>Belum dimuat — data Alat PR.Social akan diambil otomatis saat menu ini dibuka.</span></div>
+        </section>
+
+        <!-- ================= PENARIKAN / WALLET ================= -->
+        <section class="view" id="view-wallet">
+          <div class="card wd-hero">
+            <div class="wd-hero-copy">
+              <div class="eyebrow">Wallet PR.Social · Penarikan</div>
+              <h2>Penarikan <span>Saldo PR.Social</span></h2>
+              <p>Lihat saldo total, saldo yang <strong>bisa ditarik</strong>, dana yang masih ditahan, lalu ajukan penarikan ke alamat payout yang tersimpan. Semua aksi nyata butuh konfirmasi eksplisit.</p>
+              <div class="wd-hero-pills">
+                <span class="badge gray" id="walletSessionBadge">SESI —</span>
+                <span class="badge cyan" id="walletStateBadge">BELUM DIMUAT</span>
+                <span class="wd-hero-note" id="walletHeroNote">Read-only sampai kamu konfirmasi</span>
+              </div>
+            </div>
+            <div class="wd-hero-actions">
+              <button class="btn btn-soft btn-sm" id="walletRefreshBtn" type="button" title="Ambil ulang data Wallet PR.Social (read-only)">
+                <svg class="icon"><use href="#i-refresh"/></svg><span>Refresh</span>
+              </button>
+              <a class="btn btn-soft btn-sm" id="walletOpenSite" href="https://pr.social/wallet" target="_blank" rel="noopener noreferrer" title="Buka halaman Wallet resmi PR.Social">
+                <svg class="icon"><use href="#i-external"/></svg><span>Buka Wallet</span>
+              </a>
+            </div>
+            <div class="wd-hero-metrics">
+              <span>Total saldo <b id="walletStatBalance">—</b></span>
+              <span>Bisa ditarik <b id="walletStatWithdrawable">—</b></span>
+              <span>Ditahan <b id="walletStatLocked">—</b></span>
+              <span>Minimum <b id="walletStatMin">—</b></span>
+              <span>Menunggu <b id="walletStatPending">—</b></span>
+            </div>
+          </div>
+
+          <div class="alert alert-danger hidden" id="walletAlert">
+            <svg class="icon"><use href="#i-alert"/></svg>
+            <div class="alert-body"><strong id="walletAlertTitle">Gagal memuat Wallet PR.Social.</strong><span id="walletAlertText"></span></div>
+          </div>
+
+          <div class="card wd-honest">
+            <span class="wd-honest-ico"><svg class="icon"><use href="#i-shield"/></svg></span>
+            <div>
+              <strong>Penarikan nyata — baca sebelum konfirmasi</strong>
+              <p>Menekan tombol konfirmasi penarikan akan mengirim permintaan <strong>penarikan nyata</strong> ke PR.Social dan tidak bisa dibatalkan dari aplikasi ini. Aplikasi tidak pernah menampilkan email, kode verifikasi, atau alamat payout lengkap di riwayat; kode verifikasi perubahan alamat hanya diteruskan ke PR.Social dan tidak disimpan. Tidak ada bypass verifikasi atau anti-bot PR.Social.</p>
+            </div>
+          </div>
+
+          <div class="wd-grid">
+            <article class="card wd-card wd-withdraw-card">
+              <div class="wd-card-head">
+                <span class="wd-card-ico tone-cyan"><svg class="icon"><use href="#i-wallet"/></svg></span>
+                <div class="wd-card-title">
+                  <div class="eyebrow">Form penarikan</div>
+                  <h2>Tarik Saldo</h2>
+                  <p id="walletWithdrawSub">Pilih metode, isi nominal, lalu tinjau sebelum dikirim.</p>
+                </div>
+                <span class="badge gray" id="walletGateBadge">—</span>
+              </div>
+
+              <div class="wd-gate-box" id="walletGateBox">
+                <div class="wd-gate-line"><span class="wd-gate-dot"></span><span>Memuat status penarikan…</span></div>
+              </div>
+
+              <div class="wd-form" id="walletWithdrawForm">
+                <div class="wd-form-row">
+                  <div class="form-field">
+                    <label for="walletMethod">Metode penarikan</label>
+                    <select id="walletMethod" class="input" aria-haspopup="listbox" aria-expanded="false" disabled>
+                      <option value="">Belum ada metode</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="walletAmount">Nominal (USD)</label>
+                    <div class="wd-amount-row">
+                      <input id="walletAmount" class="input" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" disabled>
+                      <button class="btn btn-ghost btn-sm wd-max-btn" id="walletMaxBtn" type="button" title="Isi dengan saldo maksimal yang bisa ditarik" disabled>Maks</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="wd-fee-line" id="walletFeeHint">Minimal penarikan dan biaya akan muncul setelah data dimuat.</div>
+
+                <div class="wd-address-block">
+                  <div class="wd-saved-addr hidden" id="walletSavedAddrWrap">
+                    <label class="wd-check" for="walletUseSavedAddr">
+                      <input type="checkbox" id="walletUseSavedAddr" checked>
+                      <span>Pakai alamat payout tersimpan <b id="walletSavedAddrMasked">—</b></span>
+                    </label>
+                    <small id="walletSavedAddrNote">Alamat lengkap tidak ditampilkan ulang; server membacanya langsung dari Wallet PR.Social saat kamu konfirmasi.</small>
+                  </div>
+                  <div class="form-field" id="walletCustomAddrWrap">
+                    <label for="walletAddress">Alamat payout</label>
+                    <input id="walletAddress" class="input wd-addr-input" type="text" autocomplete="off" spellcheck="false" placeholder="Masukkan alamat payout sesuai jaringan metode" disabled>
+                    <small id="walletAddressHint">Masukkan alamat payout yang benar untuk metode terpilih.</small>
+                  </div>
+                </div>
+
+                <div class="wd-form-actions">
+                  <button class="btn btn-primary" id="walletWithdrawBtn" type="button" disabled>
+                    <svg class="icon"><use href="#i-shield"/></svg><span>Tinjau &amp; Tarik</span>
+                  </button>
+                  <span class="wd-form-note" id="walletFormNote">Penarikan hanya dikirim setelah kamu menekan konfirmasi.</span>
+                </div>
+              </div>
+
+              <div class="wd-result hidden" id="walletWithdrawResult"></div>
+
+              <div class="wd-locks" id="walletLocks">
+                <div class="wd-list-head"><strong>Rincian saldo ditahan</strong><span id="walletLocksMeta">—</span></div>
+                <div class="wd-lock-grid" id="walletLockGrid"></div>
+                <div class="wd-hold-details" id="walletHoldDetails"></div>
+              </div>
+            </article>
+
+            <article class="card wd-card wd-address-card">
+              <div class="wd-card-head">
+                <span class="wd-card-ico tone-purple"><svg class="icon"><use href="#i-link"/></svg></span>
+                <div class="wd-card-title">
+                  <div class="eyebrow">Payout address</div>
+                  <h2>Alamat Payout</h2>
+                  <p id="walletAddressSub">Alamat tersimpan per metode. Perubahan alamat butuh kode verifikasi resmi dari email PR.Social.</p>
+                </div>
+                <span class="badge gray" id="walletAddrBadge">—</span>
+              </div>
+
+              <div class="wd-addr-list" id="walletAddressList">
+                <div class="wd-inline-empty">Memuat alamat payout…</div>
+              </div>
+
+              <div class="wd-addr-editor" id="walletAddrEditor">
+                <div class="wd-list-head"><strong id="walletAddrEditorTitle">Tambah / ubah alamat payout</strong><span id="walletAddrEditorMeta">—</span></div>
+                <div class="wd-form-row">
+                  <div class="form-field">
+                    <label for="walletAddrMethod">Metode</label>
+                    <select id="walletAddrMethod" class="input" aria-haspopup="listbox" aria-expanded="false" disabled>
+                      <option value="">Belum ada metode</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="walletAddrInput">Alamat / nomor kartu</label>
+                    <input id="walletAddrInput" class="input wd-addr-input" type="text" autocomplete="off" spellcheck="false" placeholder="Alamat payout baru" disabled>
+                  </div>
+                </div>
+                <small class="wd-addr-hint" id="walletAddrHint">Alamat lengkap hanya dikirim ke PR.Social dan tidak ditampilkan lagi setelah disimpan.</small>
+                <div class="wd-form-actions">
+                  <button class="btn btn-primary btn-sm" id="walletAddrSaveBtn" type="button" disabled>
+                    <svg class="icon"><use href="#i-check"/></svg><span>Simpan Alamat</span>
+                  </button>
+                  <button class="btn btn-ghost btn-sm hidden" id="walletAddrCloseEditorBtn" type="button">Batal</button>
+                </div>
+                <div class="wd-code-box hidden" id="walletAddrCodeBox">
+                  <strong>Verifikasi alamat payout</strong>
+                  <p id="walletAddrCodeInfo">Masukkan kode 6 digit yang dikirim PR.Social ke email akun.</p>
+                  <div class="wd-code-row">
+                    <input id="walletAddrCodeInput" class="input wd-code-input" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 digit">
+                    <button class="btn btn-primary btn-sm" id="walletAddrCodeConfirmBtn" type="button">Verifikasi</button>
+                    <button class="btn btn-ghost btn-sm" id="walletAddrCodeCancelBtn" type="button">Batalkan Perubahan</button>
+                  </div>
+                  <div class="wd-inline-err hidden" id="walletAddrCodeErr"></div>
+                </div>
+              </div>
+
+              <div class="wd-addr-foot">
+                <span id="walletAddrFootNote">Belum ada perubahan tertunda.</span>
+                <a class="btn btn-soft btn-sm" id="walletOpenAddrSite" href="https://pr.social/wallet" target="_blank" rel="noopener noreferrer">
+                  <svg class="icon"><use href="#i-external"/></svg><span>Kelola di PR.Social</span>
+                </a>
+              </div>
+            </article>
+          </div>
+
+          <article class="card wd-card wd-history-card">
+            <div class="wd-card-head">
+              <span class="wd-card-ico tone-green"><svg class="icon"><use href="#i-orders"/></svg></span>
+              <div class="wd-card-title">
+                <div class="eyebrow">Riwayat payout</div>
+                <h2>Penarikan &amp; Status</h2>
+                <p id="walletHistorySub">Status: ditahan, antrean, dikirim, dibayar, ditolak, atau dibatalkan.</p>
+              </div>
+              <span class="badge gray" id="walletHistoryBadge">—</span>
+            </div>
+            <div class="wd-history-counts" id="walletHistoryCounts"></div>
+            <div class="table-wrap" id="walletHistoryWrap">
+              <table class="data-table table-cards wd-table">
+                <thead>
+                  <tr><th>Waktu</th><th>Metode</th><th class="right">Nominal / Net</th><th>Status</th><th>Alamat</th><th>TX / ID</th></tr>
+                </thead>
+                <tbody id="walletHistoryBody"></tbody>
+              </table>
+            </div>
+            <div class="empty-state wd-empty hidden" id="walletHistoryEmpty">
+              <div class="empty-icon"><svg class="icon"><use href="#i-wallet"/></svg></div>
+              <h3>Belum ada riwayat payout</h3>
+              <p>Permintaan penarikan yang pernah dibuat akan tampil di sini beserta statusnya.</p>
+            </div>
+            <div class="wd-history-more hidden" id="walletHistoryMore"></div>
+          </article>
+
+          <div class="wd-meta" id="walletMeta"><svg class="icon"><use href="#i-info"/></svg><span>Belum dimuat — data Wallet PR.Social diambil otomatis saat menu ini dibuka.</span></div>
         </section>
 
         <!-- ================= GENERATE ================= -->

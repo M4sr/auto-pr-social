@@ -68,6 +68,14 @@ from .prsocial_tools import (
     fetch_tools_snapshot,
     perform_account_action,
 )
+from .prsocial_wallet import (
+    WalletActionError,
+    cancel_address as wallet_cancel_address,
+    confirm_address as wallet_confirm_address,
+    fetch_wallet_snapshot,
+    perform_withdraw as wallet_perform_withdraw,
+    save_address as wallet_save_address,
+)
 
 WEB_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 STATIC_FILES = {
@@ -211,6 +219,12 @@ class GuiBackend:
         self._tools_fetch_lock = threading.Lock()
         self._tools_data = None
         self._tools_fetched_at = 0.0
+
+        # Wallet PR.Social: snapshot read-only + penarikan/alamat terkonfirmasi
+        self._wallet_lock = threading.RLock()
+        self._wallet_fetch_lock = threading.Lock()
+        self._wallet_data = None
+        self._wallet_fetched_at = 0.0
 
     # ------------------------------------------------------------------ #
     # scrape data resmi PR.Social (read-only, cache + refresh background)
@@ -721,6 +735,170 @@ class GuiBackend:
             self._tools_fetched_at = 0.0
         self.emit(logging.INFO, "Alat PR.Social: aksi Web Worker %s untuk akun #%s lewat GUI" % (
             result.get("action") or action, result.get("id") or account_id))
+        return result
+
+    # ------------------------------------------------------------------ #
+    # Wallet PR.Social: snapshot read-only + aksi terkonfirmasi
+    # ------------------------------------------------------------------ #
+
+    def _invalidate_wallet_cache(self):
+        with self._wallet_lock:
+            self._wallet_data = None
+            self._wallet_fetched_at = 0.0
+
+    def wallet_snapshot(self, refresh=False):
+        cache_ttl = 20.0
+        with self._wallet_lock:
+            cached = self._wallet_data
+            if (cached is not None and not refresh
+                    and (time.time() - self._wallet_fetched_at) < cache_ttl):
+                return copy.deepcopy(cached)
+        if not self._wallet_fetch_lock.acquire(timeout=25):
+            with self._wallet_lock:
+                if self._wallet_data is not None:
+                    return copy.deepcopy(self._wallet_data)
+            raise GuiError("Permintaan Wallet PR.Social masih berjalan — coba lagi sebentar.", 503)
+        try:
+            with self._wallet_lock:
+                cached = self._wallet_data
+                if (cached is not None and not refresh
+                        and (time.time() - self._wallet_fetched_at) < cache_ttl):
+                    return copy.deepcopy(cached)
+            try:
+                snap = fetch_wallet_snapshot(self.cfg, timeout=20)
+                if not isinstance(snap, dict):
+                    snap = {
+                        "ok": False,
+                        "source": "prsocial-wallet",
+                        "error": "Gagal memuat Wallet PR.Social (format data tidak dikenal).",
+                    }
+            except Exception as exc:  # noqa: BLE001
+                snap = {
+                    "ok": False,
+                    "source": "prsocial-wallet",
+                    "source_label": "Wallet PR.Social",
+                    "read_only": True,
+                    "session_found": False,
+                    "error": "Gagal memuat Wallet PR.Social (%s)." % type(exc).__name__,
+                    "warning": "",
+                }
+            now_ts = time.time()
+            if not isinstance(snap.get("fetched_at"), (int, float)):
+                snap["fetched_at"] = round(now_ts, 3)
+            if not isinstance(snap.get("fetched_iso"), str) or not snap.get("fetched_iso"):
+                snap["fetched_iso"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now_ts))
+            if not isinstance(snap.get("warning"), str):
+                snap["warning"] = ""
+            if not isinstance(snap.get("error"), str):
+                snap["error"] = ""
+            if not snap.get("ok") and cached is not None:
+                stale = copy.deepcopy(cached)
+                stale["stale"] = True
+                stale["warning"] = snap.get("error") or "Refresh gagal — menampilkan data terakhir."
+                return stale
+            with self._wallet_lock:
+                self._wallet_data = snap
+                self._wallet_fetched_at = time.time()
+            out = copy.deepcopy(snap)
+            out["stale"] = False
+            return out
+        finally:
+            try:
+                self._wallet_fetch_lock.release()
+            except RuntimeError:
+                pass
+
+    def wallet_withdraw(self, payload):
+        payload = payload if isinstance(payload, dict) else {}
+        if payload.get("confirm") is not True:
+            raise GuiError("Konfirmasi diperlukan sebelum membuat penarikan nyata di PR.Social.", 400)
+        method = str(payload.get("method") or "").strip().lower()
+        amount = payload.get("amount")
+        wallet_address = payload.get("wallet_address")
+        if not isinstance(wallet_address, str):
+            wallet_address = ""
+        key = str(payload.get("key") or "").strip().lower()
+        use_saved = payload.get("use_saved") is True
+        use_last = payload.get("use_last") is True
+        try:
+            result = wallet_perform_withdraw(
+                self.cfg, amount, method, wallet_address=wallet_address, key=key,
+                use_saved=use_saved, use_last=use_last, confirm=True, timeout=25)
+        except WalletActionError as exc:
+            status = 401 if exc.code == "NO_SESSION" else 400
+            error = GuiError(exc.message, status)
+            error.code = exc.code
+            error.details = getattr(exc, "details", {})
+            raise error
+        except Exception as exc:  # noqa: BLE001
+            raise GuiError("Permintaan penarikan gagal (%s)." % type(exc).__name__, 500)
+        self._invalidate_wallet_cache()
+        self.emit(logging.INFO, "Wallet PR.Social: permintaan penarikan %s via %s dikirim lewat GUI (ID %s)" % (
+            result.get("requestedAmount"), method, result.get("withdrawalId") or "—"))
+        return result
+
+    def wallet_address_save(self, payload):
+        payload = payload if isinstance(payload, dict) else {}
+        if payload.get("confirm") is not True:
+            raise GuiError("Konfirmasi diperlukan sebelum mengubah alamat payout PR.Social.", 400)
+        method = str(payload.get("method") or "").strip().lower()
+        address = payload.get("address")
+        if not isinstance(address, str):
+            address = ""
+        try:
+            result = wallet_save_address(self.cfg, method, address, confirm=True, timeout=25)
+        except WalletActionError as exc:
+            status = 401 if exc.code == "NO_SESSION" else 400
+            error = GuiError(exc.message, status)
+            error.code = exc.code
+            error.details = getattr(exc, "details", {})
+            raise error
+        except Exception as exc:  # noqa: BLE001
+            raise GuiError("Alamat payout gagal disimpan (%s)." % type(exc).__name__, 500)
+        self._invalidate_wallet_cache()
+        self.emit(logging.INFO, "Wallet PR.Social: alamat payout %s disimpan/diperbarui lewat GUI" % method)
+        return result
+
+    def wallet_address_confirm(self, payload):
+        payload = payload if isinstance(payload, dict) else {}
+        if payload.get("confirm") is not True:
+            raise GuiError("Konfirmasi diperlukan sebelum memverifikasi alamat payout PR.Social.", 400)
+        method = str(payload.get("method") or "").strip().lower()
+        address = payload.get("address")
+        if not isinstance(address, str):
+            address = ""
+        code = payload.get("code")
+        try:
+            result = wallet_confirm_address(self.cfg, method, address, code, confirm=True, timeout=25)
+        except WalletActionError as exc:
+            status = 401 if exc.code == "NO_SESSION" else 400
+            error = GuiError(exc.message, status)
+            error.code = exc.code
+            error.details = getattr(exc, "details", {})
+            raise error
+        except Exception as exc:  # noqa: BLE001
+            raise GuiError("Kode verifikasi gagal diproses (%s)." % type(exc).__name__, 500)
+        self._invalidate_wallet_cache()
+        self.emit(logging.INFO, "Wallet PR.Social: alamat payout %s diverifikasi lewat GUI" % method)
+        return result
+
+    def wallet_address_cancel(self, payload):
+        payload = payload if isinstance(payload, dict) else {}
+        if payload.get("confirm") is not True:
+            raise GuiError("Konfirmasi diperlukan sebelum membatalkan perubahan alamat payout PR.Social.", 400)
+        method = str(payload.get("method") or "").strip().lower()
+        try:
+            result = wallet_cancel_address(self.cfg, method, confirm=True, timeout=25)
+        except WalletActionError as exc:
+            status = 401 if exc.code == "NO_SESSION" else 400
+            error = GuiError(exc.message, status)
+            error.code = exc.code
+            error.details = getattr(exc, "details", {})
+            raise error
+        except Exception as exc:  # noqa: BLE001
+            raise GuiError("Perubahan alamat gagal dibatalkan (%s)." % type(exc).__name__, 500)
+        self._invalidate_wallet_cache()
+        self.emit(logging.INFO, "Wallet PR.Social: perubahan alamat payout %s dibatalkan lewat GUI" % method)
         return result
 
     # ------------------------------------------------------------------ #
@@ -3254,6 +3432,11 @@ class GuiHandler(BaseHTTPRequestHandler):
                 refresh = bool(query.get("refresh"))
                 self._send_json({"ok": True, "tools": self.backend.tools_snapshot(refresh=refresh)})
                 return
+            if path == "/api/wallet/snapshot":
+                query = parse_qs(parsed.query)
+                refresh = bool(query.get("refresh"))
+                self._send_json({"ok": True, "wallet": self.backend.wallet_snapshot(refresh=refresh)})
+                return
             self._send_json({"ok": False, "error": "not found"}, 404)
         except BrokenPipeError:
             pass
@@ -3326,6 +3509,14 @@ class GuiHandler(BaseHTTPRequestHandler):
                 result = self.backend.external_session_import(payload)
             elif path == "/api/tools/account-action":
                 result = self.backend.tools_account_action(payload)
+            elif path == "/api/wallet/withdraw":
+                result = self.backend.wallet_withdraw(payload)
+            elif path == "/api/wallet/address":
+                result = self.backend.wallet_address_save(payload)
+            elif path == "/api/wallet/address/confirm":
+                result = self.backend.wallet_address_confirm(payload)
+            elif path == "/api/wallet/address/cancel":
+                result = self.backend.wallet_address_cancel(payload)
             elif path == "/api/shutdown":
                 self.backend.request_shutdown()
                 result = {"ok": True, "message": "Mematikan aplikasi…"}
@@ -3334,7 +3525,14 @@ class GuiHandler(BaseHTTPRequestHandler):
                 return
             self._send_json(result)
         except GuiError as exc:
-            self._send_json({"ok": False, "error": exc.message}, exc.status)
+            extra = {"ok": False, "error": exc.message}
+            code = getattr(exc, "code", "")
+            if code:
+                extra["code"] = code
+            details = getattr(exc, "details", None)
+            if isinstance(details, dict) and details:
+                extra["details"] = details
+            self._send_json(extra, exc.status)
         except BrokenPipeError:
             pass
         except Exception as exc:  # noqa: BLE001

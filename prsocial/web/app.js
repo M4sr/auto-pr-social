@@ -12,6 +12,7 @@
     tasks: ["Tugas Saya", "Order yang diambil worker & status pengerjaannya"],
     services: ["Tugas & Layanan", "Layanan API + daftar platform live PR.Social"],
     external: ["Worker Web", "Tugas eksternal non-IG (eksperimental) — read-only, dry-run & manual"],
+    wallet: ["Penarikan", "Wallet PR.Social — tarik saldo, alamat payout & riwayat"],
     tools: ["Alat", "PR.Social Tools — Jelajah, Web Worker & aplikasi Android"],
     generate: ["Generate Akun", "Auto-registrasi PR.SOCIAL & kredensial platform sosial"],
     help: ["Bantuan", "Panduan menu, platform & tips penggunaan"],
@@ -189,6 +190,14 @@
     },
     webSocials: { data: null, busy: false, loaded: false },
     tools: { data: null, busy: false, loaded: false, actionBusy: false, error: "", renderSig: "" },
+    wallet: {
+      data: null, busy: false, loaded: false, error: "", renderSig: "",
+      actionBusy: false, lastResult: null,
+      form: { method: "", amount: "", address: "", useSaved: true },
+      key: "", keySig: "", methodSig: "",
+      pendingAddr: null, addrBusy: false,
+      addrEditor: false, addrMethod: "", addrInput: "",
+    },
     earningsSim: { enabled: false, values: null, updatedAt: 0 },
   };
 
@@ -446,7 +455,11 @@
     try { data = await res.json(); } catch (e) { data = null; }
     if (!res.ok || (data && data.error && data.ok === false)) {
       const msg = (data && data.error) ? data.error : ("HTTP " + res.status);
-      throw new Error(msg);
+      const err = new Error(msg);
+      if (data && data.code) err.code = data.code;
+      if (data && data.details) err.details = data.details;
+      if (data && data.wait) err.wait = data.wait;
+      throw err;
     }
     if (!data) throw new Error("Respon server tidak valid");
     return data;
@@ -645,6 +658,9 @@
     if (view === "tools" && !state.tools.loaded && !state.tools.busy) {
       loadToolsSnapshot(false);
     }
+    if (view === "wallet" && !state.wallet.loaded && !state.wallet.busy) {
+      loadWalletSnapshot(false);
+    }
     if (state.data) renderActive();
   }
 
@@ -660,6 +676,7 @@
     else if (view === "services") renderServices(data);
     else if (view === "external") renderExternal(data);
     else if (view === "tools") renderTools(data);
+    else if (view === "wallet") renderWallet(data);
     else if (view === "help") renderHelp(data);
     refreshPickersFromState(false);
     syncPlatformButtons();
@@ -3562,6 +3579,1209 @@
     } finally {
       state.tools.actionBusy = false;
       if (state.data && state.view === "tools") renderTools(state.data);
+    }
+  }
+
+  /* ------------------------------ Penarikan / Wallet PR.Social ------------------------------ */
+
+  const WALLET_METHOD_META = {
+    usdt_bep20: { label: "USDT · BEP20", short: "USDT BEP20", net: "BNB Smart Chain (BEP20)", unit: "USDT", note: "Biaya jaringan dari PR.Social ditambahkan ke nominal." },
+    usdt_ton: { label: "USDT · TON", short: "USDT TON", net: "TON", unit: "USDT", note: "Biaya jaringan dari PR.Social ditambahkan ke nominal." },
+    usdt_trc20: { label: "USDT · TRC20", short: "USDT TRC20", net: "Tron (TRC20)", unit: "USDT", note: "Biaya jaringan dari PR.Social ditambahkan ke nominal." },
+    trx: { label: "TRX · Tron", short: "TRX", net: "Tron", unit: "TRX", note: "Nilai tukar TRX dihitung saat penarikan dikirim." },
+    toncoin: { label: "GRAM · TON", short: "GRAM TON", net: "TON", unit: "GRAM", note: "Nilai tukar GRAM/TON dihitung saat penarikan dikirim." },
+    card_rub: { label: "Kartu Bank · RUB", short: "Kartu RUB", net: "Kartu bank", unit: "RUB", note: "Nominal kartu mengikuti kurs resmi saat penarikan." },
+  };
+  const WALLET_ADDR_PATTERNS = {
+    usdt_bep20: /^0x[a-fA-F0-9]{40}$/,
+    usdt_trc20: /^T[1-9A-HJ-NP-Za-km-z]{33}$/,
+    trx: /^T[1-9A-HJ-NP-Za-km-z]{33}$/,
+    toncoin: /^(?:[EU]Q[A-Za-z0-9_-]{46}|0:[a-fA-F0-9]{64})$/,
+    usdt_ton: /^(?:[EU]Q[A-Za-z0-9_-]{46}|0:[a-fA-F0-9]{64})$/,
+  };
+  const WALLET_ADDR_HINT = {
+    usdt_bep20: "Alamat BEP20 diawali 0x dan panjangnya 42 karakter.",
+    usdt_trc20: "Alamat TRC20 diawali T dan panjangnya 34 karakter.",
+    trx: "Alamat TRX diawali T dan panjangnya 34 karakter.",
+    toncoin: "Alamat TON diawali UQ/EQ (48 karakter) atau 0: diikuti 64 hex.",
+    usdt_ton: "Alamat TON diawali UQ/EQ (48 karakter) atau 0: diikuti 64 hex.",
+    card_rub: "Nomor kartu 16–19 digit dan lolos pemeriksaan Luhn.",
+  };
+  const WALLET_GATE_TEXT = {
+    restricted: "Akun dibatasi PR.Social — penarikan tidak tersedia.",
+    paused: "Penarikan sedang dijeda sementara oleh PR.Social.",
+    no_methods: "Tidak ada metode penarikan yang sedang terbuka.",
+    email_unverified: "Email akun PR.Social belum terverifikasi — verifikasi dulu di situs resmi.",
+    cooldown: "Masih masa jeda setelah penarikan sebelumnya ditolak.",
+    waiting_limit: "Batas penarikan yang menunggu sudah tercapai.",
+    below_minimum: "Saldo bebas di bawah minimum penarikan.",
+  };
+  const WALLET_STATE_META = {
+    hold: ["Ditahan", "amber"],
+    queue: ["Antrean", "cyan"],
+    sending: ["Dikirim", "cyan"],
+    paid: ["Dibayar", "green"],
+    rejected: ["Ditolak", "red"],
+    cancelled: ["Dibatalkan", "gray"],
+    unknown: ["Tidak diketahui", "gray"],
+  };
+  const WALLET_TX_BASE = {
+    usdt_bep20: "https://bscscan.com/tx/",
+    trx: "https://tronscan.org/#/transaction/",
+    usdt_trc20: "https://tronscan.org/#/transaction/",
+    toncoin: "https://tonviewer.com/transaction/",
+    usdt_ton: "https://tonviewer.com/transaction/",
+  };
+
+  function wdUsd(value) {
+    const n = Number(value);
+    return "$" + (isFinite(n) ? Math.max(0, n) : 0).toFixed(4);
+  }
+  function wdInt(value) {
+    const n = Number(value);
+    return isFinite(n) ? Math.max(0, Math.round(n)) : 0;
+  }
+  function wdMethodMeta(id) {
+    const key = String(id || "").toLowerCase();
+    if (WALLET_METHOD_META[key]) return WALLET_METHOD_META[key];
+    return { label: (key || "—").toUpperCase(), short: (key || "—").toUpperCase(), net: "—", unit: "", note: "" };
+  }
+  function wdMethodLabel(id) { return wdMethodMeta(id).label; }
+  function wdMethodFromSnapshot(snap, id) {
+    const list = (snap && Array.isArray(snap.methods)) ? snap.methods : [];
+    const key = String(id || "").toLowerCase();
+    for (let i = 0; i < list.length; i++) {
+      if (list[i] && String(list[i].id || "").toLowerCase() === key) return list[i];
+    }
+    return null;
+  }
+  function wdMaskAddress(value, method) {
+    const raw = String(value || "").trim();
+    if (!raw) return "";
+    const mid = String(method || "").toLowerCase();
+    const compactDigits = raw.replace(/[\s-]/g, "");
+    if (mid === "card_rub" || (/^\d+$/.test(compactDigits) && compactDigits.length >= 12 && compactDigits.length <= 19)) {
+      const digits = raw.replace(/\D/g, "");
+      return digits.length >= 4 ? "•••• " + digits.slice(-4) : "••••";
+    }
+    const compact = raw.replace(/\s+/g, "");
+    if (compact.length <= 10) return "••••";
+    return compact.slice(0, 6) + "…" + compact.slice(-4);
+  }
+  function wdLuhnOk(digits) {
+    let total = 0, dbl = false;
+    for (let i = digits.length - 1; i >= 0; i--) {
+      let v = digits.charCodeAt(i) - 48;
+      if (dbl) { v *= 2; if (v > 9) v -= 9; }
+      total += v; dbl = !dbl;
+    }
+    return total % 10 === 0;
+  }
+  function wdAddressError(method, value) {
+    const mid = String(method || "").toLowerCase();
+    const text = String(value || "").replace(/\s+/g, "");
+    if (!text) return "Alamat payout wajib diisi.";
+    if (text.length > 160) return "Alamat payout terlalu panjang.";
+    if (mid === "card_rub") {
+      const digits = text.replace(/-/g, "");
+      if (!/^\d{16,19}$/.test(digits)) return WALLET_ADDR_HINT.card_rub;
+      if (!wdLuhnOk(digits)) return "Nomor kartu tidak valid.";
+      return "";
+    }
+    const re = WALLET_ADDR_PATTERNS[mid];
+    if (re) return re.test(text) ? "" : (WALLET_ADDR_HINT[mid] || "Alamat payout tidak valid untuk metode ini.");
+    if (!/^[A-Za-z0-9:_-]{6,160}$/.test(text)) return "Masukkan alamat payout yang valid.";
+    return "";
+  }
+  function wdNewKey() {
+    const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+    const out = [];
+    try {
+      const buf = new Uint8Array(24);
+      window.crypto.getRandomValues(buf);
+      for (let i = 0; i < 24; i++) out.push(chars.charAt(buf[i] % 36));
+      return out.join("");
+    } catch (e) {
+      for (let i = 0; i < 24; i++) out.push(chars.charAt(Math.floor(Math.random() * 36)));
+      return out.join("");
+    }
+  }
+  function wdFormKey(f) {
+    return JSON.stringify([f.method || "", String(f.amount || "").trim(), !!f.useSaved, String(f.address || "").trim()]);
+  }
+  function wdTouchForm(forceKey) {
+    const f = state.wallet.form;
+    const sig = wdFormKey(f);
+    if (forceKey || sig !== state.wallet.keySig || !state.wallet.key) {
+      state.wallet.key = wdNewKey();
+      state.wallet.keySig = sig;
+    }
+  }
+  function wdMethods(snap) {
+    const out = [];
+    const seen = {};
+    const list = (snap && Array.isArray(snap.methods)) ? snap.methods : [];
+    list.forEach((m) => {
+      const id = String((m && m.id) || "").toLowerCase();
+      if (!id || seen[id]) return;
+      seen[id] = true;
+      out.push({ id: id, open: true, snap: m });
+    });
+    const addrs = (snap && snap.addresses && typeof snap.addresses === "object") ? snap.addresses : {};
+    Object.keys(addrs).forEach((id) => {
+      const key = String(id || "").toLowerCase();
+      if (!key || seen[key]) return;
+      seen[key] = true;
+      out.push({ id: key, open: false, snap: null });
+    });
+    return out;
+  }
+  function wdMethodFeePct(snap, methodId) {
+    const m = wdMethodFromSnapshot(snap, methodId);
+    if (m && m.fee_pct != null) return Number(m.fee_pct) || 0;
+    const rules = (snap && snap.rules) || {};
+    return Number(rules.fee_pct) || 0;
+  }
+  function wdFeePreview(snap, methodId, amount) {
+    const v = Number(String(amount == null ? "" : amount).replace(",", "."));
+    const m = wdMethodFromSnapshot(snap, methodId);
+    if (!m || !isFinite(v) || v <= 0) return { ok: false, fee: 0, net: 0, min: m ? Number(m.min_effective || m.min || 0) : 0 };
+    const pct = wdMethodFeePct(snap, methodId);
+    const fix = Number(m.fee) || 0;
+    const fee = Math.round(v * 10000 * (pct / 100)) / 10000 + fix;
+    return { ok: true, fee: fee, net: Math.max(0, v - fee), min: Number(m.min_effective || m.min || 0) };
+  }
+  function wdGateReasonText(code, snap) {
+    const gates = (snap && snap.gates) || {};
+    const rules = (snap && snap.rules) || {};
+    if (code === "cooldown" && rules.cooldown_until) return WALLET_GATE_TEXT.cooldown + " Sampai " + fmtIsoTime(rules.cooldown_until) + ".";
+    if (code === "waiting_limit") return WALLET_GATE_TEXT.waiting_limit + " (" + wdInt(gates.pending) + "/" + wdInt(gates.wait_max) + " menunggu).";
+    if (code === "below_minimum") return WALLET_GATE_TEXT.below_minimum + " Saldo bebas " + wdUsd(gates.free_balance) + ", minimum " + wdUsd(gates.min_withdraw) + ".";
+    return WALLET_GATE_TEXT[code] || ("Penarikan diblokir: " + String(code || "tidak diketahui") + ".");
+  }
+  function wdStateBadge(stateCode) {
+    const meta = WALLET_STATE_META[String(stateCode || "").toLowerCase()] || WALLET_STATE_META.unknown;
+    return '<span class="badge ' + meta[1] + '">' + esc(meta[0]) + "</span>";
+  }
+
+  function wdAdoptSnapshot(snap) {
+    if (!snap || !snap.ok) return;
+    const methods = wdMethods(snap);
+    const f = state.wallet.form;
+    if (!f.method || !methods.some((m) => m.id === f.method)) {
+      f.method = methods.length ? methods[0].id : "";
+      f.useSaved = true;
+      f.amount = "";
+      f.address = "";
+      wdTouchForm(true);
+    }
+    const addrs = (snap.addresses && typeof snap.addresses === "object") ? snap.addresses : {};
+    if (!addrs[f.method]) f.useSaved = false;
+    else if (f.useSaved == null) f.useSaved = true;
+    const cur = state.wallet.addrMethod;
+    if (!cur || !methods.some((m) => m.id === cur)) {
+      state.wallet.addrMethod = f.method || (methods.length ? methods[0].id : "");
+    }
+  }
+
+  function wdSyncSelectOptions(snap, force) {
+    const methods = wdMethods(snap);
+    const sig = methods.map((m) => m.id + ":" + m.open + ":" + (m.snap ? m.snap.min_effective : "")).join("|");
+    if (!force && sig === state.wallet.methodSig) return;
+    state.wallet.methodSig = sig;
+    ["walletMethod", "walletAddrMethod"].forEach((id) => {
+      const sel = $(id);
+      if (!sel) return;
+      const prev = sel.value;
+      if (!methods.length) {
+        sel.innerHTML = '<option value="">Belum ada metode</option>';
+        sel.disabled = true;
+        return;
+      }
+      sel.innerHTML = methods.map((m) => {
+        const meta = wdMethodMeta(m.id);
+        const mSnap = m.snap;
+        const suffix = m.open
+          ? " — min " + wdUsd(mSnap ? (mSnap.min_effective != null ? mSnap.min_effective : mSnap.min) : 0)
+          : " — belum terbuka";
+        return '<option value="' + esc(m.id) + '"' + (m.open ? "" : " disabled") + ">" + esc(meta.label + suffix) + "</option>";
+      }).join("");
+      sel.disabled = false;
+      const wanted = (id === "walletMethod") ? state.wallet.form.method : state.wallet.addrMethod;
+      if (wanted && methods.some((m) => m.id === wanted && m.open)) sel.value = wanted;
+      else if (prev && methods.some((m) => m.id === prev && m.open)) sel.value = prev;
+      else {
+        const firstOpen = methods.find((m) => m.open);
+        sel.value = firstOpen ? firstOpen.id : "";
+      }
+    });
+  }
+
+  function syncWalletFormUI() {
+    const snap = state.wallet.data;
+    const f = state.wallet.form;
+    const actBusy = !!state.wallet.actionBusy;
+    const methodSel = $("walletMethod");
+    const amountEl = $("walletAmount");
+    const addrEl = $("walletAddress");
+    const useSavedEl = $("walletUseSavedAddr");
+    const savedWrap = $("walletSavedAddrWrap");
+    const customWrap = $("walletCustomAddrWrap");
+    const maxBtn = $("walletMaxBtn");
+    const submitBtn = $("walletWithdrawBtn");
+    const feeHint = $("walletFeeHint");
+    const note = $("walletFormNote");
+    const ok = !!(snap && snap.ok);
+    const gates = (snap && snap.gates) || {};
+    const addrs = (snap && snap.addresses && typeof snap.addresses === "object") ? snap.addresses : {};
+    const saved = f.method ? addrs[f.method] : null;
+    const canReq = ok && !!gates.can_request && !actBusy;
+    const methods = wdMethods(snap);
+    const openIds = {};
+    methods.forEach((m) => { if (m.open) openIds[m.id] = true; });
+
+    if (methodSel) {
+      methodSel.disabled = !(ok && !actBusy) || !methods.some((m) => m.open);
+      if (f.method) methodSel.value = f.method;
+    }
+    if (amountEl) {
+      amountEl.disabled = !canReq;
+      if (amountEl.value !== (f.amount || "")) amountEl.value = f.amount || "";
+    }
+    if (maxBtn) maxBtn.disabled = !canReq || (Number(gates.free_balance) < Number(gates.min_withdraw));
+    if (addrEl) addrEl.disabled = !canReq;
+
+    if (savedWrap) savedWrap.classList.toggle("hidden", !saved);
+    if (saved && useSavedEl) {
+      useSavedEl.checked = f.useSaved !== false;
+      useSavedEl.disabled = !canReq;
+      const masked = $("walletSavedAddrMasked");
+      if (masked) masked.textContent = saved.address_masked || "—";
+      const sNote = $("walletSavedAddrNote");
+      if (sNote) {
+        let text = "Alamat lengkap tidak ditampilkan ulang; server membacanya langsung dari Wallet PR.Social saat konfirmasi.";
+        if (saved.review) text = "Alamat ini masih dalam peninjauan PR.Social; payout bisa menunggu sampai lolos peninjauan.";
+        else if (saved.refused) text = "Alamat ini sebelumnya ditolak PR.Social — pertimbangkan mengganti alamat.";
+        else if (saved.used) text = "Alamat tersimpan pernah dipakai untuk payout.";
+        sNote.textContent = text;
+      }
+    }
+    const needCustom = !saved || f.useSaved === false;
+    if (customWrap) customWrap.classList.toggle("hidden", !needCustom);
+    if (addrEl) {
+      if (addrEl.value !== (f.address || "")) addrEl.value = f.address || "";
+      addrEl.placeholder = "Masukkan alamat payout " + ((snap && snap.rules && snap.rules.problem) ? "" : "sesuai jaringan metode");
+    }
+    const aHint = $("walletAddressHint");
+    if (aHint) aHint.textContent = (WALLET_ADDR_HINT[f.method] || "Masukkan alamat payout yang valid (6–160 karakter, tanpa spasi).") + (saved ? " Centang alamat tersimpan untuk memakai yang lama." : "");
+
+    if (snap && snap.ok) {
+      const m = wdMethodFromSnapshot(snap, f.method);
+      const minEff = m ? Number(m.min_effective != null ? m.min_effective : m.min) || 0 : 0;
+      const prev = wdFeePreview(snap, f.method, f.amount);
+      const hasAmount = String(f.amount || "").trim() !== "";
+      let hint = "";
+      if (m) {
+        hint = "Minimal " + wdUsd(minEff);
+        if (hasAmount && prev.ok) {
+          hint += " · Biaya " + wdUsd(prev.fee) + " · Diterima " + wdUsd(prev.net);
+        } else if (Number(m.fee) > 0 || wdMethodFeePct(snap, f.method) > 0) {
+          hint += " · Biaya " + wdUsd(Number(m.fee) || 0) + (wdMethodFeePct(snap, f.method) ? " + " + wdMethodFeePct(snap, f.method) + "%" : "");
+        }
+        hint += " · " + ((WALLET_METHOD_META[f.method] && WALLET_METHOD_META[f.method].note) || "Nilai tukar bisa berubah saat dikirim.");
+      } else {
+        hint = "Pilih metode penarikan yang tersedia.";
+      }
+      if (feeHint) feeHint.textContent = hint;
+    } else if (feeHint) {
+      feeHint.textContent = "Minimal penarikan dan biaya akan muncul setelah data Wallet dimuat.";
+    }
+
+    let check = "";
+    if (!snap) check = "Memuat data Wallet PR.Social…";
+    else if (!snap.ok) check = snap.error || "Wallet PR.Social belum bisa dimuat.";
+    else if (!gates.can_request) {
+      const reasons = Array.isArray(gates.reasons) ? gates.reasons : [];
+      check = reasons.length ? wdGateReasonText(reasons[0], snap) : "Penarikan sedang tidak tersedia.";
+    } else if (!f.method) check = "Belum ada metode penarikan.";
+    else if (!hasAmountFor(f)) check = "Isi nominal USD, contoh 2.50.";
+    else check = wdWithdrawCheck(snap, f).error || ("Siap ditinjau · metode " + wdMethodLabel(f.method) + " · konfirmasi diperlukan.");
+
+    const checkErr = !!check && ok && !!gates.can_request && (
+      String(f.amount || "").trim() !== "" || (needCustom && String(f.address || "").trim() !== "") || wdWithdrawCheck(snap, f).error
+    );
+    if (note) {
+      note.textContent = check;
+      note.classList.toggle("is-error", !!checkErr);
+      note.classList.toggle("is-ok", !checkErr && ok && !!gates.can_request && !wdWithdrawCheck(snap, f).error && hasAmountFor(f));
+    }
+    if (submitBtn) {
+      submitBtn.disabled = !ok || !gates.can_request || actBusy || !!wdWithdrawCheck(snap, f).error;
+      const label = submitBtn.querySelector("span");
+      if (label) label.textContent = actBusy ? "Mengirim…" : "Tinjau & Tarik";
+    }
+    if (snap && snap.ok) {
+      const sub = $("walletWithdrawSub");
+      if (sub) sub.textContent = "Metode " + wdMethodLabel(f.method) + " · saldo bisa ditarik " + wdUsd(snap.withdrawable) + ".";
+    }
+  }
+  function hasAmountFor(f) {
+    return String((f && f.amount) || "").replace(",", ".").trim() !== "";
+  }
+  function wdWithdrawCheck(snap, f) {
+    const out = { ok: false, error: "", value: 0, amountRaw: "", method: "", meta: null, useSaved: false, address: "", saved: null, fee: 0, net: 0, min: 0 };
+    if (!snap || !snap.ok) { out.error = (snap && snap.error) || "Wallet PR.Social belum dimuat."; return out; }
+    const gates = snap.gates || {};
+    if (!gates.can_request) {
+      const reasons = Array.isArray(gates.reasons) ? gates.reasons : [];
+      out.error = reasons.length ? wdGateReasonText(reasons[0], snap) : "Penarikan sedang tidak tersedia.";
+      return out;
+    }
+    const method = String(f.method || "").toLowerCase();
+    const m = wdMethodFromSnapshot(snap, method);
+    if (!m) { out.error = "Pilih metode penarikan yang tersedia."; return out; }
+    const amountRaw = String(f.amount || "").replace(",", ".").trim();
+    if (!amountRaw) { out.error = "Nominal penarikan wajib diisi."; return out; }
+    if (!/^\d+(\.\d{1,2})?$/.test(amountRaw)) {
+      out.error = "Masukkan nominal dolar dengan maksimal 2 desimal, contoh 2.50.";
+      return out;
+    }
+    const v = Number(amountRaw);
+    const minEff = Number(m.min_effective != null ? m.min_effective : m.min) || 0;
+    if (!isFinite(v) || v <= 0) { out.error = "Nominal penarikan harus lebih dari 0."; return out; }
+    if (v < minEff - 1e-9) {
+      out.error = "Minimal penarikan " + wdMethodLabel(method) + " adalah " + wdUsd(minEff) + ".";
+      return out;
+    }
+    if (v > Number(snap.balance) + 1e-9) {
+      out.error = "Saldo total " + wdUsd(snap.balance) + " — masukkan nominal sebesar itu atau kurang.";
+      return out;
+    }
+    if (v > Number(snap.withdrawable) + 1e-9) {
+      const locks = snap.locks || {};
+      let extra = "";
+      if (Number(locks.sw) > 0) extra = " Sebagian penghasilan akun bermasalah masih ditahan PR.Social.";
+      else if (Number(locks.fresh) > 0) extra = " Sebagian penghasilan akun baru masih ditahan sementara.";
+      else if (Number(locks.promo) > 0) extra = " Bonus baru bisa ditarik setelah payout pertama.";
+      else if (Number(locks.card) > 0) extra = " Dana dari kartu belum bisa ditarik.";
+      out.error = "Saldo yang bisa ditarik saat ini " + wdUsd(snap.withdrawable) + "." + extra;
+      return out;
+    }
+    const saved = (snap.addresses && typeof snap.addresses === "object") ? snap.addresses[method] : null;
+    const useSaved = !!(saved && f.useSaved !== false);
+    let address = "";
+    if (!useSaved) {
+      address = String(f.address || "").trim();
+      const err = wdAddressError(method, address);
+      if (err) { out.error = err; return out; }
+    }
+    const fee = wdFeePreview(snap, method, amountRaw);
+    out.ok = true;
+    out.value = v;
+    out.amountRaw = amountRaw;
+    out.method = method;
+    out.meta = m;
+    out.useSaved = useSaved;
+    out.address = address;
+    out.saved = saved;
+    out.fee = fee.fee;
+    out.net = fee.net;
+    out.min = minEff;
+    return out;
+  }
+
+  function renderWallet(data) {
+    const snap = state.wallet.data;
+    const busy = !!state.wallet.busy;
+    const actBusy = !!state.wallet.actionBusy;
+    const addrBusy = !!state.wallet.addrBusy;
+    const err = String(state.wallet.error || (snap && (snap.error || snap.warning)) || "");
+    const sig = JSON.stringify([
+      snap ? [snap.fetched_at, snap.stale, snap.warning, snap.error, snap.ok, snap.session_found,
+             snap.balance, snap.withdrawable, snap.locks, snap.gates, snap.methods, snap.addresses,
+             snap.payouts, snap.history, snap.rules, snap.sw_hold, snap.fresh_hold, snap.fresh_hold && snap.fresh_hold.rows] : null,
+      busy, actBusy, addrBusy, err, state.wallet.lastResult,
+      state.wallet.form.method, state.wallet.form.useSaved,
+      state.wallet.addrEditor, state.wallet.addrMethod, state.wallet.pendingAddr,
+    ]);
+    const setText = (id, value) => { const el = $(id); if (el) el.textContent = String(value); };
+    const setBadge = (id, text, cls) => {
+      const el = $(id);
+      if (!el) return;
+      el.textContent = text;
+      el.className = "badge " + (cls || "gray");
+    };
+    const setHtml = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
+
+    const refreshBtn = $("walletRefreshBtn");
+    if (refreshBtn) {
+      refreshBtn.disabled = busy;
+      refreshBtn.classList.toggle("is-syncing", busy);
+      refreshBtn.setAttribute("aria-busy", busy ? "true" : "false");
+    }
+    const alertBox = $("walletAlert");
+    const showAlert = (msg, warn) => {
+      if (!alertBox) return;
+      if (msg) {
+        alertBox.classList.remove("hidden");
+        alertBox.classList.toggle("alert-warning", !!warn);
+        alertBox.classList.toggle("alert-danger", !warn);
+        setText("walletAlertTitle", warn ? "Sebagian data Wallet PR.Social perlu dicek." : "Gagal memuat Wallet PR.Social.");
+        setText("walletAlertText", msg);
+      } else {
+        alertBox.classList.add("hidden");
+      }
+    };
+
+    if (!snap) {
+      setBadge("walletSessionBadge", "SESI —", "gray");
+      setBadge("walletStateBadge", busy ? "MEMUAT" : "BELUM DIMUAT", busy ? "cyan" : "gray");
+      setBadge("walletGateBadge", "—", "gray");
+      setBadge("walletAddrBadge", "—", "gray");
+      setBadge("walletHistoryBadge", "—", "gray");
+      setText("walletHeroNote", busy ? "Mengambil data read-only dari PR.Social…" : "Read-only sampai kamu konfirmasi");
+      ["walletStatBalance", "walletStatWithdrawable", "walletStatLocked", "walletStatMin", "walletStatPending"].forEach((id) => setText(id, "—"));
+      setHtml("walletGateBox", '<div class="wd-gate-line"><span class="wd-gate-dot"></span><span>' + esc(busy ? "Memuat status penarikan…" : "Belum dimuat.") + "</span></div>");
+      setHtml("walletLockGrid", "");
+      setHtml("walletHoldDetails", "");
+      setHtml("walletAddressList", '<div class="wd-inline-empty">' + esc(busy ? "Memuat alamat payout…" : "Belum dimuat.") + "</div>");
+      setHtml("walletHistoryCounts", "");
+      setHtml("walletHistoryBody", "");
+      const empty = $("walletHistoryEmpty");
+      if (empty) { empty.classList.remove("hidden"); const h = empty.querySelector("h3"); if (h) h.textContent = busy ? "Memuat riwayat payout…" : "Belum dimuat"; }
+      const more = $("walletHistoryMore");
+      if (more) more.classList.add("hidden");
+      setHtml("walletWithdrawResult", "");
+      const resBox = $("walletWithdrawResult");
+      if (resBox) resBox.classList.add("hidden");
+      if (err) showAlert(err, false); else showAlert("", false);
+      const meta = $("walletMeta");
+      if (meta) meta.innerHTML = icon("i-info") + "<span>" + esc(busy ? "Memuat Wallet PR.Social (read-only)…" : "Belum dimuat — data Wallet PR.Social diambil otomatis saat menu ini dibuka.") + "</span>";
+      syncWalletFormUI();
+      state.wallet.renderSig = sig;
+      return;
+    }
+    if (sig === state.wallet.renderSig) return;
+
+    const site = String(snap.site_url || "https://pr.social").replace(/\/+$/, "");
+    const walletUrl = safeHttpUrl(snap.wallet_url || (site + "/wallet")) || "https://pr.social/wallet";
+    ["walletOpenSite", "walletOpenAddrSite"].forEach((id) => {
+      const link = $(id);
+      if (link) link.href = walletUrl;
+    });
+
+    const ok = !!snap.ok;
+    setBadge("walletSessionBadge",
+      !snap.session_found ? "SESI BELUM ADA" : (ok ? "SESI OK" : "SESI ERROR"),
+      !snap.session_found ? "red" : (ok ? "green" : "amber"));
+    setBadge("walletStateBadge",
+      ok ? (snap.stale ? "DATA LAMA" : "TERHUBUNG") : "GAGAL",
+      ok ? (snap.stale ? "amber" : "green") : "red");
+    let heroNote = "Read-only sampai kamu konfirmasi";
+    if (ok) {
+      heroNote = "Read-only · diperbarui " +
+        (snap.fetched_iso ? fmtIsoTime(snap.fetched_iso) : fmtClock(snap.fetched_at)) +
+        (snap.stale ? " · data terakhir" : "") +
+        " · konfirmasi wajib untuk aksi nyata";
+    } else if (busy) {
+      heroNote = "Memuat data Wallet PR.Social…";
+    }
+    setText("walletHeroNote", heroNote);
+
+    setText("walletStatBalance", ok ? wdUsd(snap.balance) : "—");
+    setText("walletStatWithdrawable", ok ? wdUsd(snap.withdrawable) : "—");
+    const locks = snap.locks || {};
+    setText("walletStatLocked", ok ? wdUsd(locks.total) : "—");
+    setText("walletStatMin", ok ? wdUsd(snap.min_withdraw) : "—");
+    const payouts = snap.payouts || {};
+    const waiting = payouts.waiting || {};
+    const pending = wdInt(payouts.pending);
+    const waitMax = wdInt((snap.rules || {}).wait_max);
+    setText("walletStatPending", ok ? (pending + (waitMax ? "/" + waitMax : "") + " · " + wdUsd(waiting.sum)) : "—");
+
+    if (snap.warning) showAlert(snap.warning, true);
+    else if (!ok) showAlert(snap.error || "Gagal memuat Wallet PR.Social.", false);
+    else showAlert("", false);
+
+    /* ---- gates ---- */
+    const gates = snap.gates || {};
+    const reasons = Array.isArray(gates.reasons) ? gates.reasons : [];
+    const gateOk = ok && !!gates.can_request;
+    setBadge("walletGateBadge", !ok ? "GAGAL" : (gateOk ? "SIAP DITARIK" : "TERBLOKIR"), !ok ? "red" : (gateOk ? "green" : "amber"));
+    const rules = snap.rules || {};
+    let gateHtml = "";
+    if (!ok) {
+      gateHtml = '<div class="wd-gate-line is-bad"><span class="wd-gate-dot"></span><span>' + esc(snap.error || "Wallet PR.Social belum bisa dimuat.") + "</span></div>";
+    } else if (gateOk) {
+      gateHtml = '<div class="wd-gate-line is-ok"><span class="wd-gate-dot"></span><span><strong>Siap ditarik.</strong> Saldo bisa ditarik ' + esc(wdUsd(snap.withdrawable)) + " · minimum " + esc(wdUsd(snap.min_withdraw)) + ".</span></div>";
+    } else {
+      gateHtml = reasons.map((code) =>
+        '<div class="wd-gate-line is-warn"><span class="wd-gate-dot"></span><span>' + esc(wdGateReasonText(code, snap)) + "</span></div>"
+      ).join("") || '<div class="wd-gate-line is-warn"><span class="wd-gate-dot"></span><span>Penarikan sedang tidak tersedia.</span></div>';
+    }
+    const prob = rules.problem;
+    if (prob) {
+      const probBits = [];
+      if (prob.kind) probBits.push("Jenis: " + prob.kind);
+      if (prob.net) probBits.push("Jaringan: " + prob.net);
+      if (prob.has_return) probBits.push("Ada penghasilan yang perlu dikembalikan/diselesaikan.");
+      gateHtml += '<div class="wd-gate-line is-warn"><span class="wd-gate-dot"></span><span>Masalah akun terdeteksi — ' + esc(probBits.join(" · ")) + "</span></div>";
+    }
+    if (ok) {
+      const extraBits = [];
+      if (rules.paused) extraBits.push("Penarikan dijeda PR.Social");
+      if (rules.cooldown_until && gates.cooldown_active) extraBits.push("Cooldown sampai " + fmtIsoTime(rules.cooldown_until));
+      if (rules.wait_max) extraBits.push("Maks " + wdInt(rules.wait_max) + " menunggu · saat ini " + pending);
+      if (rules.hold_minutes || rules.hold_hours) extraBits.push("Ditahan " + (rules.hold_minutes || Math.round((rules.hold_hours || 0) * 60)) + " menit");
+      if (rules.fee_pct) extraBits.push("Biaya " + rules.fee_pct + "%");
+      if (!gates.email_ok) extraBits.push("Email belum terverifikasi");
+      if (extraBits.length) {
+        gateHtml += '<div class="wd-gate-sub">' + esc(extraBits.join(" · ")) + "</div>";
+      }
+    }
+    setHtml("walletGateBox", gateHtml);
+
+    /* ---- locks ---- */
+    const lockItems = [
+      ["Kartu", locks.card, "Dana isi kartu"],
+      ["Promo", locks.promo, "Bonus belum cair"],
+      ["Akun bermasalah", locks.sw, "SW hold"],
+      ["Akun baru", locks.fresh, "Fresh hold"],
+    ];
+    setText("walletLocksMeta", ok ? ("Total ditahan " + wdUsd(locks.total)) : "—");
+    setHtml("walletLockGrid", lockItems.map((it) =>
+      '<div class="wd-lock-item' + (Number(it[1]) > 0 ? " has-amt" : "") + '"><span>' + esc(it[0]) + "</span><strong>" + esc(ok ? wdUsd(it[1]) : "—") + "</strong><small>" + esc(it[2]) + "</small></div>"
+    ).join(""));
+    let holdHtml = "";
+    const swDays = (snap.sw_hold && Array.isArray(snap.sw_hold.days)) ? snap.sw_hold.days : [];
+    if (swDays.length) {
+      holdHtml += '<div class="wd-hold-group"><div class="wd-list-head"><strong>Ditahan akun bermasalah per hari</strong><span>' + esc(wdUsd(snap.sw_hold.total)) + "</span></div><div class=\"wd-hold-rows\">" +
+        swDays.slice(0, 12).map((d) =>
+          '<div class="wd-hold-row"><span>' + esc(d.day || "—") + "</span><b>" + esc(wdUsd(d.amount)) + "</b><small>" + (d.free_at ? ("lepas " + esc(fmtFreeAt(d.free_at))) : "menunggu") + "</small></div>"
+        ).join("") + "</div></div>";
+    }
+    const freshRows = (snap.fresh_hold && Array.isArray(snap.fresh_hold.rows)) ? snap.fresh_hold.rows : [];
+    if (freshRows.length) {
+      holdHtml += '<div class="wd-hold-group"><div class="wd-list-head"><strong>Ditahan akun baru</strong><span>' + esc(wdUsd(snap.fresh_hold.total)) + "</span></div><div class=\"wd-hold-rows\">" +
+        freshRows.slice(0, 12).map((r) => {
+          const st = r.state === "gone" ? "tidak dibayar" : (r.until ? ("sampai " + fmtFreeAt(r.until)) : "diperiksa");
+          return '<div class="wd-hold-row"><span>@' + esc(r.username_masked || "•••") + "</span><b>" + esc(wdUsd(r.amount)) + "</b><small>" + esc(st) + "</small></div>";
+        }).join("") + "</div></div>";
+    }
+    if (!holdHtml && ok) {
+      holdHtml = '<div class="wd-inline-empty">Tidak ada rincian dana ditahan per hari saat ini.</div>';
+    }
+    setHtml("walletHoldDetails", holdHtml);
+
+    /* ---- result ---- */
+    const resBox = $("walletWithdrawResult");
+    if (resBox) {
+      const lr = state.wallet.lastResult;
+      if (lr) {
+        resBox.classList.remove("hidden");
+        resBox.classList.toggle("is-ok", !!lr.ok);
+        resBox.classList.toggle("is-bad", !lr.ok);
+        if (lr.ok) {
+          resBox.innerHTML = '<div class="wd-result-head">' + icon("i-check") + "<strong>Permintaan penarikan terkirim</strong></div>" +
+            '<div class="wd-result-copy">' + esc(lr.message || "Permintaan penarikan dikirim ke PR.Social.") +
+            (lr.withdrawalId ? " · ID " + esc(lr.withdrawalId) : "") +
+            " · Nominal " + esc(wdUsd(lr.requestedAmount != null ? lr.requestedAmount : lr.amount)) +
+            " · Metode " + esc(wdMethodLabel(lr.method)) +
+            (lr.wallet_address_masked ? " · Alamat " + esc(lr.wallet_address_masked) : "") +
+            (lr.holdUntil ? " · Ditahan sampai " + esc(fmtIsoTime(lr.holdUntil)) : "") + "</div>";
+        } else {
+          resBox.innerHTML = '<div class="wd-result-head">' + icon("i-alert") + "<strong>Penarikan belum berhasil</strong></div>" +
+            '<div class="wd-result-copy">' + esc(lr.error || "Permintaan penarikan gagal.") + "</div>";
+        }
+      } else {
+        resBox.classList.add("hidden");
+        resBox.innerHTML = "";
+      }
+    }
+
+    /* ---- address list ---- */
+    const methods = wdMethods(snap);
+    const addrs = (snap.addresses && typeof snap.addresses === "object") ? snap.addresses : {};
+    const pendingAddr = state.wallet.pendingAddr;
+    let addrHtml = "";
+    if (!methods.length) {
+      addrHtml = '<div class="wd-inline-empty">Belum ada metode payout yang terbuka.</div>';
+    } else {
+      addrHtml = methods.map((m) => {
+        const meta = wdMethodMeta(m.id);
+        const saved = addrs[m.id];
+        const isPending = !!(pendingAddr && pendingAddr.method === m.id);
+        let status = "";
+        if (saved && saved.review) status += '<span class="badge amber">Ditinjau</span>';
+        if (saved && saved.refused) status += '<span class="badge red">Ditolak</span>';
+        if (saved && saved.used) status += '<span class="badge cyan">Pernah dipakai</span>';
+        if (isPending) status += '<span class="badge purple">Menunggu kode</span>';
+        if (!m.open) status += '<span class="badge gray">Belum terbuka</span>';
+        const actions = [];
+        actions.push('<button class="btn btn-soft btn-sm wd-addr-btn" type="button" data-wallet-addr-edit="' + esc(m.id) + '"' + (m.open ? "" : " disabled") + ">" + (saved ? "Ubah" : "Tambah") + "</button>");
+        if (isPending) {
+          actions.push('<button class="btn btn-soft btn-sm wd-addr-btn" type="button" data-wallet-addr-code="' + esc(m.id) + '">Kode</button>');
+        }
+        if ((saved && saved.review) || isPending) {
+          actions.push('<button class="btn btn-ghost btn-sm wd-addr-btn" type="button" data-wallet-addr-cancel="' + esc(m.id) + '"' + (addrBusy ? " disabled" : "") + ">Batalkan</button>");
+        }
+        const masked = saved ? (saved.address_masked || "—") : "Belum ada alamat tersimpan";
+        return '<div class="wd-addr-row' + (saved ? "" : " is-empty") + '">' +
+          '<div class="wd-addr-main"><div class="wd-addr-top"><strong>' + esc(meta.label) + "</strong>" + status + "</div>" +
+          '<code class="wd-addr-value">' + esc(masked) + "</code>" +
+          '<small class="wd-addr-sub">' + esc(meta.net || "") + (m.open && m.snap ? " · min " + wdUsd(m.snap.min_effective != null ? m.snap.min_effective : m.snap.min) : "") + "</small></div>" +
+          '<div class="wd-addr-actions">' + actions.join("") + "</div></div>";
+      }).join("");
+    }
+    setHtml("walletAddressList", addrHtml);
+    const addrCount = Object.keys(addrs).length;
+    setBadge("walletAddrBadge", ok ? (addrCount + "/" + methods.length + " TERSIMPAN") : "—", addrCount > 0 ? "green" : "gray");
+
+    /* ---- address editor + code box ---- */
+    const editor = $("walletAddrEditor");
+    const addrMethodSel = $("walletAddrMethod");
+    const addrInput = $("walletAddrInput");
+    const addrSaveBtn = $("walletAddrSaveBtn");
+    const addrCloseBtn = $("walletAddrCloseEditorBtn");
+    const codeBox = $("walletAddrCodeBox");
+    const am = state.wallet.addrMethod || state.wallet.form.method || "";
+    if (editor) editor.classList.toggle("is-visible", !!(state.wallet.addrEditor || pendingAddr));
+    if (addrMethodSel) {
+      const canPick = ok && !addrBusy && !pendingAddr;
+      addrMethodSel.disabled = !canPick;
+      if (am) addrMethodSel.value = am;
+    }
+    if (addrInput) {
+      addrInput.disabled = !(ok && !addrBusy && !pendingAddr);
+      if (addrInput.value !== (state.wallet.addrInput || "")) addrInput.value = state.wallet.addrInput || "";
+      addrInput.placeholder = (am && WALLET_METHOD_META[am] && am === "card_rub") ? "Nomor kartu 16–19 digit" : "Alamat payout baru";
+    }
+    const addrHint = $("walletAddrHint");
+    if (addrHint) addrHint.textContent = (WALLET_ADDR_HINT[am] || "Masukkan alamat payout yang valid (6–160 karakter, tanpa spasi).") + " Alamat lengkap tidak ditampilkan lagi setelah disimpan.";
+    const editorTitle = $("walletAddrEditorTitle");
+    if (editorTitle) editorTitle.textContent = pendingAddr ? "Verifikasi alamat payout" : "Tambah / ubah alamat payout";
+    const editorMeta = $("walletAddrEditorMeta");
+    if (editorMeta) editorMeta.textContent = am ? wdMethodLabel(am) : "—";
+    if (addrSaveBtn) addrSaveBtn.disabled = !(ok && !addrBusy && !pendingAddr && am && String(state.wallet.addrInput || "").trim() !== "");
+    if (addrCloseBtn) addrCloseBtn.classList.toggle("hidden", !!(pendingAddr || !state.wallet.addrEditor));
+    if (codeBox) {
+      codeBox.classList.toggle("hidden", !pendingAddr);
+      if (pendingAddr) {
+        const info = $("walletAddrCodeInfo");
+        if (info) {
+          let text = "Kode verifikasi 6 digit dikirim PR.Social ke email akun untuk alamat " + (pendingAddr.address_masked || "baru") + " (" + wdMethodLabel(pendingAddr.method) + ").";
+          if (pendingAddr.former && pendingAddr.until) text += " Alamat lama masih berlaku sampai " + fmtIsoTime(pendingAddr.until) + ".";
+          if (pendingAddr.sends_left) text += " Sisa kirim ulang: " + wdInt(pendingAddr.sends_left) + ".";
+          text += " Masukkan kode asli dari email — tidak ada bypass.";
+          info.textContent = text;
+        }
+        const ci = $("walletAddrCodeInput");
+        if (ci) ci.disabled = addrBusy;
+        const cb = $("walletAddrCodeConfirmBtn");
+        if (cb) cb.disabled = addrBusy;
+        const cc = $("walletAddrCodeCancelBtn");
+        if (cc) cc.disabled = addrBusy;
+      } else {
+        const errEl = $("walletAddrCodeErr");
+        if (errEl) { errEl.classList.add("hidden"); errEl.textContent = ""; }
+      }
+    }
+    const foot = $("walletAddrFootNote");
+    if (foot) {
+      if (pendingAddr) foot.textContent = "Menunggu kode verifikasi untuk " + wdMethodLabel(pendingAddr.method) + " — kode tidak disimpan.";
+      else foot.textContent = ok
+        ? "Perubahan alamat dan kode verifikasi selalu butuh konfirmasi. Email & kode tidak ditampilkan."
+        : "Belum dimuat.";
+    }
+
+    /* ---- payout history ---- */
+    const hist = snap.history || {};
+    const histRows = Array.isArray(hist.rows) ? hist.rows : [];
+    const counts = hist.counts || {};
+    const totals = hist.totals || {};
+    setBadge("walletHistoryBadge", ok ? (wdInt(hist.total) + " PAYOUT") : "—", histRows.length ? "green" : "gray");
+    setHtml("walletHistoryCounts",
+      '<span class="wd-count-chip">Menunggu <b>' + esc(wdInt(counts.wait)) + "</b></span>" +
+      '<span class="wd-count-chip">Dibayar <b>' + esc(wdInt(counts.paid)) + "</b></span>" +
+      '<span class="wd-count-chip">Ditolak <b>' + esc(wdInt(counts.rejected)) + "</b></span>" +
+      '<span class="wd-count-chip">Dibatalkan <b>' + esc(wdInt(counts.cancelled)) + "</b></span>" +
+      '<span class="wd-count-chip">Total dibayar <b>' + esc(wdUsd(totals.sum)) + "</b></span>"
+    );
+    const body = $("walletHistoryBody");
+    if (body) {
+      body.innerHTML = histRows.map((r) => {
+        const meta = wdMethodMeta(r.method);
+        const at = r.at ? fmtIsoTime(r.at) : "—";
+        const amountCell = wdUsd(r.amount) + (r.net != null && Math.abs(Number(r.net) - Number(r.amount)) > 1e-9 ? "<small>net " + esc(wdUsd(r.net)) + "</small>" : "");
+        const tx = String(r.tx || "");
+        const base = WALLET_TX_BASE[String(r.method || "").toLowerCase()];
+        let txCell = "—";
+        if (tx) {
+          if (base && /^[A-Za-z0-9:_-]{4,140}$/.test(tx)) {
+            txCell = '<a class="wd-tx-link" href="' + esc(base + tx) + '" target="_blank" rel="noopener noreferrer" title="' + esc(tx) + '">' + esc(tx.slice(0, 10) + "…") + "</a>";
+          } else {
+            txCell = '<span class="wd-tx-id" title="' + esc(tx) + '">' + esc(tx.slice(0, 12) + (tx.length > 12 ? "…" : "")) + "</span>";
+          }
+        } else if (r.id) {
+          txCell = '<span class="wd-tx-id">#' + esc(r.id) + "</span>";
+        }
+        const why = r.why ? '<small class="wd-why">' + esc(String(r.why).replace(/_/g, " ")) + "</small>" : "";
+        return "<tr>" +
+          '<td data-label="Waktu">' + esc(at) + (r.hold_until ? "<small>hold " + esc(fmtFreeAt(r.hold_until)) + "</small>" : "") + "</td>" +
+          '<td data-label="Metode"><strong>' + esc(meta.label) + "</strong></td>" +
+          '<td class="right" data-label="Nominal / Net">' + amountCell + "</td>" +
+          '<td data-label="Status">' + wdStateBadge(r.state) + why + "</td>" +
+          '<td data-label="Alamat"><code class="wd-addr-value">' + esc(r.address_masked || "—") + "</code></td>" +
+          '<td data-label="TX / ID">' + txCell + "</td>" +
+          "</tr>";
+      }).join("");
+    }
+    const empty = $("walletHistoryEmpty");
+    if (empty) {
+      const emptyNow = histRows.length === 0;
+      empty.classList.toggle("hidden", !emptyNow);
+      if (emptyNow) {
+        const h = empty.querySelector("h3");
+        const p = empty.querySelector("p");
+        if (h) h.textContent = ok ? "Belum ada riwayat payout" : "Riwayat payout belum tersedia";
+        if (p) p.textContent = ok
+          ? "Permintaan penarikan yang pernah dibuat akan tampil di sini beserta statusnya."
+          : (snap.error || "Muat ulang data Wallet PR.Social untuk melihat riwayat payout.");
+      }
+    }
+    const more = $("walletHistoryMore");
+    if (more) {
+      const moreNow = histRows.length > 0 && (!!hist.more || wdInt(hist.total) > histRows.length);
+      more.classList.toggle("hidden", !moreNow);
+      if (moreNow) more.textContent = "Menampilkan " + histRows.length + " dari " + wdInt(hist.total) + " payout. Lihat daftar lengkap di halaman Wallet PR.Social.";
+    }
+
+    /* ---- meta ---- */
+    let metaText = "";
+    if (busy) metaText = "Memuat data Wallet PR.Social…";
+    else if (ok) {
+      metaText = "Dimuat " + (snap.fetched_iso ? fmtIsoTime(snap.fetched_iso) : fmtClock(snap.fetched_at));
+      if (snap.stale) metaText += " · data lama ditampilkan";
+      metaText += " · sumber: halaman resmi PR.Social Wallet";
+      metaText += " · sesi web " + (snap.session_found ? "terdeteksi" : "belum ada");
+      metaText += " · email, kode verifikasi, alamat payout lengkap, & cookie tidak pernah ditampilkan";
+      if (snap.warning) metaText += " · " + snap.warning;
+    } else {
+      metaText = err || "Belum dimuat — data Wallet PR.Social akan diambil otomatis saat menu ini dibuka.";
+    }
+    const metaEl = $("walletMeta");
+    if (metaEl) metaEl.innerHTML = icon("i-info") + "<span>" + esc(metaText) + "</span>";
+
+    state.wallet.renderSig = sig;
+    syncWalletFormUI();
+  }
+
+  async function loadWalletSnapshot(force, quiet) {
+    if (state.wallet.busy) return;
+    state.wallet.busy = true;
+    const loadToken = force ? beginPageLoading("Memuat Wallet PR.Social (read-only)…") : 0;
+    if (state.data && state.view === "wallet") renderWallet(state.data);
+    try {
+      const res = force
+        ? await api("/api/wallet/snapshot?refresh=1")
+        : await api("/api/wallet/snapshot");
+      const snap = res && res.wallet ? res.wallet : null;
+      if (snap) {
+        state.wallet.data = snap;
+        state.wallet.loaded = true;
+        state.wallet.error = snap.error || "";
+        wdAdoptSnapshot(snap);
+      }
+      if (force && !quiet) {
+        if (snap && snap.ok) toast("Wallet PR.Social dimuat ulang (read-only)", "success");
+        else if (snap && snap.error) toast("Gagal memuat Wallet PR.Social: " + snap.error, "error");
+      }
+    } catch (err) {
+      state.wallet.error = (err && err.message) ? err.message : String(err);
+      state.wallet.loaded = true;
+      if (state.wallet.data) {
+        state.wallet.data = Object.assign({}, state.wallet.data, { stale: true, warning: state.wallet.error });
+      }
+      if (force && !quiet) toast("Gagal memuat Wallet PR.Social: " + state.wallet.error, "error");
+    } finally {
+      state.wallet.busy = false;
+      if (state.data && state.view === "wallet") renderWallet(state.data);
+      if (loadToken) await endPageLoading(loadToken, 600);
+    }
+  }
+
+  function confirmWalletWithdraw() {
+    if (state.wallet.actionBusy) return;
+    const snap = state.wallet.data;
+    const f = state.wallet.form;
+    const ck = wdWithdrawCheck(snap, f);
+    if (!ck.ok) {
+      toast(ck.error || "Lengkapi form penarikan dulu.", "error");
+      syncWalletFormUI();
+      return;
+    }
+    wdTouchForm(false);
+    const key = state.wallet.key;
+    const addrText = ck.useSaved
+      ? ("alamat tersimpan " + ((ck.saved && ck.saved.address_masked) || "—"))
+      : wdMaskAddress(ck.address, ck.method);
+    const feeText = ck.fee > 0 ? (" biaya " + wdUsd(ck.fee) + " · diterima " + wdUsd(ck.net) + " ·") : "";
+    openConfirm({
+      title: "Konfirmasi penarikan nyata?",
+      message: "Kamu akan membuat permintaan penarikan NYATA di PR.Social: " + wdUsd(ck.value) + " via " + wdMethodLabel(ck.method) +
+        " ke " + addrText + "." + feeText + " Permintaan yang sudah dikirim tidak bisa dibatalkan dari aplikasi ini. " +
+        "PR.Social dapat menahan atau menolak penarikan sesuai aturannya.",
+      confirmLabel: "Kirim Penarikan",
+      confirmIcon: "i-wallet",
+      danger: true,
+      onConfirm: async () => { await performWalletWithdraw(ck, key); },
+    });
+  }
+
+  async function performWalletWithdraw(ck, key) {
+    if (state.wallet.actionBusy) return;
+    state.wallet.actionBusy = true;
+    state.wallet.renderSig = "";
+    if (state.data && state.view === "wallet") renderWallet(state.data);
+    try {
+      const payload = {
+        amount: ck.amountRaw,
+        method: ck.method,
+        key: key,
+        confirm: true,
+      };
+      if (ck.useSaved) payload.use_saved = true;
+      else payload.wallet_address = ck.address;
+      const res = await api("/api/wallet/withdraw", { method: "POST", body: JSON.stringify(payload) });
+      state.wallet.lastResult = res || { ok: true };
+      state.wallet.lastResult.ok = true;
+      state.wallet.form.amount = "";
+      state.wallet.form.address = "";
+      wdTouchForm(true);
+      toast((res && res.message) || "Permintaan penarikan dikirim ke PR.Social.", "success");
+      await loadWalletSnapshot(true, true);
+    } catch (err) {
+      const msg = (err && err.message) ? err.message : String(err);
+      state.wallet.lastResult = { ok: false, error: msg };
+      toast("Penarikan gagal: " + msg, "error");
+    } finally {
+      state.wallet.actionBusy = false;
+      state.wallet.renderSig = "";
+      if (state.data && state.view === "wallet") renderWallet(state.data);
+    }
+  }
+
+  function walletAddrEditorOpen(method, focusCode) {
+    const snap = state.wallet.data;
+    if (!snap || !snap.ok) return;
+    let m = String(method || state.wallet.form.method || "").toLowerCase();
+    if (!m) {
+      const list = wdMethods(snap);
+      const first = list.find((x) => x.open);
+      m = first ? first.id : "";
+    }
+    state.wallet.addrEditor = true;
+    state.wallet.addrMethod = m;
+    if (!state.wallet.pendingAddr) state.wallet.addrInput = "";
+    state.wallet.renderSig = "";
+    if (state.data && state.view === "wallet") renderWallet(state.data);
+    window.setTimeout(() => {
+      try {
+        const el = focusCode ? $("walletAddrCodeInput") : $("walletAddrInput");
+        if (el && !el.disabled) el.focus();
+      } catch (e) { /* noop */ }
+    }, 50);
+  }
+
+  function confirmWalletAddrSave() {
+    if (state.wallet.addrBusy) return;
+    const snap = state.wallet.data;
+    if (!snap || !snap.ok) { toast("Wallet PR.Social belum siap.", "error"); return; }
+    if (state.wallet.pendingAddr) { toast("Selesaikan atau batalkan kode verifikasi yang tertunda dulu.", "error"); return; }
+    const method = String(state.wallet.addrMethod || "").toLowerCase();
+    const address = String(state.wallet.addrInput || "").trim();
+    const err = wdAddressError(method, address);
+    if (err) { toast(err, "error"); return; }
+    const masked = wdMaskAddress(address, method);
+    openConfirm({
+      title: "Simpan alamat payout?",
+      message: "Alamat payout baru untuk " + wdMethodLabel(method) + " (" + masked + ") akan dikirim ke PR.Social. Jika PR.Social meminta verifikasi, kode 6 digit asli akan dikirim ke email akun dan harus kamu masukkan. Alamat lengkap tidak ditampilkan lagi setelah disimpan.",
+      confirmLabel: "Simpan Alamat",
+      confirmIcon: "i-shield",
+      danger: true,
+      onConfirm: async () => { await performWalletAddrSave(method, address); },
+    });
+  }
+
+  async function performWalletAddrSave(method, address) {
+    if (state.wallet.addrBusy) return;
+    state.wallet.addrBusy = true;
+    state.wallet.renderSig = "";
+    if (state.data && state.view === "wallet") renderWallet(state.data);
+    try {
+      const res = await api("/api/wallet/address", {
+        method: "POST",
+        body: JSON.stringify({ method: method, address: address, confirm: true }),
+      });
+      if (res && res.code_required) {
+        state.wallet.pendingAddr = {
+          method: method,
+          address: address,
+          address_masked: res.address_masked || wdMaskAddress(address, method),
+          until: res.until || "",
+          sends_left: res.sends_left || 0,
+          former: !!res.former,
+        };
+        state.wallet.addrInput = "";
+        state.wallet.addrEditor = true;
+        state.wallet.addrMethod = method;
+        const ci = $("walletAddrCodeInput");
+        if (ci) ci.value = "";
+        toast(res.message || "Kode verifikasi dikirim ke email PR.Social.", "info");
+      } else {
+        state.wallet.pendingAddr = null;
+        state.wallet.addrInput = "";
+        state.wallet.addrEditor = false;
+        state.wallet.lastResult = null;
+        toast((res && res.message) || "Alamat payout disimpan.", "success");
+        await loadWalletSnapshot(true, true);
+      }
+    } catch (err) {
+      toast("Alamat payout gagal disimpan: " + ((err && err.message) ? err.message : String(err)), "error");
+    } finally {
+      state.wallet.addrBusy = false;
+      state.wallet.renderSig = "";
+      if (state.data && state.view === "wallet") renderWallet(state.data);
+      if (state.wallet.pendingAddr) {
+        window.setTimeout(() => { try { const ci = $("walletAddrCodeInput"); if (ci) ci.focus(); } catch (e) { /* noop */ } }, 50);
+      }
+    }
+  }
+
+  function confirmWalletAddrCode() {
+    if (state.wallet.addrBusy) return;
+    const pending = state.wallet.pendingAddr;
+    if (!pending) { toast("Tidak ada verifikasi alamat yang tertunda.", "error"); return; }
+    const codeEl = $("walletAddrCodeInput");
+    const code = String((codeEl && codeEl.value) || "").replace(/\D/g, "");
+    const errEl = $("walletAddrCodeErr");
+    if (!/^\d{6}$/.test(code)) {
+      if (errEl) { errEl.textContent = "Kode verifikasi harus 6 digit angka."; errEl.classList.remove("hidden"); }
+      return;
+    }
+    if (errEl) { errEl.classList.add("hidden"); errEl.textContent = ""; }
+    openConfirm({
+      title: "Verifikasi alamat payout?",
+      message: "Kode 6 digit akan dikirim sekali ke PR.Social untuk memverifikasi alamat " + (pending.address_masked || "baru") + " (" + wdMethodLabel(pending.method) + "). Kode tidak disimpan di aplikasi ini.",
+      confirmLabel: "Verifikasi",
+      confirmIcon: "i-shield",
+      danger: false,
+      onConfirm: async () => { await performWalletAddrConfirm(pending, code); },
+    });
+  }
+
+  async function performWalletAddrConfirm(pending, code) {
+    if (state.wallet.addrBusy) return;
+    state.wallet.addrBusy = true;
+    state.wallet.renderSig = "";
+    if (state.data && state.view === "wallet") renderWallet(state.data);
+    try {
+      const res = await api("/api/wallet/address/confirm", {
+        method: "POST",
+        body: JSON.stringify({ method: pending.method, address: pending.address, code: code, confirm: true }),
+      });
+      state.wallet.pendingAddr = null;
+      state.wallet.addrEditor = false;
+      state.wallet.addrInput = "";
+      const ci = $("walletAddrCodeInput");
+      if (ci) ci.value = "";
+      const errEl = $("walletAddrCodeErr");
+      if (errEl) { errEl.classList.add("hidden"); errEl.textContent = ""; }
+      toast((res && res.message) || "Alamat payout terverifikasi dan disimpan.", "success");
+      await loadWalletSnapshot(true, true);
+    } catch (err) {
+      const msg = (err && err.message) ? err.message : String(err);
+      const errEl = $("walletAddrCodeErr");
+      if (errEl) { errEl.textContent = msg; errEl.classList.remove("hidden"); }
+      if (err && (err.code === "BAD_CODE" || err.code === "EXPIRED" || err.code === "LOCKED")) {
+        const ci = $("walletAddrCodeInput");
+        if (ci) ci.value = "";
+      }
+      toast("Verifikasi gagal: " + msg, "error");
+    } finally {
+      state.wallet.addrBusy = false;
+      state.wallet.renderSig = "";
+      if (state.data && state.view === "wallet") renderWallet(state.data);
+    }
+  }
+
+  function confirmWalletAddrCancel(method) {
+    if (state.wallet.addrBusy) return;
+    const mid = String(method || (state.wallet.pendingAddr && state.wallet.pendingAddr.method) || "").toLowerCase();
+    if (!mid) { toast("Metode alamat tidak dikenal.", "error"); return; }
+    openConfirm({
+      title: "Batalkan perubahan alamat?",
+      message: "Perubahan alamat payout " + wdMethodLabel(mid) + " yang tertunda akan dibatalkan di PR.Social.",
+      confirmLabel: "Batalkan Perubahan",
+      confirmIcon: "i-x",
+      danger: true,
+      onConfirm: async () => { await performWalletAddrCancel(mid); },
+    });
+  }
+
+  async function performWalletAddrCancel(method) {
+    if (state.wallet.addrBusy) return;
+    state.wallet.addrBusy = true;
+    state.wallet.renderSig = "";
+    if (state.data && state.view === "wallet") renderWallet(state.data);
+    try {
+      const res = await api("/api/wallet/address/cancel", {
+        method: "POST",
+        body: JSON.stringify({ method: method, confirm: true }),
+      });
+      if (state.wallet.pendingAddr && state.wallet.pendingAddr.method === method) state.wallet.pendingAddr = null;
+      state.wallet.addrEditor = false;
+      state.wallet.addrInput = "";
+      const ci = $("walletAddrCodeInput");
+      if (ci) ci.value = "";
+      const errEl = $("walletAddrCodeErr");
+      if (errEl) { errEl.classList.add("hidden"); errEl.textContent = ""; }
+      toast((res && res.message) || "Perubahan alamat payout dibatalkan.", "success");
+      await loadWalletSnapshot(true, true);
+    } catch (err) {
+      toast("Gagal membatalkan perubahan alamat: " + ((err && err.message) ? err.message : String(err)), "error");
+    } finally {
+      state.wallet.addrBusy = false;
+      state.wallet.renderSig = "";
+      if (state.data && state.view === "wallet") renderWallet(state.data);
+    }
+  }
+
+  function bindWalletEvents() {
+    const refresh = $("walletRefreshBtn");
+    if (refresh) refresh.addEventListener("click", () => loadWalletSnapshot(true));
+    const methodSel = $("walletMethod");
+    if (methodSel) {
+      methodSel.addEventListener("change", () => {
+        const snap = state.wallet.data;
+        const f = state.wallet.form;
+        f.method = String(methodSel.value || "").toLowerCase();
+        const saved = snap && snap.ok && snap.addresses && snap.addresses[f.method];
+        f.useSaved = !!saved;
+        f.address = "";
+        state.wallet.lastResult = null;
+        wdTouchForm(true);
+        state.wallet.renderSig = "";
+        if (state.data && state.view === "wallet") renderWallet(state.data);
+      });
+    }
+    const amountEl = $("walletAmount");
+    if (amountEl) {
+      amountEl.addEventListener("input", () => {
+        state.wallet.form.amount = amountEl.value;
+        state.wallet.lastResult = null;
+        wdTouchForm(false);
+        syncWalletFormUI();
+      });
+    }
+    const maxBtn = $("walletMaxBtn");
+    if (maxBtn) {
+      maxBtn.addEventListener("click", () => {
+        const snap = state.wallet.data;
+        if (!snap || !snap.ok) return;
+        const val = Math.max(0, Math.floor((Number(snap.withdrawable) || 0) * 100 + 1e-6) / 100);
+        state.wallet.form.amount = val > 0 ? val.toFixed(2) : "";
+        state.wallet.lastResult = null;
+        if (amountEl) amountEl.value = state.wallet.form.amount;
+        wdTouchForm(false);
+        syncWalletFormUI();
+      });
+    }
+    const useSavedEl = $("walletUseSavedAddr");
+    if (useSavedEl) {
+      useSavedEl.addEventListener("change", () => {
+        state.wallet.form.useSaved = !!useSavedEl.checked;
+        state.wallet.lastResult = null;
+        wdTouchForm(false);
+        syncWalletFormUI();
+      });
+    }
+    const addrEl = $("walletAddress");
+    if (addrEl) {
+      addrEl.addEventListener("input", () => {
+        state.wallet.form.address = addrEl.value;
+        state.wallet.lastResult = null;
+        wdTouchForm(false);
+        syncWalletFormUI();
+      });
+    }
+    const withdrawBtn = $("walletWithdrawBtn");
+    if (withdrawBtn) withdrawBtn.addEventListener("click", confirmWalletWithdraw);
+
+    const addrList = $("walletAddressList");
+    if (addrList) {
+      addrList.addEventListener("click", (evt) => {
+        const editBtn = evt.target.closest("[data-wallet-addr-edit]");
+        if (editBtn) { walletAddrEditorOpen(editBtn.dataset.walletAddrEdit, false); return; }
+        const codeBtn = evt.target.closest("[data-wallet-addr-code]");
+        if (codeBtn) { walletAddrEditorOpen(codeBtn.dataset.walletAddrCode, true); return; }
+        const cancelBtn = evt.target.closest("[data-wallet-addr-cancel]");
+        if (cancelBtn) { confirmWalletAddrCancel(cancelBtn.dataset.walletAddrCancel); return; }
+      });
+    }
+    const addrMethodSel = $("walletAddrMethod");
+    if (addrMethodSel) {
+      addrMethodSel.addEventListener("change", () => {
+        state.wallet.addrMethod = String(addrMethodSel.value || "").toLowerCase();
+        state.wallet.renderSig = "";
+        if (state.data && state.view === "wallet") renderWallet(state.data);
+      });
+    }
+    const addrInput = $("walletAddrInput");
+    if (addrInput) {
+      addrInput.addEventListener("input", () => {
+        state.wallet.addrInput = addrInput.value;
+        const am = state.wallet.addrMethod || state.wallet.form.method || "";
+        const btn = $("walletAddrSaveBtn");
+        if (btn) btn.disabled = !(state.wallet.data && state.wallet.data.ok && !state.wallet.addrBusy &&
+          !state.wallet.pendingAddr && am && String(state.wallet.addrInput || "").trim() !== "");
+      });
+      addrInput.addEventListener("keydown", (evt) => {
+        if (evt.key === "Enter") { evt.preventDefault(); confirmWalletAddrSave(); }
+      });
+    }
+    const addrSaveBtn = $("walletAddrSaveBtn");
+    if (addrSaveBtn) addrSaveBtn.addEventListener("click", confirmWalletAddrSave);
+    const addrCloseBtn = $("walletAddrCloseEditorBtn");
+    if (addrCloseBtn) {
+      addrCloseBtn.addEventListener("click", () => {
+        if (state.wallet.pendingAddr) return;
+        state.wallet.addrEditor = false;
+        state.wallet.addrInput = "";
+        state.wallet.renderSig = "";
+        if (state.data && state.view === "wallet") renderWallet(state.data);
+      });
+    }
+    const codeInput = $("walletAddrCodeInput");
+    if (codeInput) {
+      codeInput.addEventListener("input", () => {
+        const clean = String(codeInput.value || "").replace(/\D/g, "").slice(0, 6);
+        if (codeInput.value !== clean) codeInput.value = clean;
+        const errEl = $("walletAddrCodeErr");
+        if (errEl) { errEl.classList.add("hidden"); errEl.textContent = ""; }
+      });
+      codeInput.addEventListener("keydown", (evt) => {
+        if (evt.key === "Enter") { evt.preventDefault(); confirmWalletAddrCode(); }
+      });
+    }
+    const codeConfirm = $("walletAddrCodeConfirmBtn");
+    if (codeConfirm) codeConfirm.addEventListener("click", confirmWalletAddrCode);
+    const codeCancel = $("walletAddrCodeCancelBtn");
+    if (codeCancel) {
+      codeCancel.addEventListener("click", () => {
+        const pending = state.wallet.pendingAddr;
+        confirmWalletAddrCancel(pending ? pending.method : state.wallet.addrMethod);
+      });
     }
   }
 
@@ -8358,6 +9578,7 @@
         );
       });
     }
+    bindWalletEvents();
     const extRefresh = $("extRefreshBtn");
     if (extRefresh) extRefresh.addEventListener("click", () => loadExternalSnapshot(true));
     const extEmptyRefresh = $("extEmptyRefresh");
@@ -8474,7 +9695,7 @@
         if (hs) { evt.preventDefault(); hs.focus(); hs.select(); }
         return;
       }
-      const map = { "1": "dashboard", "2": "accounts", "3": "tasks", "4": "services", "5": "external", "6": "generate", "7": "help", "8": "tools" };
+      const map = { "1": "dashboard", "2": "accounts", "3": "tasks", "4": "services", "5": "external", "6": "generate", "7": "help", "8": "tools", "9": "wallet" };
       if (map[evt.key] && !evt.ctrlKey && !evt.metaKey && !evt.altKey) {
         setView(map[evt.key]);
       }

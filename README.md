@@ -19,7 +19,7 @@ stdlib-only).
 (1024), dan ponsel (390/360) tanpa overflow horizontal. Di layar ≤680px tabel
 berubah menjadi kartu bertumpuk dengan label field, toolbar menjadi grid tombol
 yang tetap berlabel, KPI dashboard 2 kolom, dan bottom-nav memakai label pendek
-(Dashboard/Akun/Tugas/Layanan/Generate/Web/Alat/Bantuan), termasuk menu baru **Alat**. **Sidebar v3:** header brand
+(Dashboard/Akun/Tugas/Layanan/Tarik/Generate/Web/Alat/Bantuan — 9 menu), termasuk menu **Alat** dan **Penarikan**. **Sidebar v3:** header brand
 tetap di tempat; hanya daftar menu **Workspace** yang bisa digulir (scrollbar
 tipis, header & footer tidak ikut bergulir). Bagian bawah sidebar (Alat cepat,
 kartu status worker, tombol Keluar) dipisah dengan divider dan tetap terlihat.
@@ -283,7 +283,11 @@ tanpa membocorkan cookie ke state/log; tanpa sesi, katalog tetap berfungsi penuh
 
 Aksi yang tersedia hanya aksi akun Web Worker resmi (**jeda** `pause`, **lanjutkan** `resume`, **putuskan** `disconnect` → endpoint `withdraw`, **hapus** `remove`) dan hanya muncul jika backend mengizinkan (`can_stop`/`can_resume`/`can_disconnect`/`can_remove`). Setiap aksi selalu membuka dialog konfirmasi di UI dan endpoint `POST /api/tools/account-action` menolak request tanpa `confirm: true`; error server dipetakan ke pesan aman tanpa membocorkan detail mentah. **Yang tetap manual di situs/app resmi:** menjalankan kunjungan Jelajah/PR Surf di browser sendiri, menambah akun Telegram (login ponsel/2FA atau unggah sesi), dan memasang aplikasi Android. Menu ini tidak mencoba melewati pemeriksaan anti-bot atau verifikasi PR.Social, dan tidak menyimpan password/OTP/sesi Telegram.
 
-Shortcut: `1`–`8` pindah menu (saat tidak mengetik; `8` = **Alat**), `/` fokus ke pencarian panduan di halaman Bantuan, `Esc` menutup picker/modal atau membersihkan pencarian.
+**Penarikan / Wallet PR.Social (menu Penarikan):** halaman untuk memantau saldo dan menarik dana dari Wallet PR.Social lewat sesi web yang tersimpan. Snapshot diambil **read-only** dari endpoint cabinet resmi (`GET /api/cabinet/wallet` dan `GET /api/cabinet/wallet/list?type=pay`), di-cache 20 detik di backend dengan stale fallback, dan bisa di-refresh manual (`GET /api/wallet/snapshot?refresh=1`). UI memisahkan dengan jelas **total saldo** vs **bisa ditarik**, merinci dana yang ditahan (`card_locked`, `promo_locked`, `sw_held`, `fresh_hold` beserta rincian per hari/username tersamar), menampilkan gate penarikan (akun dibatasi, penarikan dijeda, email belum terverifikasi, cooldown, batas antrean `wait_max`, saldo bebas di bawah minimum), serta minimum/biaya per metode sesuai aturan resmi. Alamat payout, email, kode verifikasi, dan cookie **tidak pernah** dikembalikan mentah ke frontend/log — alamat disamarkan (`0xab12…cd34`, kartu `•••• 1234`) dan server membaca alamat tersimpan langsung dari Wallet PR.Social saat konfirmasi.
+
+Aksi nyata hanya berjalan setelah dialog konfirmasi eksplisit dan backend menolak request tanpa `confirm: true`: penarikan (`POST /api/wallet/withdraw`) wajib memakai `confirm: true` + idempotency key 24 karakter (dipakai ulang saat retry form yang sama), dan perubahan alamat payout melalui endpoint resmi `POST /api/wallet/addresses` → bila PR.Social meminta verifikasi, kode 6 digit asli dikirim ke email akun dan dimasukkan lewat `POST /api/wallet/addresses/confirm` (batal via `/api/wallet/addresses/cancel`). Tidak ada endpoint OTP buatan, tidak ada bypass anti-bot/verifikasi, dan kode/alamat lengkap tidak disimpan di state maupun ditampilkan ulang. Error resmi (`WD_*`/`ADR_*`) dipetakan ke pesan aman.
+
+Shortcut: `1`–`9` pindah menu (saat tidak mengetik; `8` = **Alat**, `9` = **Penarikan**), `/` fokus ke pencarian panduan di halaman Bantuan, `Esc` menutup picker/modal atau membersihkan pencarian.
 Kontrol jendela: menutup jendela aplikasi atau klik **Keluar aplikasi** akan
 menghentikan worker dan server GUI. Opsi CLI: `--web` (buka di browser default),
 `--no-browser` (hanya serve + cetak URL), `--host`, `--port`, `--mode`.
@@ -586,6 +590,7 @@ prsocial/
 ├── platform_signup.py # auto-daftar platform: Playwright + adapter + IMAP OTP + captcha/stop
 ├── prsocial_scrape.py # scrape read-only angka resmi Worker PR.Social (Playwright + fallback Cabinet API)
 ├── prsocial_tools.py  # snapshot read-only PR.Social /tools + aksi akun Web Worker terkonfirmasi (whitelist ketat)
+├── prsocial_wallet.py # snapshot read-only Wallet PR.Social + penarikan/alamat payout terkonfirmasi (masking ketat)
 ├── gui.py         # backend GUI: FeedHandler, GuiBackend, HTTP server, live platform sync, launcher
 ├── web/           # SPA GUI: index.html, app.css, app.js + platforms.js (ikon katalog, tanpa dependensi)
 ├── tui.py         # TUI legacy: FeedHandler, TuiApp, key listener, run_tui
