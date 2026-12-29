@@ -6055,8 +6055,17 @@ html.lite .ext-auto-line { background-image: none !important; }
   #view-tasks .tasks-sort-note { font-size: 7.2px; padding: 2px 5px; gap: 2px; flex: none; }
   #view-tasks .tasks-sort-note .icon { width: 8px; height: 8px; }
   #view-tasks .tasks-card .table-wrap { overflow: visible; }
-  #view-tasks .tasks-table tbody { gap: 4px; padding: 4px 5px 5px; }
+  #view-tasks .tasks-table tbody {
+    gap: 4px; padding: 4px 5px 5px;
+    max-height: 360px;
+    max-height: clamp(230px, 45dvh, 420px);
+    overflow-y: auto; overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
   #view-tasks .tasks-table tbody tr.task-row {
+    flex: 0 0 auto;
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 3px 6px; padding: 6px 7px 6px 9px; border-radius: 9px; align-items: center;
   }

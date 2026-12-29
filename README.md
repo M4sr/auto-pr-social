@@ -229,8 +229,12 @@ Menu:
    chip filter cepat (pemilih status tetap sinkron), dan tiap tugas menjadi
    kartu padat 4 baris tanpa label — status/waktu/reward, layanan/akun,
    order/target, keterangan — dengan target & keterangan satu baris
-   berelipsis (teks lengkap di `title`). Semua ID, filter, pencarian,
-   salin order, dan pagination tetap sama.
+   berelipsis (teks lengkap di `title`). Isi `#tasksTableBody` menjadi area
+   gulir sendiri dengan tinggi terbatas (`clamp(230px, 45dvh, 420px)`) dan
+   `overscroll-behavior: contain`, sehingga halaman tidak memanjang mengikuti
+   jumlah tugas; header kartu, filter, dan tombol **Muat lebih banyak** tetap
+   di tempat. Semua ID, filter, pencarian, salin order, dan pagination tetap
+   sama.
    **Penting:** halaman “Tugas saya” di situs (`pr.social/my-tasks`) hanya
    menampilkan tugas akun *profil web*, bukan tugas API key. Tugas API key
    memang tampil di `/worker/history` setelah dipaste key-nya di `/worker`,
