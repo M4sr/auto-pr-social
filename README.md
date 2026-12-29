@@ -16,9 +16,12 @@ modal, dan pencarian/filter di tabel. Tanpa framework server tambahan (core teta
 stdlib-only).
 
 **Layout responsif:** seluruh halaman diuji pada lebar desktop (1440), tablet
-(1024), dan ponsel (390/360) tanpa overflow horizontal. Di layar ≤680px tabel
+(690/1024), dan ponsel (390/320) tanpa overflow horizontal. Di layar ≤920px
+daftar **Akun Sosial** berubah menjadi kartu ringkas (platform, username, aksi,
+status/check/konfirmasi, kontrol worker/single, dan metrik dalam satu kartu
+padat; desktop tetap berupa tabel), sedangkan tabel lain di layar ≤680px
 berubah menjadi kartu bertumpuk dengan label field, toolbar menjadi grid tombol
-yang tetap berlabel, KPI dashboard 2 kolom. Di layar ≤920px bottom-nav diganti **sidebar minimize (off-canvas drawer)** dengan tombol pemicu ramping (tab super tipis 22×46px bergradien halus di **tengah sisi kiri** layar dengan ikon hamburger beranimasi menjadi X, aliran gradien di tepi, kilau berjalan, dan bar bergelombang halus); ketuk untuk membuka drawer berisi seluruh menu (ikon + label + badge + submenu + Alat cepat). Pemicu bergeser menjadi handle tutup di tepi kanan drawer; klik scrim, tombol `Esc`, memilih menu, atau memperlebar layar ke desktop otomatis menutupnya. **Sidebar v3:** header brand
+yang tetap berlabel, dan KPI dashboard 2 kolom. Di layar ≤920px bottom-nav diganti **sidebar minimize (off-canvas drawer)** dengan tombol pemicu ramping (tab super tipis 22×46px bergradien halus di **tengah sisi kiri** layar dengan ikon hamburger beranimasi menjadi X, aliran gradien di tepi, kilau berjalan, dan bar bergelombang halus); ketuk untuk membuka drawer berisi seluruh menu (ikon + label + badge + submenu + Alat cepat). Pemicu bergeser menjadi handle tutup di tepi kanan drawer; klik scrim, tombol `Esc`, memilih menu, atau memperlebar layar ke desktop otomatis menutupnya. **Sidebar v3:** header brand
 tetap di tempat; hanya daftar menu **Workspace** yang bisa digulir (scrollbar
 tipis, header & footer tidak ikut bergulir). Bagian bawah sidebar (Alat cepat,
 kartu status worker, tombol Keluar) dipisah dengan divider dan tetap terlihat.
@@ -102,6 +105,16 @@ menyimpan nilai sehingga event `change`, form, dan API tidak berubah.
 Menu:
 
 1. **Dashboard** — worker control (pause/resume, strategi, refresh layanan),
+   **Pusat otomasi** (`#dashAutomationHub`) yang menyatukan kontrol otomatisasi
+   utama tanpa pindah menu: status + **Pause/Resume** worker, sakelar mode
+   **Batch/Single/Traffic** (sinkron dua arah dengan tabel Mode worker),
+   sakelar **Auto scrape** + **Refresh** PR.Social, serta izin live, filter
+   platform/aksi/limit, **Mulai auto**, dan **Hentikan auto** Worker Web.
+   Sakelar izin live dan mulai auto tetap memakai dialog konfirmasi yang sama
+   dengan halaman Worker Web; stop tidak butuh konfirmasi; pilihan filter
+   diingat selama sesi dan pembaruan status langsung mencerminkan state tanpa
+   menimpa pilihan pengguna. Di ponsel hub tampil sebagai kartu vertikal padat
+   dan ID kontrol lama tetap dipertahankan,
    KPI resmi hasil **scrape read-only halaman Worker PR.Social** memakai sesi web
    tersimpan di `sessions/` (2 kolom di ponsel): **Penghasilan hari ini** (plus
    `on_check` resmi yang belum masuk saldo), **Saldo PR.Social** (saldo, dana
@@ -162,8 +175,12 @@ Menu:
    key + `single.accounts`), tombol lepas akun per baris dengan konfirmasi,
    muat ulang. Tampilan baru: hero ring kesiapan akun (aktif / perlu perhatian /
    siap menerima tugas), chip statistik berwarna (Total/Active/Unlinked/Banned),
-   tombol salin username per baris, dan di ponsel setiap akun menjadi kartu
-   ringkas dengan field Status/Check/Konfirmasi/Followers/Posts/Tasks.
+   tombol salin username per baris, dan di layar ≤920px setiap akun menjadi
+   kartu ringkas dua tingkat dengan platform + username + aksi di atas,
+   Status/Check/Konfirmasi di tengah, kontrol Worker/Single, lalu metrik
+   Followers/Posts/Tasks sejajar; username panjang dipotong dengan ellipsis
+   agar tidak menimbulkan overflow (desktop tetap tabel rapi dengan ellipsis
+   username).
    **Kontrol worker per akun:** setiap baris punya sakelar **Worker On/Off**
    (`accounts.disabled` di `config.json`) dan tombol **Single Pilih/Dipilih**
    (`single.accounts` + `single.explicit_selection`). Akun **Worker Off**

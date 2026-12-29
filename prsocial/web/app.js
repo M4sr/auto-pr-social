@@ -129,6 +129,7 @@
     servicesBusy: false,
     platformsBusy: false,
     officialAutoBusy: false,
+    dashHub: { platform: "all", action: "all", limit: "0", platformSig: "", actionSig: "" },
     lastLinkResult: null,
     unlinkTarget: null,
     platformOptionsKey: "",
@@ -928,7 +929,8 @@
 
     const pauseLabel = paused ? "Resume" : "Pause";
     const playIcon = paused ? "#i-play" : "#i-pause";
-    [["sidePauseBtn", paused ? "Resume worker" : "Pause worker"], ["dashPauseBtn", pauseLabel]].forEach(([id, text]) => {
+    [["sidePauseBtn", paused ? "Resume worker" : "Pause worker"], ["dashPauseBtn", pauseLabel],
+     ["hubPauseBtn", pauseLabel]].forEach(([id, text]) => {
       const btn = $(id);
       if (!btn) return;
       const use = btn.querySelector("use");
@@ -936,6 +938,12 @@
       const span = btn.querySelector("span");
       if (span) span.textContent = text;
     });
+    const hubPause = $("hubPauseBtn");
+    if (hubPause) {
+      hubPause.title = paused ? "Lanjutkan worker" : "Pause worker";
+      hubPause.setAttribute("aria-label", paused ? "Lanjutkan worker" : "Pause worker");
+      hubPause.classList.toggle("is-paused", alive && paused);
+    }
     const topBtn = $("topPauseBtn");
     if (topBtn) {
       const use = topBtn.querySelector("use");
@@ -1308,6 +1316,57 @@
     }).join("");
   }
 
+  async function refreshOfficialScrape() {
+    const buttons = ["officialRefreshBtn", "hubScrapeRefreshBtn"].map((id) => $(id)).filter(Boolean);
+    if (buttons.some((b) => b.disabled)) return;
+    buttons.forEach((b) => { b.disabled = true; b.classList.add("is-busy"); });
+    const loadToken = beginPageLoading("Scrape ulang data resmi PR.Social…");
+    const label = $("officialRefreshLabel");
+    const hubLabel = $("hubScrapeRefreshLabel");
+    if (label) label.textContent = "Scraping…";
+    if (hubLabel) hubLabel.textContent = "Scraping…";
+    try {
+      const res = await api("/api/prsocial/refresh", { method: "POST", body: "{}" });
+      if (state.data && res && res.official) {
+        state.data.official = res.official;
+        renderActive();
+      }
+      toast("Scrape resmi PR.Social dimulai…", "info");
+    } catch (err) {
+      toast("Gagal memulai scrape: " + (err && err.message ? err.message : "error"), "error");
+      if (state.data) renderActive();
+    } finally {
+      buttons.forEach((b) => { b.disabled = false; b.classList.remove("is-busy"); });
+      await endPageLoading(loadToken, 650);
+      if (state.data) renderActive();
+    }
+  }
+
+  async function toggleOfficialAuto() {
+    if (state.officialAutoBusy) return;
+    const official = (state.data && state.data.official) || {};
+    const nextEnabled = official.enabled === false;
+    state.officialAutoBusy = true;
+    if (state.data) renderActive();
+    try {
+      const res = await api("/api/prsocial/auto", {
+        method: "POST",
+        body: JSON.stringify({ enabled: nextEnabled }),
+      });
+      if (state.data && res && res.official) {
+        state.data.official = res.official;
+      }
+      toast((res && res.message) || (nextEnabled ? "Auto scrape PR.Social ON" : "Auto scrape PR.Social OFF"),
+        nextEnabled ? "success" : "info");
+    } catch (err) {
+      toast("Gagal mengubah auto scrape: " + (err && err.message ? err.message : "error"), "error");
+    } finally {
+      state.officialAutoBusy = false;
+      if (state.data) renderActive();
+      pollState();
+    }
+  }
+
   function renderEarningsNote(data, offOk) {
     const note = $("earningsSourceNote");
     const titleEl = $("earningsNoteTitle");
@@ -1386,6 +1445,208 @@
       autoBtn.setAttribute("aria-label", autoTitle);
     }
     if (autoState) autoState.textContent = autoOn ? "ON" : "OFF";
+
+    const hubAuto = $("hubScrapeToggle");
+    if (hubAuto) {
+      hubAuto.setAttribute("aria-checked", autoOn ? "true" : "false");
+      hubAuto.disabled = !!state.officialAutoBusy;
+      hubAuto.classList.toggle("is-busy", !!state.officialAutoBusy);
+      const hubTitle = autoOn
+        ? "Auto scrape aktif — scrape berkala tiap " + (Number(official.interval_seconds) || 60) + " detik. Klik untuk mematikan."
+        : "Auto scrape nonaktif — scrape berkala berhenti. Klik untuk mengaktifkan lagi.";
+      hubAuto.title = hubTitle;
+      hubAuto.setAttribute("aria-label", hubTitle);
+    }
+    const hubState = $("hubScrapeState");
+    if (hubState) hubState.textContent = autoOn ? "ON" : "OFF";
+    ["hubScrapeBadge", "hubScrapeCardBadge"].forEach((id) => {
+      const hubBadge = $(id);
+      if (!hubBadge) return;
+      hubBadge.textContent = loading ? "SCRAPING" : (autoOn ? "AUTO ON" : "AUTO OFF");
+      hubBadge.className = "badge " + (loading ? "cyan" : (autoOn ? "green" : "gray"));
+    });
+    const hubNote = $("hubScrapeNote");
+    if (hubNote) {
+      let note;
+      if (loading) note = "Mengambil data resmi PR.Social…";
+      else if (offOk) {
+        const fetched = Number(official.fetched_at) || 0;
+        note = "Resmi · saldo " + money(official.balance) + " · ditarik " + money(official.withdrawable_now) +
+          (fetched ? " · " + fmtClock(fetched) : "");
+      } else if (autoOn) {
+        note = "Belum tersambung · scrape otomatis tiap " + (Number(official.interval_seconds) || 60) + " dtk";
+      } else {
+        note = "Auto nonaktif · refresh manual untuk data resmi";
+      }
+      if (error && !loading) note += " · error terakhir";
+      hubNote.textContent = note;
+      hubNote.title = note;
+    }
+    const hubRefresh = $("hubScrapeRefreshBtn");
+    if (hubRefresh) {
+      hubRefresh.disabled = loading;
+      hubRefresh.classList.toggle("is-busy", loading);
+      hubRefresh.title = loading
+        ? "Sedang scrape data resmi PR.Social…"
+        : (autoOn ? "Scrape ulang data resmi dari halaman Worker PR.Social"
+                  : "Scrape manual sekali sekarang (auto scrape sedang nonaktif)");
+    }
+    const hubRefreshLabel = $("hubScrapeRefreshLabel");
+    if (hubRefreshLabel) hubRefreshLabel.textContent = loading ? "Scraping…" : "Refresh";
+  }
+
+  function renderDashHub(data) {
+    if (!$("dashAutomationHub")) return;
+    const w = (data && data.worker) || {};
+    const alive = !!w.alive;
+    const paused = !!w.paused;
+    const modes = Array.isArray(data && data.modes) ? data.modes : [];
+    const activeModes = modes.filter((m) => m && m.enabled);
+    const workerBadge = $("hubWorkerBadge");
+    if (workerBadge) {
+      workerBadge.textContent = !alive ? "Worker off" : (paused ? "Paused" : "Running");
+      workerBadge.className = "badge " + (!alive ? "gray" : (paused ? "amber" : "green"));
+    }
+    const workerNote = $("hubWorkerNote");
+    if (workerNote) {
+      const names = activeModes.map((m) => String(m.name || "")).filter(Boolean);
+      const note = (names.length ? "Mode " + names.join(" + ") : "Belum ada mode aktif") +
+        " · strategi " + String(w.strategy || "—").replace(/_/g, " ");
+      workerNote.textContent = note;
+      workerNote.title = note;
+    }
+    const modeMap = {};
+    modes.forEach((m) => { if (m && m.name) modeMap[String(m.name).toLowerCase()] = m; });
+    document.querySelectorAll("#hubModes .js-hub-mode").forEach((btn) => {
+      const key = String(btn.dataset.mode || "").toLowerCase();
+      const rec = modeMap[key];
+      const on = !!(rec && rec.enabled);
+      btn.dataset.enabled = on ? "1" : "0";
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.classList.toggle("is-on", on);
+      btn.disabled = !rec;
+      const title = !rec ? "Mode belum tersedia"
+        : (on ? "Nonaktifkan mode " + key : "Aktifkan mode " + key);
+      btn.title = title;
+      btn.setAttribute("aria-label", title);
+    });
+
+    const summary = (data && data.external) || {};
+    const full = state.external.data && typeof state.external.data === "object" ? state.external.data : null;
+    const ext = full ? Object.assign({}, full, summary) : summary;
+    const hubState = state.dashHub;
+    const supported = extSupportedPlatforms(ext);
+    const platSel = $("hubExtPlatform");
+    const psig = supported.join("|");
+    if (platSel && hubState.platformSig !== psig) {
+      extFillSelect(platSel, "all", "Semua platform", supported.map((slug) => ({
+        value: slug, label: platformInfo(slug).name + " · " + slug,
+      })), hubState.platform);
+      hubState.platformSig = psig;
+    }
+    if (platSel) {
+      if (hubState.platform !== "all" && supported.indexOf(hubState.platform) === -1) hubState.platform = "all";
+      if (platSel.value !== hubState.platform) platSel.value = hubState.platform;
+    }
+    const actionsMap = (ext.supported_actions && typeof ext.supported_actions === "object")
+      ? ext.supported_actions : {};
+    const actionSet = [];
+    Object.keys(actionsMap).forEach((plat) => {
+      const list = Array.isArray(actionsMap[plat]) ? actionsMap[plat] : [];
+      list.forEach((a) => { if (a && actionSet.indexOf(a) === -1) actionSet.push(a); });
+    });
+    if (!actionSet.length) {
+      Object.keys(EXT_ACTION_LABELS).forEach((a) => {
+        if (a !== "comment_custom" && actionSet.indexOf(a) === -1) actionSet.push(a);
+      });
+    }
+    actionSet.sort();
+    const asig = actionSet.join("|");
+    const actSel = $("hubExtAction");
+    if (actSel && hubState.actionSig !== asig) {
+      extFillSelect(actSel, "all", "Semua aksi", actionSet.map((a) => ({
+        value: a, label: extActionLabel(a),
+      })), hubState.action);
+      hubState.actionSig = asig;
+    }
+    if (actSel) {
+      if (hubState.action !== "all" && actionSet.indexOf(hubState.action) === -1) hubState.action = "all";
+      if (actSel.value !== hubState.action) actSel.value = hubState.action;
+    }
+    const limitInput = $("hubExtLimit");
+    if (limitInput && document.activeElement !== limitInput) {
+      const lim = String(hubState.limit == null ? "" : hubState.limit);
+      if (limitInput.value !== lim) limitInput.value = lim;
+    }
+
+    const liveAllowed = !!ext.live_actions;
+    const auto = (ext.auto && typeof ext.auto === "object") ? ext.auto : {};
+    const live = (ext.live && typeof ext.live === "object") ? ext.live : {};
+    const autoRunning = !!auto.running;
+    const autoStopping = !!auto.stopping;
+    const autoActive = autoRunning || autoStopping;
+    const liveRunning = !!live.running;
+    const connected = extConnectedPlatforms(ext);
+
+    const autoBadge = $("hubExtAutoBadge");
+    if (autoBadge) {
+      autoBadge.textContent = autoStopping ? "STOPPING" : (autoRunning ? "AUTO ON" : "AUTO OFF");
+      autoBadge.className = "badge " + (autoStopping ? "amber" : (autoRunning ? "green" : "gray"));
+    }
+    const extBadge = $("hubExtBadge");
+    if (extBadge) {
+      extBadge.textContent = liveAllowed ? "Live aktif" : "Live terkunci";
+      extBadge.className = "badge " + (liveAllowed ? "amber" : "purple");
+    }
+    const liveBtn = $("hubExtLiveBtn");
+    if (liveBtn) {
+      liveBtn.disabled = !!state.external.gateBusy || liveRunning;
+      liveBtn.className = "btn btn-sm hub-ext-live " + (liveAllowed ? "btn-ghost" : "btn-soft");
+      liveBtn.innerHTML = icon(liveAllowed ? "i-lock" : "i-shield") + "<span>" +
+        (liveAllowed ? "Kunci live" : "Aktifkan izin live") + "</span>";
+      liveBtn.title = liveRunning ? "Izin live tidak bisa diubah saat run berjalan"
+        : (liveAllowed ? "Kunci kembali izin live (dry-run)" : "Aktifkan izin live (butuh konfirmasi)");
+    }
+    const startBtn = $("hubExtAutoStartBtn");
+    if (startBtn) {
+      startBtn.classList.toggle("hidden", autoActive);
+      startBtn.disabled = !liveAllowed || !!state.external.autoBusy || autoActive;
+      startBtn.title = !liveAllowed ? "Aktifkan izin live dulu"
+        : "Mulai auto eksekusi live dengan filter di atas (butuh konfirmasi)";
+    }
+    const stopBtn = $("hubExtAutoStopBtn");
+    if (stopBtn) {
+      stopBtn.classList.toggle("hidden", !autoActive);
+      stopBtn.disabled = !!state.external.autoBusy || autoStopping;
+    }
+    const extCard = $("hubExtCard");
+    if (extCard) {
+      extCard.classList.toggle("is-auto-on", autoRunning && !autoStopping);
+      extCard.classList.toggle("is-auto-stopping", autoStopping);
+    }
+    const extNote = $("hubExtNote");
+    if (extNote) {
+      let note;
+      if (autoStopping) note = "Menghentikan auto — menunggu langkah aktif selesai…";
+      else if (autoRunning) {
+        const platName = String(auto.platform || "all") === "all" ? "semua platform" : platformInfo(auto.platform).name;
+        const actName = String(auto.action || "all") === "all" ? "semua aksi" : extActionLabel(auto.action);
+        const nextTs = Number(auto.next_run_at) || 0;
+        const nowSec = Date.now() / 1000;
+        const nextTxt = nextTs > nowSec ? " · ±" + Math.max(1, Math.ceil(nextTs - nowSec)) + " dtk" : "";
+        note = (liveRunning ? "Run live berjalan · " : "Auto aktif · ") + platName + " · " + actName +
+          " · " + extLimitRunLabel(auto.limit) + nextTxt;
+      } else if (liveRunning) {
+        note = "Run live berjalan di latar belakang…";
+      } else {
+        const connNames = connected.map((p) => platformInfo(p).name).join(", ");
+        note = (liveAllowed ? "Live aktif" : "Live terkunci") +
+          (connNames ? " · sesi " + connNames : " · belum ada sesi platform") +
+          (liveAllowed ? " · siap dijalankan" : "");
+      }
+      extNote.textContent = note;
+      extNote.title = note + (auto.last_error ? " · error: " + String(auto.last_error) : "");
+    }
   }
 
   function renderDashboard(data) {
@@ -1479,6 +1740,7 @@
       $("kpiAllSub").textContent = localAllSub;
     }
     renderEarningsNote(data, offOk);
+    renderDashHub(data);
 
     const goalCard = $("kpiGoalCard");
     const goalAction = String(st.goal_action || "notify").toLowerCase();
@@ -2179,9 +2441,12 @@
           '<td data-label="Status" class="acc-status">' + statusBadge(a.status) + "</td>" +
           '<td data-label="Check" class="acc-check">' + checkBadge(a.check_status) + "</td>" +
           '<td data-label="Konfirmasi" class="acc-confirm">' + confirmBadge(a) + "</td>" +
-          '<td data-label="Followers" class="right mono acc-metric">' + esc(a.followers == null ? "—" : a.followers) + "</td>" +
-          '<td data-label="Posts" class="right mono acc-metric">' + esc(a.posts == null ? "—" : a.posts) + "</td>" +
-          '<td data-label="Tasks" class="right mono acc-metric">' + esc(a.tasks_completed == null ? "—" : a.tasks_completed) + "</td>" +
+          '<td data-label="Followers" data-short="Flw" class="right mono acc-metric" title="Followers: ' +
+            esc(a.followers == null ? "—" : a.followers) + '">' + esc(a.followers == null ? "—" : a.followers) + "</td>" +
+          '<td data-label="Posts" data-short="Post" class="right mono acc-metric" title="Posts: ' +
+            esc(a.posts == null ? "—" : a.posts) + '">' + esc(a.posts == null ? "—" : a.posts) + "</td>" +
+          '<td data-label="Tasks" data-short="Task" class="right mono acc-metric" title="Tasks: ' +
+            esc(a.tasks_completed == null ? "—" : a.tasks_completed) + '">' + esc(a.tasks_completed == null ? "—" : a.tasks_completed) + "</td>" +
           '<td data-label="Worker & Single" class="acc-controls">' + ctrl + "</td>" +
           '<td data-label="" class="acc-actions"><div class="row-actions"><button class="icon-btn danger js-unlink" type="button" title="Lepas akun" ' +
           'aria-label="Lepas akun @' + esc(user) + '" data-platform="' + esc(plat) + '" data-username="' + esc(user) + '">' +
@@ -2784,6 +3049,21 @@
       action: ($("extRunAction") && $("extRunAction").value) || "all",
       limit: extLimitValue(rawLimit),
     };
+  }
+
+  function hubFilters() {
+    const hub = state.dashHub || {};
+    return {
+      platform: String(hub.platform || "all") || "all",
+      action: String(hub.action || "all") || "all",
+      limit: extLimitValue(hub.limit),
+    };
+  }
+
+  function renderExternalSurfaces() {
+    if (!state.data) return;
+    if (state.view === "external") renderExternal(state.data);
+    else if (state.view === "dashboard") renderDashboard(state.data);
   }
 
   function externalSummaryNow() {
@@ -5384,7 +5664,7 @@
     state.data.external = state.data.external || {};
     if (live && typeof live === "object") state.data.external.live = live;
     if (extra && typeof extra === "object") Object.assign(state.data.external, extra);
-    if (state.view === "external") renderExternal(state.data);
+    renderExternalSurfaces();
   }
 
   async function loadExternalPreview() {
@@ -5429,7 +5709,7 @@
     if (state.external.runBusy) return;
     state.external.runBusy = true;
     const loadToken = beginPageLoading("Memulai run live…");
-    if (state.data && state.view === "external") renderExternal(state.data);
+    renderExternalSurfaces();
     try {
       const res = await api("/api/external/run", {
         method: "POST",
@@ -5449,7 +5729,7 @@
       toast("Gagal memulai run live: " + String((err && err.message) || err), "error");
     } finally {
       state.external.runBusy = false;
-      if (state.data && state.view === "external") renderExternal(state.data);
+      renderExternalSurfaces();
       await endPageLoading(loadToken, 500);
       refreshExternalSoon();
     }
@@ -5494,7 +5774,7 @@
   async function stopExternalRun() {
     if (state.external.runBusy) return;
     state.external.runBusy = true;
-    if (state.data && state.view === "external") renderExternal(state.data);
+    renderExternalSurfaces();
     try {
       const res = await api("/api/external/stop", { method: "POST", body: "{}" });
       if (res && res.live) {
@@ -5505,7 +5785,7 @@
       toast("Gagal menghentikan run: " + String((err && err.message) || err), "error");
     } finally {
       state.external.runBusy = false;
-      if (state.data && state.view === "external") renderExternal(state.data);
+      renderExternalSurfaces();
       refreshExternalSoon();
     }
   }
@@ -5514,7 +5794,7 @@
     if (state.external.autoBusy) return;
     state.external.autoBusy = true;
     const loadToken = beginPageLoading("Memulai auto eksekusi live…");
-    if (state.data && state.view === "external") renderExternal(state.data);
+    renderExternalSurfaces();
     try {
       const res = await api("/api/external/auto/start", {
         method: "POST",
@@ -5534,15 +5814,15 @@
       toast("Gagal memulai auto eksekusi: " + String((err && err.message) || err), "error");
     } finally {
       state.external.autoBusy = false;
-      if (state.data && state.view === "external") renderExternal(state.data);
+      renderExternalSurfaces();
       await endPageLoading(loadToken, 500);
       refreshExternalSoon();
     }
   }
 
-  function startExternalAuto() {
+  function startExternalAuto(filtersOverride) {
     if (state.external.autoBusy) return;
-    const ext = (state.data && state.data.external) || {};
+    const ext = externalSummaryNow();
     if (!ext.live_actions) {
       toast("Aksi live terkunci — aktifkan izin live dulu", "info");
       return;
@@ -5552,7 +5832,7 @@
       toast("Auto eksekusi masih berjalan — hentikan dulu", "info");
       return;
     }
-    const filters = extCurrentRunFilters();
+    const filters = filtersOverride || extCurrentRunFilters();
     const platformName = filters.platform === "all"
       ? "semua platform" : platformInfo(filters.platform).name;
     const actionName = filters.action === "all"
@@ -5574,7 +5854,7 @@
     if (state.external.autoBusy) return;
     state.external.autoBusy = true;
     const loadToken = beginPageLoading("Menghentikan auto eksekusi…");
-    if (state.data && state.view === "external") renderExternal(state.data);
+    renderExternalSurfaces();
     try {
       const res = await api("/api/external/auto/stop", { method: "POST", body: "{}" });
       if (res && res.auto && state.data) {
@@ -5589,7 +5869,7 @@
       toast("Gagal menghentikan auto eksekusi: " + String((err && err.message) || err), "error");
     } finally {
       state.external.autoBusy = false;
-      if (state.data && state.view === "external") renderExternal(state.data);
+      renderExternalSurfaces();
       await endPageLoading(loadToken, 500);
       refreshExternalSoon();
     }
@@ -5599,7 +5879,7 @@
     if (state.external.gateBusy) return;
     state.external.gateBusy = true;
     const loadToken = beginPageLoading(enabled ? "Mengaktifkan izin live…" : "Mengunci aksi live…");
-    if (state.data && state.view === "external") renderExternal(state.data);
+    renderExternalSurfaces();
     try {
       const res = await api("/api/external/live", {
         method: "POST",
@@ -5613,7 +5893,7 @@
       toast("Gagal mengubah izin live: " + String((err && err.message) || err), "error");
     } finally {
       state.external.gateBusy = false;
-      if (state.data && state.view === "external") renderExternal(state.data);
+      renderExternalSurfaces();
       await endPageLoading(loadToken, 500);
       refreshExternalSoon();
     }
@@ -5621,7 +5901,7 @@
 
   function toggleExternalLive() {
     if (state.external.gateBusy) return;
-    const ext = (state.data && state.data.external) || {};
+    const ext = externalSummaryNow();
     if (ext.live && ext.live.running) {
       toast("Izin live tidak bisa diubah saat run berjalan", "info");
       return;
@@ -9282,7 +9562,7 @@
       });
     }
 
-    ["topPauseBtn", "dashPauseBtn", "sidePauseBtn"].forEach((id) => {
+    ["topPauseBtn", "dashPauseBtn", "sidePauseBtn", "hubPauseBtn"].forEach((id) => {
       const btn = $(id);
       if (btn) btn.addEventListener("click", togglePause);
     });
@@ -9293,6 +9573,16 @@
       btn.disabled = true;
       setModeEnabled(btn.dataset.mode, btn.dataset.enabled !== "1");
     });
+    const hubModes = $("hubModes");
+    if (hubModes) {
+      hubModes.addEventListener("click", async (evt) => {
+        const btn = evt.target.closest(".js-hub-mode");
+        if (!btn || btn.disabled) return;
+        btn.disabled = true;
+        await setModeEnabled(btn.dataset.mode, btn.dataset.enabled !== "1");
+        if (state.data) renderActive();
+      });
+    }
 
     ["refreshServicesBtn", "servicesRefreshBtn", "servicesEmptyRefresh", "sideRefreshServices"].forEach((id) => {
       const btn = $(id);
@@ -9554,56 +9844,14 @@
         toast("Pengaturan direset", "info");
       });
     }
-    if ($("officialRefreshBtn")) {
-      $("officialRefreshBtn").addEventListener("click", async () => {
-        const btn = $("officialRefreshBtn");
-        if (btn.disabled) return;
-        btn.disabled = true;
-        btn.classList.add("is-busy");
-        const loadToken = beginPageLoading("Scrape ulang data resmi PR.Social…");
-        const label = $("officialRefreshLabel");
-        if (label) label.textContent = "Scraping…";
-        try {
-          const res = await api("/api/prsocial/refresh", { method: "POST", body: "{}" });
-          if (state.data && res && res.official) {
-            state.data.official = res.official;
-            renderActive();
-          }
-          toast("Scrape resmi PR.Social dimulai…", "info");
-        } catch (err) {
-          toast("Gagal memulai scrape: " + (err && err.message ? err.message : "error"), "error");
-          if (state.data) renderActive();
-        } finally {
-          await endPageLoading(loadToken, 650);
-        }
-      });
-    }
-    if ($("officialAutoToggle")) {
-      $("officialAutoToggle").addEventListener("click", async () => {
-        if (state.officialAutoBusy) return;
-        const official = (state.data && state.data.official) || {};
-        const nextEnabled = official.enabled === false;
-        state.officialAutoBusy = true;
-        if (state.data) renderActive();
-        try {
-          const res = await api("/api/prsocial/auto", {
-            method: "POST",
-            body: JSON.stringify({ enabled: nextEnabled }),
-          });
-          if (state.data && res && res.official) {
-            state.data.official = res.official;
-          }
-          toast((res && res.message) || (nextEnabled ? "Auto scrape PR.Social ON" : "Auto scrape PR.Social OFF"),
-            nextEnabled ? "success" : "info");
-        } catch (err) {
-          toast("Gagal mengubah auto scrape: " + (err && err.message ? err.message : "error"), "error");
-        } finally {
-          state.officialAutoBusy = false;
-          if (state.data) renderActive();
-          pollState();
-        }
-      });
-    }
+    ["officialRefreshBtn", "hubScrapeRefreshBtn"].forEach((id) => {
+      const btn = $(id);
+      if (btn) btn.addEventListener("click", refreshOfficialScrape);
+    });
+    ["officialAutoToggle", "hubScrapeToggle"].forEach((id) => {
+      const btn = $(id);
+      if (btn) btn.addEventListener("click", toggleOfficialAuto);
+    });
     if ($("topDiagnoseBtn")) {
       $("topDiagnoseBtn").addEventListener("click", openDiagnoseModal);
     }
@@ -9729,6 +9977,31 @@
     });
     const extLiveToggleBtn = $("extLiveToggleBtn");
     if (extLiveToggleBtn) extLiveToggleBtn.addEventListener("click", () => toggleExternalLive());
+
+    const hubExtLiveBtn = $("hubExtLiveBtn");
+    if (hubExtLiveBtn) hubExtLiveBtn.addEventListener("click", () => toggleExternalLive());
+    const hubExtAutoStartBtn = $("hubExtAutoStartBtn");
+    if (hubExtAutoStartBtn) hubExtAutoStartBtn.addEventListener("click", () => startExternalAuto(hubFilters()));
+    const hubExtAutoStopBtn = $("hubExtAutoStopBtn");
+    if (hubExtAutoStopBtn) hubExtAutoStopBtn.addEventListener("click", () => stopExternalAuto());
+    const hubExtPlatform = $("hubExtPlatform");
+    if (hubExtPlatform) {
+      hubExtPlatform.addEventListener("change", () => {
+        state.dashHub.platform = hubExtPlatform.value || "all";
+      });
+    }
+    const hubExtAction = $("hubExtAction");
+    if (hubExtAction) {
+      hubExtAction.addEventListener("change", () => {
+        state.dashHub.action = hubExtAction.value || "all";
+      });
+    }
+    const hubExtLimit = $("hubExtLimit");
+    if (hubExtLimit) {
+      hubExtLimit.addEventListener("input", () => {
+        state.dashHub.limit = hubExtLimit.value;
+      });
+    }
     const extSessionCancelBtn = $("extSessionCancelBtn");
     if (extSessionCancelBtn) extSessionCancelBtn.addEventListener("click", () => cancelExternalSession());
     const extSessionsToggleBtn = $("extSessionsToggleBtn");

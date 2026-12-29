@@ -8557,3 +8557,308 @@ html.lite #view-tools .tools-panel.active { animation: none; }
   #view-tools .tools-source > summary { min-height: 42px; padding: 8px 10px; font-size: 8.8px; }
   #view-tools .tools-source .tools-meta { padding: 8px 9px; font-size: 8.2px; }
 }
+
+/* ============================== dashboard automation hub ============================== */
+#dashAutomationHub {
+  margin-top: 14px;
+  padding: 16px 18px 17px;
+  overflow: hidden;
+  border-color: rgba(129, 140, 248, 0.2);
+  background:
+    radial-gradient(520px 180px at 0% 0%, rgba(99, 102, 241, 0.12), transparent 68%),
+    linear-gradient(150deg, rgba(17, 28, 54, 0.84), rgba(8, 13, 28, 0.9));
+}
+#dashAutomationHub::before {
+  content: "";
+  position: absolute; inset: 0 0 auto 0; height: 2px;
+  background: linear-gradient(90deg, rgba(129, 140, 248, 0.9), rgba(34, 211, 238, 0.75), rgba(192, 132, 252, 0.65), transparent 90%);
+  pointer-events: none;
+}
+.dash-hub-head {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 8px 14px; flex-wrap: wrap; margin-bottom: 11px;
+}
+.dash-hub-heading { min-width: 0; }
+.dash-hub-heading .eyebrow { color: #a5b4fc; margin-bottom: 2px; }
+.dash-hub-heading h2 { font-size: 16px; font-weight: 750; letter-spacing: -0.2px; }
+.dash-hub-heading p { margin-top: 2px; font-size: 11.5px; line-height: 1.45; color: var(--faint); }
+.dash-hub-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.dash-hub-pills .badge { flex: none; }
+.dash-hub-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.hub-card {
+  display: flex; flex-direction: column; gap: 9px; min-width: 0;
+  padding: 11px 12px 12px; border-radius: 14px;
+  border: 1px solid rgba(148, 163, 184, 0.13);
+  background: linear-gradient(150deg, rgba(20, 31, 58, 0.62), rgba(8, 14, 28, 0.5));
+  transition: border-color .16s, background .16s;
+}
+.hub-card-head { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.hub-ico {
+  width: 30px; height: 30px; flex: 0 0 30px; border-radius: 9px;
+  display: grid; place-items: center; border: 1px solid transparent;
+}
+.hub-ico .icon { width: 15px; height: 15px; }
+.hub-ico.tone-indigo { color: #c7d2fe; background: rgba(99, 102, 241, 0.17); border-color: rgba(129, 140, 248, 0.28); }
+.hub-ico.tone-cyan { color: #a5f3fc; background: rgba(34, 211, 238, 0.14); border-color: rgba(34, 211, 238, 0.26); }
+.hub-ico.tone-purple { color: #e9d5ff; background: rgba(168, 85, 247, 0.16); border-color: rgba(192, 132, 252, 0.28); }
+.hub-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.3; }
+.hub-copy strong { font-size: 12px; font-weight: 700; color: var(--text); }
+.hub-copy span { font-size: 10px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hub-card-head > .badge { flex: none; font-size: 8.5px; padding: 2px 6px; }
+.hub-worker-row { display: flex; align-items: center; justify-content: space-between; gap: 7px; flex-wrap: wrap; }
+.hub-mode-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 0; }
+.hub-mode-row .mode-toggle { padding: 4px 7px 4px 4px; gap: 5px; font-size: 9px; }
+.hub-mode-row .mode-switch { width: 22px; height: 13px; }
+.hub-mode-row .mode-switch-dot { width: 9px; height: 9px; }
+.hub-mode-row .mode-toggle[aria-pressed="true"] .mode-switch-dot { transform: translateX(9px); }
+.hub-mode-name { font-size: 9px; font-weight: 700; color: inherit; }
+.hub-pause { padding: 6px 8px; font-size: 10px; gap: 4px; border-radius: 9px; margin-left: auto; }
+.hub-pause .icon { width: 12px; height: 12px; }
+.hub-pause.is-paused { color: #fde68a; border-color: rgba(251, 191, 36, 0.32); background: rgba(251, 191, 36, 0.09); }
+.hub-scrape-row, .hub-ext-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.hub-scrape-row .btn {
+  flex: 1 1 0; min-width: 0; justify-content: center;
+  padding: 6px 8px; font-size: 10px; border-radius: 9px; gap: 4px;
+}
+.hub-scrape-row .btn .icon { width: 12px; height: 12px; }
+.hub-scrape-row .scrape-auto-toggle { gap: 5px; }
+.hub-scrape-row .mode-switch { width: 22px; height: 13px; }
+.hub-scrape-row .mode-switch-dot { width: 9px; height: 9px; }
+.hub-scrape-toggle[aria-checked="true"] .mode-switch-dot { transform: translateX(9px); }
+.hub-scrape-toggle[aria-checked="false"] .mode-switch-dot { transform: none; }
+.hub-scrape-row .scrape-auto-state { min-width: 17px; font-size: 8.5px; }
+.hub-ext-filters { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 70px; gap: 6px; }
+.hub-ext-filters .input {
+  min-width: 0; width: 100%; height: 34px; border-radius: 9px;
+  padding: 0 25px 0 8px; font-size: 10.5px;
+  background-position: right 7px center, 0 0;
+  background-size: 11px 11px, 100% 100%;
+}
+.hub-ext-filters input.input { padding: 0 7px; text-align: center; font-family: var(--mono); }
+.hub-ext-actions .btn {
+  flex: 1 1 auto; min-width: 0; justify-content: center;
+  padding: 6px 8px; font-size: 10px; gap: 4px; border-radius: 9px; white-space: nowrap;
+}
+.hub-ext-actions .btn .icon { width: 12px; height: 12px; }
+.hub-ext-actions .hub-ext-open { flex: 0 0 auto; }
+.hub-ext-actions .btn:disabled { cursor: not-allowed; }
+.hub-card-ext.is-auto-on {
+  border-color: rgba(52, 211, 153, 0.28);
+  background: linear-gradient(150deg, rgba(16, 54, 48, 0.36), rgba(8, 14, 28, 0.52));
+}
+.hub-card-ext.is-auto-stopping {
+  border-color: rgba(251, 191, 36, 0.3);
+  background: linear-gradient(150deg, rgba(70, 48, 12, 0.28), rgba(8, 14, 28, 0.52));
+}
+@media (max-width: 1180px) {
+  .dash-hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hub-card-ext { grid-column: 1 / -1; }
+}
+@media (max-width: 780px) {
+  .dash-hub-grid { grid-template-columns: 1fr; }
+  .hub-card-ext { grid-column: auto; }
+}
+@media (max-width: 680px) {
+  #view-dashboard #dashAutomationHub { margin-top: 9px; padding: 9px 10px 10px; border-radius: 15px; }
+  #view-dashboard .dash-hub-head { margin-bottom: 7px; gap: 5px; align-items: center; }
+  #view-dashboard .dash-hub-heading .eyebrow,
+  #view-dashboard .dash-hub-heading p { display: none; }
+  #view-dashboard .dash-hub-heading h2 { font-size: 12px; margin: 0; }
+  #view-dashboard .dash-hub-pills { gap: 4px; }
+  #view-dashboard .dash-hub-pills .badge { font-size: 7.4px; padding: 2px 5px; }
+  #view-dashboard .dash-hub-grid { grid-template-columns: 1fr; gap: 6px; }
+  #view-dashboard .hub-card { padding: 8px 9px; gap: 5px; border-radius: 12px; }
+  #view-dashboard .hub-card-head { gap: 6px; }
+  #view-dashboard .hub-ico { width: 25px; height: 25px; flex-basis: 25px; border-radius: 8px; }
+  #view-dashboard .hub-ico .icon { width: 12px; height: 12px; }
+  #view-dashboard .hub-copy { gap: 0; }
+  #view-dashboard .hub-copy strong { font-size: 10.5px; }
+  #view-dashboard .hub-copy span { font-size: 8.4px; line-height: 1.3; }
+  #view-dashboard .hub-card-head > .badge { font-size: 7.4px; padding: 2px 5px; }
+  #view-dashboard .hub-mode-row { gap: 3px; }
+  #view-dashboard .hub-mode-row .mode-toggle { padding: 3px 6px 3px 4px; gap: 4px; }
+  #view-dashboard .hub-mode-row .mode-switch { width: 20px; height: 12px; }
+  #view-dashboard .hub-mode-row .mode-switch-dot { width: 8px; height: 8px; }
+  #view-dashboard .hub-mode-row .mode-toggle[aria-pressed="true"] .mode-switch-dot { transform: translateX(8px); }
+  #view-dashboard .hub-mode-name { font-size: 8.4px; }
+  #view-dashboard .hub-pause { padding: 4px 6px; font-size: 9px; gap: 4px; }
+  #view-dashboard .hub-pause .icon { width: 10px; height: 10px; }
+  #view-dashboard .hub-scrape-row .btn { padding: 5px 6px; font-size: 9.2px; min-height: 30px; }
+  #view-dashboard .hub-scrape-row .mode-switch { width: 20px; height: 12px; }
+  #view-dashboard .hub-scrape-row .mode-switch-dot { width: 8px; height: 8px; }
+  #view-dashboard .hub-scrape-toggle[aria-checked="true"] .mode-switch-dot { transform: translateX(8px); }
+  #view-dashboard .hub-ext-filters { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 58px; gap: 5px; }
+  #view-dashboard .hub-ext-filters .input {
+    height: 30px; font-size: 9px; border-radius: 8px;
+    padding: 0 22px 0 6px; background-position: right 5px center, 0 0;
+    background-size: 10px 10px, 100% 100%;
+  }
+  #view-dashboard .hub-ext-filters input.input { padding: 0 5px; }
+  #view-dashboard .hub-ext-actions { gap: 4px; }
+  #view-dashboard .hub-ext-actions .btn { padding: 5px 6px; font-size: 9px; min-height: 30px; gap: 3px; border-radius: 8px; }
+  #view-dashboard .hub-ext-actions .btn .icon { width: 10px; height: 10px; }
+}
+
+/* ============================== Akun Sosial — compact account list ============================== */
+.accounts-table td.acc-username .acc-user { max-width: 100%; }
+.accounts-table td.acc-username .acc-user .mono {
+  max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.accounts-table td.acc-platform .plat-cell-copy { min-width: 0; }
+@media (max-width: 920px) {
+  #view-accounts .acc-hero {
+    flex-direction: row; align-items: center; gap: 8px;
+    padding: 9px 10px; margin-bottom: 9px; border-radius: 14px;
+  }
+  #view-accounts .acc-hero .page-hero-copy { flex: 1 1 auto; min-width: 0; }
+  #view-accounts .acc-hero .page-kicker { display: none; }
+  #view-accounts .acc-hero .page-hero-copy h2 { font-size: 14px; margin-top: 0; letter-spacing: -0.15px; }
+  #view-accounts .acc-hero .page-hero-copy > p { display: none; }
+  #view-accounts .acc-hero .page-hero-pills { margin-top: 5px; gap: 4px; }
+  #view-accounts .acc-hero .hero-pill { font-size: 8.2px; padding: 2px 5px; gap: 3px; }
+  #view-accounts .acc-hero .page-hero-side { width: auto; flex: 0 0 auto; }
+  #view-accounts .acc-hero .hero-meter {
+    width: auto; padding: 0; gap: 0; border: none; background: none; box-shadow: none;
+  }
+  #view-accounts .acc-hero .hero-meter-copy { display: none; }
+  #view-accounts .acc-hero .hero-meter-ring { width: 36px; height: 36px; }
+  #view-accounts .acc-hero .hero-meter-ring::before { inset: 3px; }
+  #view-accounts .acc-hero .hero-meter-ring span { font-size: 8.6px; }
+
+  #view-accounts .accounts-toolbar {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 5px; margin-bottom: 8px;
+  }
+  #view-accounts .accounts-toolbar .toolbar-spacer { display: none; }
+  #view-accounts .accounts-toolbar .search-box { grid-column: 1; min-width: 0; max-width: none; }
+  #view-accounts .accounts-toolbar select.select-sm { grid-column: 2; min-width: 0; width: 100%; }
+  #view-accounts .accounts-toolbar .search-box input,
+  #view-accounts .accounts-toolbar select.select-sm { height: 32px; font-size: 9.6px; border-radius: 9px; }
+  #view-accounts .accounts-toolbar .btn {
+    width: 100%; min-height: 31px; padding: 6px 5px; font-size: 8.8px; gap: 3px; border-radius: 9px;
+  }
+
+  #view-accounts .accounts-chips {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    margin-bottom: 8px; gap: 4px;
+  }
+  #view-accounts .accounts-chips .chip-card { padding: 5px 6px; }
+  #view-accounts .accounts-chips .chip-card strong { font-size: 13px; }
+  #view-accounts .accounts-chips .chip-card.wide { display: none; }
+
+  #view-accounts .acc-control-bar { padding: 7px 8px; gap: 5px; margin-bottom: 8px; border-radius: 11px; }
+  #view-accounts .acc-control-copy { gap: 6px; flex: 1 1 100%; align-items: center; }
+  #view-accounts .acc-control-ico { width: 22px; height: 22px; flex-basis: 22px; border-radius: 7px; }
+  #view-accounts .acc-control-ico .icon { width: 11px; height: 11px; }
+  #view-accounts .acc-control-copy > div > strong { font-size: 9.8px; line-height: 1.3; }
+  #view-accounts .acc-control-copy > div > span { display: none; }
+  #view-accounts .acc-control-stats { width: 100%; gap: 4px; }
+  #view-accounts .acc-ctrl-stat { flex: 1 1 0; justify-content: center; padding: 3px 4px; font-size: 7.8px; gap: 3px; }
+  #view-accounts .acc-ctrl-stat b { font-size: 8.2px; }
+
+  #view-accounts .accounts-card {
+    background: transparent; border: 0; box-shadow: none;
+    -webkit-backdrop-filter: none; backdrop-filter: none; overflow: visible; border-radius: 0;
+  }
+  #view-accounts .accounts-card > .table-wrap { margin: 0; padding: 0; overflow: visible; }
+  #view-accounts .accounts-card .empty-state,
+  #view-accounts .accounts-card .loading-row {
+    border: 1px solid rgba(148, 163, 184, 0.12); border-radius: 13px;
+    background: linear-gradient(155deg, rgba(20, 31, 57, 0.58), rgba(9, 15, 30, 0.5));
+  }
+  #view-accounts .accounts-table { display: block; width: 100%; min-width: 0; }
+  #view-accounts .accounts-table thead { display: none; }
+  #view-accounts .accounts-table tbody { display: flex; flex-direction: column; gap: 6px; padding: 0; }
+  #view-accounts .accounts-table tbody tr.acc-row {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-areas:
+      "platform platform username username username actions"
+      "status status check confirm confirm confirm"
+      "controls controls controls controls controls controls"
+      "followers followers posts posts tasks tasks";
+    gap: 5px 6px; padding: 8px 9px; border-radius: 12px; min-width: 0;
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    background: linear-gradient(155deg, rgba(20, 31, 57, 0.62), rgba(9, 15, 30, 0.55));
+  }
+  #view-accounts .accounts-table tbody tr.acc-row:hover {
+    background: linear-gradient(155deg, rgba(25, 38, 68, 0.68), rgba(10, 17, 34, 0.6));
+  }
+  #view-accounts .accounts-table tbody td {
+    display: flex; align-items: center; padding: 0; border: none;
+    white-space: normal; overflow-wrap: anywhere; min-width: 0; text-align: left;
+  }
+  #view-accounts .accounts-table tbody td::before { display: none; content: none; }
+
+  #view-accounts .accounts-table td.acc-platform { grid-area: platform; align-self: center; overflow: hidden; }
+  #view-accounts .accounts-table td.acc-platform .account-platform { gap: 4px; min-width: 0; max-width: 100%; }
+  #view-accounts .accounts-table td.acc-platform .plat-icon { width: 21px; height: 21px; border-radius: 6px; }
+  #view-accounts .accounts-table td.acc-platform .plat-cell-copy strong {
+    font-size: 9.6px; max-width: 62px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  #view-accounts .accounts-table td.acc-platform .plat-cell-copy small { display: none; }
+
+  #view-accounts .accounts-table td.acc-username { grid-area: username; align-self: center; }
+  #view-accounts .accounts-table td.acc-username .acc-user { display: flex; align-items: center; gap: 3px; width: 100%; min-width: 0; }
+  #view-accounts .accounts-table td.acc-username .acc-user .mono {
+    flex: 0 1 auto; min-width: 0; max-width: 100%; font-size: 11px; color: #e0e7ff;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  #view-accounts .accounts-table td.acc-username .mini-btn { width: 22px; height: 22px; flex: none; border-radius: 6px; }
+  #view-accounts .accounts-table td.acc-username .mini-btn .icon { width: 11px; height: 11px; }
+
+  #view-accounts .accounts-table td.acc-actions {
+    grid-area: actions; align-self: center; justify-self: end; margin: 0;
+  }
+  #view-accounts .accounts-table td.acc-actions .row-actions { gap: 2px; }
+  #view-accounts .accounts-table td.acc-actions .icon-btn { width: 26px; height: 26px; border-radius: 7px; }
+  #view-accounts .accounts-table td.acc-actions .icon-btn .icon { width: 12px; height: 12px; }
+
+  #view-accounts .accounts-table td.acc-status,
+  #view-accounts .accounts-table td.acc-check,
+  #view-accounts .accounts-table td.acc-confirm { align-self: center; overflow: hidden; }
+  #view-accounts .accounts-table td.acc-status { grid-area: status; }
+  #view-accounts .accounts-table td.acc-check { grid-area: check; justify-content: center; }
+  #view-accounts .accounts-table td.acc-confirm { grid-area: confirm; }
+  #view-accounts .accounts-table td.acc-status .badge,
+  #view-accounts .accounts-table td.acc-check .badge,
+  #view-accounts .accounts-table td.acc-confirm .badge {
+    max-width: 100%; font-size: 7.4px; padding: 2px 5px; gap: 2px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  #view-accounts .accounts-table td.acc-check .faint { font-size: 9px; }
+
+  #view-accounts .accounts-table td.acc-controls {
+    grid-area: controls; padding-top: 5px; border-top: 1px dashed rgba(148, 163, 184, 0.1);
+  }
+  #view-accounts .accounts-table .acc-controls-inner {
+    flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 9px; width: 100%;
+  }
+  #view-accounts .accounts-table .acc-ctrl-line { gap: 4px; }
+  #view-accounts .accounts-table .acc-ctrl-name { width: auto; font-size: 7px; letter-spacing: 0.35px; }
+  #view-accounts .accounts-table .acc-switch { padding: 2px 5px 2px 2px; gap: 3px; font-size: 7.6px; }
+  #view-accounts .accounts-table .acc-switch-track { width: 21px; height: 12px; }
+  #view-accounts .accounts-table .acc-switch-dot { width: 8px; height: 8px; }
+  #view-accounts .accounts-table .acc-switch.is-on .acc-switch-dot { transform: translateX(9px); }
+  #view-accounts .accounts-table .single-pick { padding: 3px 5px; font-size: 8px; gap: 3px; border-radius: 6px; }
+  #view-accounts .accounts-table .single-pick .icon { width: 9px; height: 9px; }
+
+  #view-accounts .accounts-table td.acc-metric {
+    align-self: center; justify-self: start; display: flex; align-items: center; gap: 4px;
+    font-size: 8.8px; color: var(--muted); text-align: left;
+  }
+  #view-accounts .accounts-table td.acc-metric::before {
+    content: attr(data-short); display: inline; margin: 0;
+    font-size: 6.8px; font-weight: 750; letter-spacing: 0.35px;
+    text-transform: uppercase; color: var(--faint);
+  }
+  #view-accounts .accounts-table td.acc-metric:nth-child(6) { grid-area: followers; }
+  #view-accounts .accounts-table td.acc-metric:nth-child(7) { grid-area: posts; }
+  #view-accounts .accounts-table td.acc-metric:nth-child(8) { grid-area: tasks; }
+  #view-accounts .accounts-table td.acc-metric:nth-child(7)::before { content: attr(data-short); }
+  #view-accounts .accounts-table td.acc-metric:nth-child(8)::before { content: attr(data-short); }
+  #view-accounts .accounts-table tbody tr.acc-row.acc-worker-off .acc-user .mono,
+  #view-accounts .accounts-table tbody tr.acc-row.acc-worker-off .acc-metric { opacity: 0.5; }
+
+  #view-accounts .web-soc-card { margin-top: 8px; }
+}

@@ -310,6 +310,106 @@
             </div>
           </div>
 
+          <div class="card dash-hub" id="dashAutomationHub">
+            <div class="dash-hub-head">
+              <div class="dash-hub-heading">
+                <div class="eyebrow">Pusat otomasi</div>
+                <h2>Kontrol otomatisasi</h2>
+                <p>Worker API, scrape PR.Social, dan Worker Web dalam satu tempat.</p>
+              </div>
+              <div class="dash-hub-pills">
+                <span class="badge gray" id="hubWorkerBadge">Worker —</span>
+                <span class="badge gray" id="hubScrapeBadge">Scrape —</span>
+                <span class="badge gray" id="hubExtBadge">Worker Web —</span>
+              </div>
+            </div>
+            <div class="dash-hub-grid">
+              <section class="hub-card" aria-labelledby="hubWorkerTitle">
+                <div class="hub-card-head">
+                  <span class="hub-ico tone-indigo" aria-hidden="true"><svg class="icon"><use href="#i-zap"/></svg></span>
+                  <div class="hub-copy">
+                    <strong id="hubWorkerTitle">Worker API</strong>
+                    <span id="hubWorkerNote">Memuat status worker…</span>
+                  </div>
+                </div>
+                <div class="hub-worker-row">
+                  <div class="hub-mode-row" id="hubModes" role="group" aria-label="Switch mode worker">
+                    <button class="mode-toggle js-hub-mode" id="hubModeBatch" type="button" data-mode="batch" data-enabled="0" aria-pressed="false" title="Mode batch">
+                      <span class="mode-switch" aria-hidden="true"><span class="mode-switch-dot"></span></span>
+                      <span class="hub-mode-name">Batch</span>
+                    </button>
+                    <button class="mode-toggle js-hub-mode" id="hubModeSingle" type="button" data-mode="single" data-enabled="0" aria-pressed="false" title="Mode single">
+                      <span class="mode-switch" aria-hidden="true"><span class="mode-switch-dot"></span></span>
+                      <span class="hub-mode-name">Single</span>
+                    </button>
+                    <button class="mode-toggle js-hub-mode" id="hubModeTraffic" type="button" data-mode="traffic" data-enabled="0" aria-pressed="false" title="Mode traffic">
+                      <span class="mode-switch" aria-hidden="true"><span class="mode-switch-dot"></span></span>
+                      <span class="hub-mode-name">Traffic</span>
+                    </button>
+                  </div>
+                  <button class="btn btn-soft btn-sm hub-pause" id="hubPauseBtn" type="button" aria-label="Pause worker">
+                    <svg class="icon"><use href="#i-pause"/></svg><span id="hubPauseLabel">Pause</span>
+                  </button>
+                </div>
+              </section>
+
+              <section class="hub-card" id="hubScrapeCard" aria-labelledby="hubScrapeTitle">
+                <div class="hub-card-head">
+                  <span class="hub-ico tone-cyan" aria-hidden="true"><svg class="icon"><use href="#i-refresh"/></svg></span>
+                  <div class="hub-copy">
+                    <strong id="hubScrapeTitle">Scrape PR.Social</strong>
+                    <span id="hubScrapeNote">Memuat data resmi…</span>
+                  </div>
+                  <span class="badge gray" id="hubScrapeCardBadge">—</span>
+                </div>
+                <div class="hub-scrape-row">
+                  <button class="btn btn-soft btn-sm scrape-auto-toggle hub-scrape-toggle" id="hubScrapeToggle" type="button" role="switch" aria-checked="true" aria-label="Auto scrape PR.Social" title="Auto scrape PR.Social">
+                    <span class="scrape-auto-label">Auto scrape</span>
+                    <span class="mode-switch" aria-hidden="true"><span class="mode-switch-dot"></span></span>
+                    <span class="scrape-auto-state" id="hubScrapeState">ON</span>
+                  </button>
+                  <button class="btn btn-soft btn-sm hub-scrape-refresh" id="hubScrapeRefreshBtn" type="button" title="Scrape ulang data resmi PR.Social" aria-label="Refresh scrape PR.Social">
+                    <svg class="icon"><use href="#i-refresh"/></svg><span id="hubScrapeRefreshLabel">Refresh</span>
+                  </button>
+                </div>
+              </section>
+
+              <section class="hub-card hub-card-ext" id="hubExtCard" aria-labelledby="hubExtTitle">
+                <div class="hub-card-head">
+                  <span class="hub-ico tone-purple" aria-hidden="true"><svg class="icon"><use href="#i-globe"/></svg></span>
+                  <div class="hub-copy">
+                    <strong id="hubExtTitle">Worker Web</strong>
+                    <span id="hubExtNote">Memuat status Worker Web…</span>
+                  </div>
+                  <span class="badge gray" id="hubExtAutoBadge">AUTO OFF</span>
+                </div>
+                <div class="hub-ext-filters">
+                  <select id="hubExtPlatform" class="input select-sm" aria-label="Filter platform auto Worker Web" title="Filter platform auto Worker Web">
+                    <option value="all">Semua platform</option>
+                  </select>
+                  <select id="hubExtAction" class="input select-sm" aria-label="Filter aksi auto Worker Web" title="Filter aksi auto Worker Web">
+                    <option value="all">Semua aksi</option>
+                  </select>
+                  <input id="hubExtLimit" class="input" type="number" min="0" step="1" value="0" inputmode="numeric" placeholder="0" aria-label="Batas tugas auto Worker Web" title="Batas opsional tugas (0 = semua)">
+                </div>
+                <div class="hub-ext-actions">
+                  <button class="btn btn-soft btn-sm hub-ext-live" id="hubExtLiveBtn" type="button" title="Aktifkan izin live (butuh konfirmasi)">
+                    <svg class="icon"><use href="#i-shield"/></svg><span>Aktifkan izin live</span>
+                  </button>
+                  <button class="btn btn-danger btn-sm hub-ext-start" id="hubExtAutoStartBtn" type="button" title="Mulai auto eksekusi live (butuh konfirmasi)">
+                    <svg class="icon"><use href="#i-play"/></svg><span>Mulai auto</span>
+                  </button>
+                  <button class="btn btn-ghost btn-sm hub-ext-stop hidden" id="hubExtAutoStopBtn" type="button" title="Hentikan auto eksekusi">
+                    <svg class="icon"><use href="#i-pause"/></svg><span>Hentikan</span>
+                  </button>
+                  <button class="btn btn-ghost btn-sm hub-ext-open" type="button" data-goto="external" title="Buka halaman Worker Web" aria-label="Buka halaman Worker Web">
+                    <svg class="icon"><use href="#i-arrow"/></svg><span>Detail</span>
+                  </button>
+                </div>
+              </section>
+            </div>
+          </div>
+
           <div class="kpi-grid">
             <div class="card kpi-card accent-green" id="kpiTodayCard" title="Penghasilan hari ini hasil scrape resmi PR.Social — bukan sekadar estimasi lokal">
               <div class="kpi-head"><span id="kpiTodayLabel">Penghasilan hari ini</span><span class="kpi-icon green"><svg class="icon"><use href="#i-zap"/></svg></span></div>
@@ -692,7 +792,7 @@
           </div>
           <div id="linkResult"></div>
 
-          <div class="card flush">
+          <div class="card flush accounts-card">
             <div class="table-wrap">
               <table class="data-table table-cards accounts-table">
                 <thead>
