@@ -264,10 +264,32 @@ Hentikan server dulu dengan Ctrl+C, lalu jalankan:
      1) Paket browser belum lengkap → jalankan Cek Cepat Browser Termux di atas,
         lalu restart server.
      2) Tidak ada layar X → jendela tampil butuh Termux:X11/VNC (DISPLAY aktif).
-        Tanpa itu gunakan tombol "Import Cookie IG" di halaman Akun Sosial,
-        atau jalankan aplikasi lewat Termux:X11/VNC.
+        Tanpa itu gunakan tombol "Import Cookie IG" di halaman Akun Sosial.
    → Mode headless (worker, Worker Web live) tetap jalan tanpa layar X selama
      uji browser di install script berhasil.
+
+❓ Layar X (Termux:X11 / VNC) belum aktif — cara mengaktifkannya
+   → PENTING: memasang chromium + python-playwright saja TIDAK menyalakan layar X.
+     Kamu tetap butuh aplikasi Android Termux:X11 (atau VNC viewer) + server X aktif.
+   → Cara termudah tanpa layar X:
+     Gunakan tombol "Import Cookie IG" di halaman Akun Sosial — tempel/unggah
+     cookie Instagram hasil ekspor browser yang sudah login (verifikasi headless).
+   → Kalau tetap ingin memakai Perbarui Cookie:
+     1) Unduh & pasang APK Termux:X11 dari:
+        https://github.com/termux/termux-x11/releases/tag/nightly
+        (file termux-x11-default-release.apk), lalu buka aplikasinya sekali.
+     2) Jalankan di Termux:
+
+        pkg update -y && pkg install -y x11-repo && pkg update -y && pkg install -y termux-x11-nightly
+        termux-x11 :0 &
+        export DISPLAY=:0
+
+     3) Buka aplikasi Termux:X11 dan biarkan tetap berjalan.
+     4) Di sesi Termux yang SAMA (setelah export DISPLAY=:0), restart server:
+          bash scripts/termux-start.sh
+        Lalu klik Perbarui Cookie — jendela Chromium muncul di layar Termux:X11.
+     Catatan: termux-x11 :0 & harus tetap berjalan selama login. Kalau HP restart,
+     ulangi langkah 2–4.
 
 ❓ Chromium sudah terpasang tetapi tetap gagal dijalankan
    → Baca baris "Detail:" pada pesan error, pasang ulang paket browser, lalu
