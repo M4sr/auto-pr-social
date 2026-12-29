@@ -7745,6 +7745,45 @@ html.lite .ext-auto-line { background-image: none !important; }
 .tools-device-meta { font-size: 9px; line-height: 1.35; color: var(--faint); overflow-wrap: anywhere; }
 .tools-device-earn { flex: none; font-size: 9px; color: #a7f3d0; text-align: right; }
 
+#view-tools .tools-auto-panel { margin-bottom: 9px; }
+.tools-auto-pills { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+.tools-auto-next { font-size: 8.5px; color: var(--faint); white-space: nowrap; }
+.tools-auto-sections { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+.tools-auto-sec {
+  min-width: 0; padding: 8px 9px; border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.12);
+  background: rgba(4, 9, 20, 0.3);
+  display: flex; flex-direction: column; gap: 4px;
+}
+.tools-auto-sec-head { display: flex; align-items: center; justify-content: space-between; gap: 5px; min-width: 0; }
+.tools-auto-sec-head strong {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase;
+  color: #cbd5e1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.tools-auto-sec-head .badge { flex: none; font-size: 7.6px; padding: 2px 5px; }
+.tools-auto-sec-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tools-auto-sec-meta span { font-size: 9px; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; }
+.tools-auto-sec-foot { font-size: 8px; line-height: 1.35; color: var(--faint); overflow-wrap: anywhere; }
+.tools-auto-sec-err { font-size: 8px; line-height: 1.35; color: #fca5a5; overflow-wrap: anywhere; }
+.tools-auto-log-block { margin-bottom: 0; }
+.tools-auto-log {
+  display: flex; flex-direction: column; gap: 4px;
+  max-height: 230px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px;
+}
+.tools-auto-ev {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px;
+  min-width: 0; padding: 6px 8px; border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.1);
+  background: rgba(148, 163, 184, 0.045);
+}
+.tools-auto-ev-time { flex: none; font-family: var(--mono); font-size: 8.2px; color: var(--faint); }
+.tools-auto-ev .badge { flex: none; font-size: 7.4px; padding: 1px 5px; }
+.tools-auto-ev-sec {
+  flex: none; font-size: 7.8px; font-weight: 700; letter-spacing: 0.4px;
+  text-transform: uppercase; color: var(--faint);
+}
+.tools-auto-ev-msg { flex: 1 1 100%; font-size: 9.4px; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+
 .tools-accounts { display: flex; flex-direction: column; gap: 6px; }
 .tools-acc {
   display: flex; align-items: center; justify-content: space-between;
@@ -9036,6 +9075,22 @@ html.lite #view-tools .tools-panel.active { animation: none; }
   #view-tools .tools-day-chip small { font-size: 6.8px; }
   #view-tools .tools-chip { padding: 3px 6px; gap: 3px; font-size: 8px; border-radius: 6px; }
   #view-tools .tools-chip small { font-size: 7.2px; }
+  #view-tools .tools-auto-panel { padding: 10px; margin-bottom: 7px; }
+  #view-tools .tools-auto-pills { gap: 3px; }
+  #view-tools .tools-auto-next { font-size: 7px; }
+  #view-tools .tools-auto-sections { grid-template-columns: minmax(0, 1fr); gap: 4px; margin-bottom: 7px; }
+  #view-tools .tools-auto-sec { padding: 6px 7px; border-radius: 8px; gap: 3px; }
+  #view-tools .tools-auto-sec-head strong { font-size: 8.6px; }
+  #view-tools .tools-auto-sec-head .badge { font-size: 6.8px; padding: 1px 4px; }
+  #view-tools .tools-auto-sec-meta span { font-size: 8px; }
+  #view-tools .tools-auto-sec-foot { font-size: 7.2px; }
+  #view-tools .tools-auto-sec-err { font-size: 7.4px; }
+  #view-tools .tools-auto-log { max-height: 200px; gap: 3px; }
+  #view-tools .tools-auto-ev { padding: 5px 6px; border-radius: 7px; gap: 2px 4px; }
+  #view-tools .tools-auto-ev-time { font-size: 7.2px; }
+  #view-tools .tools-auto-ev .badge { font-size: 6.6px; padding: 1px 4px; }
+  #view-tools .tools-auto-ev-sec { font-size: 7px; }
+  #view-tools .tools-auto-ev-msg { font-size: 8.4px; }
   #view-tools .tools-devices { gap: 5px; }
   #view-tools .tools-device { padding: 7px 8px; border-radius: 9px; gap: 6px; }
   #view-tools .tools-device-name { gap: 4px; }

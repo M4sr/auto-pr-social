@@ -1557,6 +1557,135 @@
       card.classList.toggle("is-auto-on", running && !stopping);
       card.classList.toggle("is-auto-stopping", stopping);
     }
+    renderToolsAutoProgress(auto);
+  }
+
+  function updateToolsAutoNext(auto) {
+    const el = $("toolsAutoNext");
+    if (!el) return;
+    const running = !!(auto && auto.running);
+    const ts = Number(auto && auto.next_run_at) || 0;
+    const now = Date.now() / 1000;
+    if (!running || ts <= 0) {
+      el.textContent = "";
+      el.classList.add("hidden");
+      return;
+    }
+    const sec = Math.max(0, Math.ceil(ts - now));
+    el.textContent = sec > 0 ? ("cek berikutnya ±" + sec + " dtk") : "menjalankan siklus…";
+    el.classList.remove("hidden");
+  }
+
+  function renderToolsAutoProgress(auto) {
+    const panel = $("toolsAutoPanel");
+    if (!panel) return;
+    auto = (auto && typeof auto === "object") ? auto : {};
+    const running = !!auto.running;
+    const stopping = !!auto.stopping;
+    const sections = (auto.sections && typeof auto.sections === "object") ? auto.sections : {};
+    const events = Array.isArray(auto.events) ? auto.events : [];
+    const setText = (id, value) => { const el = $(id); if (el) el.textContent = String(value); };
+
+    const badge = $("toolsAutoPanelBadge");
+    if (badge) {
+      badge.textContent = stopping ? "STOPPING" : (running ? "RUNNING" : "AUTO OFF");
+      badge.className = "badge " + (stopping ? "amber" : (running ? "green" : "gray"));
+    }
+    updateToolsAutoNext(auto);
+    let summary;
+    if (stopping) summary = "Menghentikan auto — menunggu langkah aktif selesai…";
+    else if (running) {
+      summary = "Aktif di latar belakang · siklus #" + toolsInt(auto.cycles) + " · " +
+        String(auto.message || "memantau antrean, akun & aplikasi");
+      if (auto.last_error) summary += " · error: " + String(auto.last_error);
+    } else {
+      summary = String(auto.message || "Auto nonaktif — nyalakan Auto untuk memantau antrean, akun, dan aplikasi.");
+    }
+    setText("toolsAutoSummary", summary);
+
+    const sectionsEl = $("toolsAutoSections");
+    if (sectionsEl) {
+      sectionsEl.innerHTML = ["surf", "worker", "app"].map((key) => {
+        const sec = (sections[key] && typeof sections[key] === "object") ? sections[key] : {};
+        const label = TOOLS_AUTO_SECTION_LABEL[key] || key;
+        const enabled = sec.enabled !== false;
+        const flag = String(sec.flag || "");
+        const flagMeta = TOOLS_AUTO_FLAG_LABEL[flag];
+        const lines = [];
+        if (key === "surf") {
+          lines.push("Antrean: " + String(sec.queue_state || "—") +
+            (sec.next_domain ? " · berikutnya " + String(sec.next_domain) : ""));
+          lines.push("Hari ini: " + toolsNumLabel(sec.today_visits) + " kunjungan · " +
+            money(sec.today_earned || 0));
+          lines.push("Situs dibuka: " + toolsNumLabel(sec.opened) +
+            (sec.last_open_domain ? " · " + String(sec.last_open_domain) : ""));
+          if (toolsInt(sec.hour_limit) > 0) {
+            lines.push("Batas jam: " + toolsNumLabel(sec.hour_used) + "/" + toolsNumLabel(sec.hour_limit));
+          }
+        } else if (key === "worker") {
+          lines.push("Akun: " + toolsNumLabel(sec.accounts) + " · paused " +
+            toolsNumLabel(sec.paused) + " · perlu login " + toolsNumLabel(sec.needs_login));
+          lines.push("Di-resume: " + toolsNumLabel(sec.resumed) + " akun");
+          if (toolsInt(sec.resume_after_seconds) > 0) {
+            lines.push("Jeda resume: " + toolsNumLabel(sec.resume_after_seconds) + " dtk");
+          }
+        } else {
+          lines.push("Dicek: " + toolsNumLabel(sec.checked) + "× · perangkat " +
+            toolsNumLabel(sec.devices) + "/" + toolsNumLabel(sec.max_devices));
+          lines.push("Versi: " + (sec.version ? ("v" + String(sec.version)) : "—"));
+          lines.push("Penghasilan app hari ini: " + money(sec.today_earned || 0));
+        }
+        const statusBadge = flagMeta
+          ? '<span class="badge ' + esc(flagMeta[1]) + '">' + esc(flagMeta[0]) + "</span>"
+          : '<span class="badge ' + (enabled ? "green" : "gray") + '">' + (enabled ? "ON" : "OFF") + "</span>";
+        const lastRun = sec.last_run_at
+          ? ("Terakhir jalan " + fmtClock(sec.last_run_at))
+          : "Belum jalan";
+        const errLine = sec.last_error
+          ? '<div class="tools-auto-sec-err">' + esc(String(sec.last_error)) + "</div>"
+          : "";
+        return '<div class="tools-auto-sec" data-tools-auto-section="' + esc(key) + '">' +
+          '<div class="tools-auto-sec-head"><strong>' + esc(label) + "</strong>" + statusBadge + "</div>" +
+          '<div class="tools-auto-sec-meta">' + lines.map((line) => "<span>" + esc(line) + "</span>").join("") + "</div>" +
+          '<div class="tools-auto-sec-foot">' + esc(lastRun) +
+          (toolsInt(sec.poll_seconds) > 0 ? " · tiap ±" + toolsNumLabel(sec.poll_seconds) + " dtk" : "") +
+          "</div>" + errLine + "</div>";
+      }).join("");
+    }
+
+    const eventsEl = $("toolsAutoEvents");
+    const emptyEl = $("toolsAutoEventsEmpty");
+    const metaEl = $("toolsAutoEventsMeta");
+    if (metaEl) {
+      metaEl.textContent = events.length
+        ? (events.length + " kejadian · terbaru di atas")
+        : "0 kejadian";
+    }
+    if (events.length) {
+      if (emptyEl) emptyEl.classList.add("hidden");
+      if (eventsEl) {
+        eventsEl.innerHTML = events.slice(-40).reverse().map((ev) => {
+          const item = (ev && typeof ev === "object") ? ev : {};
+          const kind = String(item.kind || "info");
+          const kindMeta = TOOLS_AUTO_KIND_META[kind] || [kind, "gray"];
+          const section = TOOLS_AUTO_SECTION_LABEL[String(item.section || "")] || String(item.section || "Auto");
+          const ts = item.ts ? fmtClock(item.ts) : fmtIsoTime(item.iso);
+          return '<div class="tools-auto-ev" data-tools-auto-kind="' + esc(kind) + '">' +
+            '<span class="tools-auto-ev-time">' + esc(ts) + "</span>" +
+            '<span class="badge ' + esc(kindMeta[1]) + '">' + esc(kindMeta[0]) + "</span>" +
+            '<span class="tools-auto-ev-sec">' + esc(section) + "</span>" +
+            '<span class="tools-auto-ev-msg">' + esc(String(item.message || "")) + "</span></div>";
+        }).join("");
+      }
+    } else {
+      if (eventsEl) eventsEl.innerHTML = "";
+      if (emptyEl) {
+        emptyEl.textContent = running
+          ? "Auto aktif — belum ada kejadian yang tercatat."
+          : "Belum ada aktivitas auto.";
+        emptyEl.classList.remove("hidden");
+      }
+    }
   }
 
   async function toggleToolsAuto() {
@@ -3541,6 +3670,25 @@
   const TOOLS_REASON_LABEL = {
     farm_paused: "Dijeda pihak PR.Social",
     needs_login: "Perlu login ulang",
+  };
+  const TOOLS_AUTO_SECTION_LABEL = {
+    surf: "Jelajah", worker: "Web Worker", app: "Aplikasi",
+  };
+  const TOOLS_AUTO_KIND_META = {
+    site_opened: ["Situs dibuka", "green"],
+    resumed: ["Akun di-resume", "green"],
+    queue_moved: ["Antrean maju", "cyan"],
+    needs_login: ["Perlu login", "amber"],
+    version_change: ["Versi berubah", "purple"],
+    app_off: ["App nonaktif", "amber"],
+    device_limit: ["Batas perangkat", "amber"],
+    error: ["Error", "red"],
+  };
+  const TOOLS_AUTO_FLAG_LABEL = {
+    ok: ["OK", "green"],
+    needs_login: ["Perlu login", "amber"],
+    off: ["Nonaktif", "amber"],
+    device_limit: ["Batas perangkat", "amber"],
   };
 
   function toolsInt(value) {
@@ -8897,6 +9045,7 @@
 
   function updateVolatileTexts(data) {
     const w = (data && data.worker) || {};
+    updateToolsAutoNext(data && data.tools_auto);
     const sideUptime = $("sideUptime");
     if (sideUptime) sideUptime.textContent = fmtUptime(w.uptime);
     const dashSub = $("dashControlSub");
