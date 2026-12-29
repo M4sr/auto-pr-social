@@ -488,7 +488,7 @@
       <span class="mini-bar" aria-hidden="true"><i id="miniFill"></i></span>
       <b id="miniPct">0%</b>
     </span>
-    <a class="top-link" href="/" target="_self">Buka GUI</a>
+    <a class="top-link" href="/" data-gui-link target="_self">Buka GUI</a>
   </div>
 </header>
 
@@ -858,7 +858,7 @@ bash scripts/termux-start.sh</code></pre>
           <span class="finish-badge" id="finishBadge">🏆 Semua langkah selesai</span>
         </div>
         <div class="finish-actions">
-          <a class="btn btn-soft" href="/" target="_self">Buka GUI sekarang</a>
+          <a class="btn btn-soft" href="/" data-gui-link target="_self">Buka GUI sekarang</a>
           <a class="btn btn-ghost" href="#langkah-1">↑ Kembali ke atas</a>
           <button class="btn btn-ghost" type="button" id="resetProgress">↺ Reset progres</button>
           <button class="btn btn-ghost" type="button" id="printGuide">🖨️ Cetak / simpan PDF</button>
@@ -915,7 +915,7 @@ bash scripts/termux-start.sh</code></pre>
         </div>
       </section>
 
-      <p class="footer-note">Panduan ini juga tersedia sebagai teks biasa di <code>PANDUAN-TERMUX.txt</code> di repo GitHub.</p>
+      <p class="footer-note">Panduan ini juga tersedia sebagai teks biasa di <code>PANDUAN-TERMUX.txt</code> — <a href="https://github.com/M4sr/auto-pr-social" target="_blank" rel="noopener noreferrer">repo GitHub</a>.</p>
     </div>
   </div>
 </main>
@@ -1084,6 +1084,16 @@ bash scripts/termux-start.sh</code></pre>
     }
   });
 
+  function adaptHostedLinks() {
+    if (!/\.github\.io$/i.test(window.location.hostname)) return;
+    $all("[data-gui-link]").forEach(function (link) {
+      link.setAttribute("href", "#langkah-1");
+      link.textContent = "Mulai dari langkah 1";
+      link.setAttribute("title", "Jalankan aplikasi di Termux lalu buka http://127.0.0.1:8765");
+    });
+  }
+
+  adaptHostedLinks();
   loadState();
   renderProgress();
 })();

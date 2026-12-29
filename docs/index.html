@@ -1,0 +1,1102 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Panduan Setup Termux — auto-pr-social</title>
+<style>
+  :root {
+    --bg: #070b16;
+    --bg-2: #0b1222;
+    --panel: rgba(15, 23, 42, 0.86);
+    --panel-solid: #0f172a;
+    --panel-soft: rgba(30, 41, 59, 0.48);
+    --line: rgba(148, 163, 184, 0.16);
+    --line-strong: rgba(148, 163, 184, 0.28);
+    --text: #e7eefb;
+    --muted: #a7b4c9;
+    --faint: #7c8aa3;
+    --cyan: #22d3ee;
+    --green: #34d399;
+    --violet: #a78bfa;
+    --amber: #fbbf24;
+    --pink: #fb7185;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+    --radius: 18px;
+    --shadow: 0 22px 60px -30px rgba(0, 0, 0, 0.85);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+    background:
+      radial-gradient(1100px 620px at 8% -8%, rgba(34, 211, 238, 0.15), transparent 60%),
+      radial-gradient(900px 560px at 96% 2%, rgba(167, 139, 250, 0.17), transparent 62%),
+      radial-gradient(760px 520px at 55% 108%, rgba(52, 211, 153, 0.11), transparent 62%),
+      var(--bg);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+  a { color: #7dd3fc; }
+  button { font: inherit; }
+  code { font-family: var(--mono); }
+
+  .skip {
+    position: absolute; left: -999px; top: 8px; z-index: 100;
+    background: var(--cyan); color: #04121a; padding: 8px 14px; border-radius: 10px;
+    font-weight: 700; text-decoration: none;
+  }
+  .skip:focus { left: 12px; }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 11px clamp(14px, 4vw, 36px);
+    background: rgba(7, 11, 22, 0.82);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-mark {
+    width: 36px; height: 36px; flex: none; border-radius: 11px;
+    display: grid; place-items: center; font-size: 18px;
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.24), rgba(52, 211, 153, 0.24));
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    box-shadow: 0 0 24px rgba(34, 211, 238, 0.16);
+  }
+  .brand-copy { min-width: 0; }
+  .brand-copy strong { display: block; font-size: 14px; letter-spacing: -0.1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-copy small { display: block; font-size: 10.5px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+  .mini-progress {
+    display: flex; align-items: center; gap: 7px;
+    padding: 5px 10px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--panel-soft);
+    font-size: 11px; color: var(--muted); white-space: nowrap;
+  }
+  .mini-progress b { color: #d1fae5; }
+  .mini-bar { width: 54px; height: 5px; border-radius: 999px; background: rgba(148, 163, 184, 0.2); overflow: hidden; }
+  .mini-bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--cyan), var(--green)); transition: width .3s ease; }
+  .top-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 11px; border-radius: 10px; text-decoration: none;
+    border: 1px solid var(--line); background: var(--panel-soft);
+    color: var(--text); font-size: 11.5px; font-weight: 650;
+  }
+  .top-link:hover { border-color: rgba(34, 211, 238, 0.45); }
+
+  .wrap { width: min(1180px, 100%); margin: 0 auto; padding: 26px clamp(14px, 4vw, 36px) 64px; }
+
+  .hero {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    padding: clamp(20px, 4vw, 38px);
+    background:
+      linear-gradient(135deg, rgba(34, 211, 238, 0.1), transparent 42%),
+      linear-gradient(315deg, rgba(167, 139, 250, 0.12), transparent 46%),
+      var(--panel);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .hero::after {
+    content: ""; position: absolute; right: -70px; top: -70px; width: 230px; height: 230px;
+    border-radius: 50%; background: radial-gradient(circle, rgba(52, 211, 153, 0.18), transparent 68%);
+    pointer-events: none;
+  }
+  .hero-kicker {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 5px 11px; border-radius: 999px;
+    border: 1px solid rgba(52, 211, 153, 0.32); background: rgba(52, 211, 153, 0.1);
+    color: #a7f3d0; font-size: 11.5px; font-weight: 700; letter-spacing: 0.3px;
+  }
+  .hero h1 {
+    margin: 14px 0 8px;
+    font-size: clamp(27px, 5vw, 43px);
+    line-height: 1.1;
+    letter-spacing: -1.2px;
+    background: linear-gradient(100deg, #f8fafc 8%, #67e8f9 48%, #86efac 86%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero > p { margin: 0; max-width: 760px; color: var(--muted); font-size: clamp(13px, 1.8vw, 15.5px); }
+  .hero-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 650;
+    border: 1px solid var(--line); background: rgba(15, 23, 42, 0.66); color: var(--muted);
+  }
+  .pill.cyan { border-color: rgba(34, 211, 238, 0.3); color: #a5f3fc; background: rgba(34, 211, 238, 0.08); }
+  .pill.violet { border-color: rgba(167, 139, 250, 0.32); color: #ddd6fe; background: rgba(167, 139, 250, 0.09); }
+  .pill.green { border-color: rgba(52, 211, 153, 0.32); color: #a7f3d0; background: rgba(52, 211, 153, 0.08); }
+  .pill.amber { border-color: rgba(251, 191, 36, 0.32); color: #fde68a; background: rgba(251, 191, 36, 0.08); }
+
+  .progress-card {
+    margin-top: 22px;
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px;
+    padding: 14px 16px; border-radius: 16px;
+    border: 1px solid var(--line); background: rgba(2, 6, 16, 0.42);
+  }
+  .progress-copy { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 7px; }
+  .progress-copy strong { font-size: 12.5px; }
+  .progress-copy span { font-size: 11px; color: var(--faint); }
+  .progress-track { height: 9px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); overflow: hidden; }
+  .progress-fill {
+    display: block; width: 0; height: 100%; border-radius: inherit;
+    background: linear-gradient(90deg, var(--cyan), var(--green) 55%, var(--violet));
+    box-shadow: 0 0 16px rgba(52, 211, 153, 0.4);
+    transition: width .35s ease;
+  }
+  .progress-num { text-align: center; line-height: 1.1; }
+  .progress-num b { display: block; font-size: 23px; letter-spacing: -0.8px; color: #d1fae5; }
+  .progress-num small { font-size: 9.5px; color: var(--faint); text-transform: uppercase; letter-spacing: 0.6px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 13px; border-radius: 10px; border: 1px solid transparent;
+    cursor: pointer; font-size: 12px; font-weight: 700; color: var(--text);
+    transition: transform .12s ease, border-color .15s ease, background .15s ease, opacity .15s ease;
+  }
+  .btn:hover { transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
+  .btn:focus-visible, .copy-btn:focus-visible, .done-btn:focus-visible, .seg-btn:focus-visible, a:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--cyan); outline-offset: 2px;
+  }
+  .btn-ghost { border-color: var(--line-strong); background: rgba(15, 23, 42, 0.7); color: var(--muted); }
+  .btn-ghost:hover { border-color: rgba(34, 211, 238, 0.45); color: var(--text); }
+  .btn-soft { border-color: rgba(34, 211, 238, 0.25); background: rgba(34, 211, 238, 0.1); color: #a5f3fc; }
+
+  .prep {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+    margin: 16px 0 22px;
+  }
+  .prep-item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 13px 14px; border-radius: 15px; min-width: 0;
+    border: 1px solid var(--line); background: var(--panel);
+  }
+  .prep-ico { flex: none; font-size: 20px; line-height: 1.3; }
+  .prep-item strong { display: block; font-size: 12.5px; }
+  .prep-item span { display: block; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+
+  .layout { display: grid; grid-template-columns: 224px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .toc {
+    position: sticky; top: 76px;
+    display: flex; flex-direction: column; gap: 3px;
+    padding: 12px; border-radius: 17px;
+    border: 1px solid var(--line); background: var(--panel);
+  }
+  .toc-title { font-size: 10px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.8px; color: var(--faint); padding: 2px 8px 7px; }
+  .toc a {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 8px; border-radius: 9px; text-decoration: none;
+    color: var(--muted); font-size: 12px; line-height: 1.35;
+    border: 1px solid transparent;
+    transition: background .15s, color .15s, border-color .15s;
+  }
+  .toc a:hover { color: var(--text); background: rgba(148, 163, 184, 0.08); }
+  .toc a .toc-dot {
+    flex: none; width: 21px; height: 21px; border-radius: 7px;
+    display: grid; place-items: center; font-size: 10px; font-weight: 750;
+    background: rgba(148, 163, 184, 0.12); color: var(--muted);
+    border: 1px solid var(--line);
+  }
+  .toc a.done { color: #a7f3d0; }
+  .toc a.done .toc-dot { background: rgba(52, 211, 153, 0.16); border-color: rgba(52, 211, 153, 0.35); color: #a7f3d0; }
+  .toc a.done .toc-label::after { content: " ✓"; color: var(--green); }
+  .toc a.optional .toc-dot { background: rgba(167, 139, 250, 0.12); color: #ddd6fe; }
+  .toc-extra { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
+
+  .steps { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .step-card {
+    position: relative;
+    border: 1px solid var(--line); border-radius: var(--radius);
+    background: var(--panel); box-shadow: 0 16px 40px -32px rgba(0, 0, 0, 0.9);
+    scroll-margin-top: 78px; min-width: 0; overflow: hidden;
+    transition: border-color .2s ease, box-shadow .2s ease;
+  }
+  .step-card::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: linear-gradient(180deg, var(--cyan), var(--violet));
+    opacity: 0.7;
+  }
+  .step-card.done { border-color: rgba(52, 211, 153, 0.32); }
+  .step-card.done::before { background: linear-gradient(180deg, var(--green), var(--cyan)); opacity: 1; }
+  .step-head {
+    display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap;
+    padding: 16px 18px 11px 20px;
+  }
+  .step-num {
+    flex: none; width: 38px; height: 38px; border-radius: 12px;
+    display: grid; place-items: center; font-size: 15px; font-weight: 800;
+    color: #03151f;
+    background: linear-gradient(135deg, #67e8f9, #34d399);
+    box-shadow: 0 0 22px rgba(52, 211, 153, 0.22);
+  }
+  .step-card.done .step-num { background: linear-gradient(135deg, #34d399, #86efac); }
+  .step-title { flex: 1 1 240px; min-width: 0; }
+  .step-title h2 { margin: 0; font-size: clamp(17px, 2.6vw, 20px); line-height: 1.2; letter-spacing: -0.35px; }
+  .step-title p { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
+  .step-tags { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+  .tag {
+    padding: 3px 8px; border-radius: 999px; font-size: 9.5px; font-weight: 750;
+    text-transform: uppercase; letter-spacing: 0.45px; white-space: nowrap;
+    border: 1px solid var(--line); color: var(--muted); background: rgba(148, 163, 184, 0.07);
+  }
+  .tag.wajib { color: #a5f3fc; border-color: rgba(34, 211, 238, 0.3); background: rgba(34, 211, 238, 0.08); }
+  .tag.opsional { color: #ddd6fe; border-color: rgba(167, 139, 250, 0.32); background: rgba(167, 139, 250, 0.09); }
+  .tag.hati { color: #fde68a; border-color: rgba(251, 191, 36, 0.32); background: rgba(251, 191, 36, 0.08); }
+  .step-body { padding: 0 18px 16px 20px; }
+  .step-body > p { margin: 0 0 10px; font-size: 13px; color: #cbd5e1; }
+  .step-body > p:last-child { margin-bottom: 0; }
+  .step-body strong { color: #f1f5f9; }
+  .step-body kbd {
+    padding: 1px 5px; border-radius: 5px; font-family: var(--mono); font-size: 10.5px;
+    border: 1px solid var(--line-strong); background: rgba(2, 6, 16, 0.55); color: #e2e8f0;
+  }
+
+  .cmd-box {
+    margin: 10px 0; border-radius: 12px; overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: #050914;
+  }
+  .cmd-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 9px 6px 12px;
+    background: rgba(30, 41, 59, 0.75);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.13);
+  }
+  .cmd-label { display: inline-flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; color: var(--muted); letter-spacing: 0.35px; }
+  .cmd-dots { display: inline-flex; gap: 3px; }
+  .cmd-dots i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+  .cmd-dots i:nth-child(1) { background: #fb7185; }
+  .cmd-dots i:nth-child(2) { background: #fbbf24; }
+  .cmd-dots i:nth-child(3) { background: #34d399; }
+  .copy-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px 9px; border-radius: 7px; cursor: pointer;
+    border: 1px solid rgba(34, 211, 238, 0.28); background: rgba(34, 211, 238, 0.1);
+    color: #a5f3fc; font-size: 10.5px; font-weight: 700; white-space: nowrap;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .copy-btn:hover { background: rgba(34, 211, 238, 0.18); border-color: rgba(34, 211, 238, 0.5); }
+  .copy-btn.copied { background: rgba(52, 211, 153, 0.18); border-color: rgba(52, 211, 153, 0.5); color: #a7f3d0; }
+  .cmd-box pre {
+    margin: 0; padding: 12px; overflow-x: auto; max-width: 100%;
+    font-family: var(--mono); font-size: 12px; line-height: 1.65; color: #d7f7e8;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .cmd-box pre code { color: inherit; }
+
+  .tip {
+    display: flex; align-items: flex-start; gap: 8px;
+    margin: 9px 0; padding: 9px 11px; border-radius: 10px;
+    font-size: 12px; line-height: 1.5; color: #cbd5e1;
+    border: 1px solid var(--line); background: rgba(148, 163, 184, 0.05);
+  }
+  .tip .tip-ico { flex: none; line-height: 1.45; font-size: 13px; }
+  .tip.ok { border-color: rgba(52, 211, 153, 0.24); background: rgba(52, 211, 153, 0.06); color: #bbf7d0; }
+  .tip.warn { border-color: rgba(251, 191, 36, 0.26); background: rgba(251, 191, 36, 0.06); color: #fde68a; }
+  .tip.info { border-color: rgba(34, 211, 238, 0.24); background: rgba(34, 211, 238, 0.06); color: #bae6fd; }
+  .tip code { padding: 1px 4px; border-radius: 4px; background: rgba(2, 6, 16, 0.45); font-size: 11px; overflow-wrap: anywhere; }
+  .tip a { color: inherit; font-weight: 700; }
+
+  .step-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-top: 12px; padding-top: 11px; border-top: 1px dashed rgba(148, 163, 184, 0.14);
+  }
+  .step-foot small { color: var(--faint); font-size: 10.5px; }
+  .done-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 11px; border-radius: 9px; cursor: pointer;
+    border: 1px solid var(--line-strong); background: rgba(15, 23, 42, 0.6);
+    color: var(--muted); font-size: 11.5px; font-weight: 700;
+    transition: border-color .15s, background .15s, color .15s;
+  }
+  .done-btn:hover { border-color: rgba(52, 211, 153, 0.45); color: #d1fae5; }
+  .done-btn[aria-pressed="true"] {
+    border-color: rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.13); color: #a7f3d0;
+  }
+
+  .seg-group { margin: 10px 0; }
+  .seg {
+    display: inline-flex; padding: 3px; border-radius: 10px;
+    border: 1px solid var(--line); background: rgba(2, 6, 16, 0.4);
+    gap: 2px; max-width: 100%; flex-wrap: wrap;
+  }
+  .seg-btn {
+    padding: 5px 10px; border-radius: 7px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); cursor: pointer;
+    font-size: 11px; font-weight: 700; line-height: 1.3;
+  }
+  .seg-btn.on { background: rgba(34, 211, 238, 0.14); border-color: rgba(34, 211, 238, 0.32); color: #a5f3fc; }
+  .seg-panel.hidden { display: none; }
+
+  .mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+  .mini-card {
+    padding: 10px 11px; border-radius: 11px; min-width: 0;
+    border: 1px solid var(--line); background: rgba(15, 23, 42, 0.45);
+  }
+  .mini-card b { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #e2e8f0; }
+  .mini-card span { display: block; margin-top: 3px; font-size: 11px; line-height: 1.45; color: var(--muted); }
+  .check-list { display: flex; flex-direction: column; gap: 6px; margin: 9px 0; padding: 0; list-style: none; }
+  .check-list li { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; line-height: 1.5; color: #cbd5e1; }
+  .check-list li::before { content: "▸"; color: var(--cyan); flex: none; margin-top: 1px; }
+
+  .section-title {
+    display: flex; align-items: center; gap: 9px;
+    margin: 26px 0 10px; font-size: 15px; letter-spacing: -0.2px;
+  }
+  .section-title span { font-size: 18px; }
+  .faq { display: flex; flex-direction: column; gap: 7px; }
+  .faq details {
+    border: 1px solid var(--line); border-radius: 13px; background: var(--panel);
+    overflow: hidden;
+  }
+  .faq summary {
+    cursor: pointer; list-style: none; padding: 11px 13px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    font-size: 12.5px; font-weight: 650; color: #e2e8f0;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: "+"; flex: none; width: 21px; height: 21px; border-radius: 7px;
+    display: grid; place-items: center; font-size: 15px; line-height: 1;
+    color: var(--cyan); border: 1px solid rgba(34, 211, 238, 0.25); background: rgba(34, 211, 238, 0.08);
+  }
+  .faq details[open] summary::after { content: "−"; }
+  .faq details[open] summary { border-bottom: 1px solid var(--line); }
+  .faq-body { padding: 10px 13px 12px; font-size: 12.5px; color: var(--muted); }
+  .faq-body p { margin: 0 0 8px; }
+  .faq-body p:last-child { margin-bottom: 0; }
+  .faq-body code { padding: 1px 4px; border-radius: 4px; background: rgba(2, 6, 16, 0.5); color: #e2e8f0; font-size: 11.5px; overflow-wrap: anywhere; }
+
+  .terms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .term {
+    padding: 11px 12px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--panel); min-width: 0;
+  }
+  .term b { display: block; font-size: 12px; color: #e2e8f0; }
+  .term span { display: block; margin-top: 2px; font-size: 11px; line-height: 1.45; color: var(--muted); }
+
+  .finish {
+    margin-top: 20px; padding: 18px; border-radius: 18px;
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    background:
+      linear-gradient(135deg, rgba(52, 211, 153, 0.12), transparent 55%),
+      linear-gradient(315deg, rgba(167, 139, 250, 0.1), transparent 50%),
+      var(--panel);
+  }
+  .finish-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .finish h2 { margin: 0; font-size: 17px; letter-spacing: -0.3px; }
+  .finish p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+  .finish-actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+  .finish-badge { display: none; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 750; border: 1px solid rgba(52, 211, 153, 0.35); background: rgba(52, 211, 153, 0.13); color: #a7f3d0; }
+  .finish-badge.show { display: inline-flex; }
+
+  .footer-note { margin: 22px 0 0; text-align: center; font-size: 10.5px; color: var(--faint); }
+  .footer-note code { color: var(--muted); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 22px; z-index: 60;
+    transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    padding: 9px 14px; border-radius: 11px; max-width: calc(100vw - 28px);
+    border: 1px solid rgba(52, 211, 153, 0.35); background: rgba(6, 20, 18, 0.94);
+    color: #bbf7d0; font-size: 11.5px; font-weight: 650; text-align: center;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    .toc { display: none; }
+    .prep { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .terms { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 700px) {
+    .wrap { padding-top: 18px; padding-bottom: 48px; }
+    .brand-copy small { display: none; }
+    .top-link { display: none; }
+    .prep { grid-template-columns: minmax(0, 1fr); gap: 7px; margin: 12px 0 16px; }
+    .prep-item { padding: 10px 11px; }
+    .progress-card { grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px; }
+    .progress-num { display: flex; align-items: baseline; justify-content: flex-start; gap: 7px; }
+    .progress-num b { font-size: 19px; }
+    .progress-num small { display: inline; }
+    .hero { border-radius: 19px; }
+    .step-head { padding: 13px 13px 9px 16px; gap: 10px; }
+    .step-num { width: 33px; height: 33px; border-radius: 10px; font-size: 13px; }
+    .step-body { padding: 0 13px 13px 16px; }
+    .step-title h2 { font-size: 17px; }
+    .step-title p { font-size: 12px; }
+    .mini-grid { grid-template-columns: minmax(0, 1fr); }
+    .terms { grid-template-columns: minmax(0, 1fr); }
+    .cmd-box pre { font-size: 11px; padding: 10px; }
+    .step-foot { align-items: flex-start; }
+  }
+  @media (max-width: 380px) {
+    body { font-size: 14px; }
+    .topbar { padding-left: 10px; padding-right: 10px; }
+    .brand-mark { width: 31px; height: 31px; border-radius: 9px; font-size: 15px; }
+    .brand-copy strong { font-size: 12.5px; }
+    .mini-progress { padding: 4px 8px; font-size: 10px; gap: 5px; }
+    .mini-bar { width: 36px; }
+    .wrap { padding-left: 10px; padding-right: 10px; }
+    .hero { padding: 16px 13px; }
+    .hero h1 { font-size: 25px; letter-spacing: -0.7px; }
+    .step-head { padding-left: 14px; padding-right: 10px; }
+    .step-body { padding-left: 14px; padding-right: 10px; }
+    .step-tags { width: 100%; }
+    .seg-btn { padding: 5px 8px; font-size: 10.5px; }
+    .copy-btn { padding: 4px 7px; font-size: 10px; }
+    .finish { padding: 14px 12px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  }
+  @media print {
+    body { background: #fff; color: #111; }
+    .topbar, .toc, .toast, .copy-btn, .done-btn, .finish-actions, .seg { display: none !important; }
+    .hero, .step-card, .faq details, .term, .finish { box-shadow: none; break-inside: avoid; background: #fff; border-color: #ccc; }
+    .hero h1 { color: #111; -webkit-text-fill-color: #111; }
+    .cmd-box { background: #f4f4f5; }
+    .cmd-box pre { color: #111; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#langkah-1">Lewati ke langkah pertama</a>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">🚀</span>
+    <span class="brand-copy">
+      <strong>Panduan Setup Termux</strong>
+      <small>auto-pr-social · untuk pemula</small>
+    </span>
+  </div>
+  <div class="top-actions">
+    <span class="mini-progress" aria-label="Progres panduan">
+      <span class="mini-bar" aria-hidden="true"><i id="miniFill"></i></span>
+      <b id="miniPct">0%</b>
+    </span>
+    <a class="top-link" href="/" data-gui-link target="_self">Buka GUI</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-labelledby="heroTitle">
+    <span class="hero-kicker">✨ Panduan interaktif · Bahasa sederhana</span>
+    <h1 id="heroTitle">Pasang auto-pr-social di HP Android lewat Termux</h1>
+    <p>Ikuti langkah dari atas ke bawah. Setiap perintah tinggal disalin, ada penjelasan singkat, hasil yang diharapkan, dan centang progres supaya kamu tahu sudah sampai mana. Tidak perlu pengalaman terminal.</p>
+    <div class="hero-pills" aria-label="Ringkasan panduan">
+      <span class="pill cyan">⏱️ ±10–20 menit</span>
+      <span class="pill green">✅ 9 langkah mudah</span>
+      <span class="pill violet">📋 Tombol salin otomatis</span>
+      <span class="pill amber">🔒 Token tetap rahasia</span>
+    </div>
+    <div class="progress-card">
+      <div>
+        <div class="progress-copy">
+          <strong>Progres kamu</strong>
+          <span id="progressText">0 dari 9 langkah selesai</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-label="Progres langkah" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" id="progressTrack">
+          <i class="progress-fill" id="progressFill"></i>
+        </div>
+      </div>
+      <div class="progress-num">
+        <b id="progressPct">0%</b>
+        <small>selesai</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="prep" aria-label="Persiapan sebelum mulai">
+    <div class="prep-item">
+      <span class="prep-ico" aria-hidden="true">📱</span>
+      <div><strong>HP Android + Termux</strong><span>Pasang aplikasi Termux dari F-Droid atau GitHub resminya.</span></div>
+    </div>
+    <div class="prep-item">
+      <span class="prep-ico" aria-hidden="true">🌐</span>
+      <div><strong>Koneksi internet</strong><span>Dipakai untuk mengunduh aplikasi dan mengambil API key.</span></div>
+    </div>
+    <div class="prep-item">
+      <span class="prep-ico" aria-hidden="true">🔑</span>
+      <div><strong>API key PR.Social</strong><span>Ambil di <a href="https://pr.social/worker/key" target="_blank" rel="noopener noreferrer">pr.social/worker/key</a> (format <code>prsa_...</code>).</span></div>
+    </div>
+  </section>
+
+  <div class="layout">
+    <nav class="toc" aria-label="Daftar langkah">
+      <div class="toc-title">Langkah setup</div>
+      <a href="#langkah-1" data-toc="1"><span class="toc-dot">1</span><span class="toc-label">Siapkan Termux</span></a>
+      <a href="#langkah-2" data-toc="2"><span class="toc-dot">2</span><span class="toc-label">Ambil aplikasi</span></a>
+      <a href="#langkah-3" data-toc="3"><span class="toc-dot">3</span><span class="toc-label">Pasang dependensi</span></a>
+      <a href="#langkah-4" data-toc="4"><span class="toc-dot">4</span><span class="toc-label">Isi API key</span></a>
+      <a href="#langkah-5" data-toc="5"><span class="toc-dot">5</span><span class="toc-label">Cek koneksi API</span></a>
+      <a href="#langkah-6" data-toc="6"><span class="toc-dot">6</span><span class="toc-label">Jalankan GUI</span></a>
+      <a href="#langkah-7" class="optional" data-toc="7"><span class="toc-dot">7</span><span class="toc-label">Import sesi</span></a>
+      <a href="#langkah-8" class="optional" data-toc="8"><span class="toc-dot">8</span><span class="toc-label">Jalan di background</span></a>
+      <a href="#langkah-9" data-toc="9"><span class="toc-dot">9</span><span class="toc-label">Update aplikasi</span></a>
+      <div class="toc-extra">
+        <a href="#solusi"><span class="toc-dot">🛠️</span><span class="toc-label">Solusi masalah</span></a>
+        <a href="#kamus"><span class="toc-dot">📖</span><span class="toc-label">Kamus istilah</span></a>
+      </div>
+    </nav>
+
+    <div class="steps">
+      <article class="step-card" id="langkah-1" data-step="1">
+        <div class="step-head">
+          <span class="step-num">1</span>
+          <div class="step-title">
+            <h2>Siapkan Termux &amp; alat dasar</h2>
+            <p>Memperbarui paket Termux lalu memasang Git, Python, Nano, dan Termux API.</p>
+          </div>
+          <div class="step-tags"><span class="tag wajib">Wajib</span></div>
+        </div>
+        <div class="step-body">
+          <p>Buka aplikasi <strong>Termux</strong>, lalu salin dan tempel perintah ini. Tekan <kbd>Enter</kbd> setelah menempel. Kalau muncul pertanyaan <em>Y/n</em>, ketik <kbd>y</kbd> lalu <kbd>Enter</kbd>.</p>
+          <div class="cmd-box">
+            <div class="cmd-top">
+              <span class="cmd-label"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span>Termux</span>
+              <button class="copy-btn" type="button">📋 Salin</button>
+            </div>
+            <pre><code>pkg update -y &amp;&amp; pkg upgrade -y
+pkg install -y git python nano termux-api
+python --version</code></pre>
+          </div>
+          <div class="tip ok"><span class="tip-ico">✅</span><span><strong>Hasil yang diharapkan:</strong> <code>python --version</code> menampilkan versi <strong>3.8 atau lebih baru</strong>, misalnya <code>Python 3.12.x</code>.</span></div>
+          <div class="tip info"><span class="tip-ico">💡</span><span>Proses ini butuh internet. Kalau Termux menanyakan lokasi/mirror, pilih yang terdekat atau tekan Enter untuk pilihan bawaan.</span></div>
+          <div class="step-foot">
+            <small>Langkah 1 dari 9</small>
+            <button class="done-btn" type="button" data-done="1" aria-pressed="false">○ Tandai selesai</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="step-card" id="langkah-2" data-step="2">
+        <div class="step-head">
+          <span class="step-num">2</span>
+          <div class="step-title">
+            <h2>Ambil aplikasi auto-pr-social</h2>
+            <p>Mengunduh kode aplikasi dari GitHub ke penyimpanan Termux.</p>
+          </div>
+          <div class="step-tags"><span class="tag wajib">Wajib</span></div>
+        </div>
+        <div class="step-body">
+          <p><strong>Pertama kali install:</strong> jalankan perintah di bawah satu per satu. Folder aplikasi akan tersimpan di <code>~/auto-pr-social</code>.</p>
+          <div class="cmd-box">
+            <div class="cmd-top">
+              <span class="cmd-label"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span>Pertama kali install</span>
+              <button class="copy-btn" type="button">📋 Salin</button>
+            </div>
+            <pre><code>cd ~
+git clone https://github.com/M4sr/auto-pr-social.git
+cd auto-pr-social</code></pre>
+          </div>
+          <div class="tip info"><span class="tip-ico">🔁</span><span><strong>Sudah pernah clone sebelumnya?</strong> Tidak perlu clone lagi. Cukup masuk foldernya dan tarik update (langkah lengkap ada di <a href="#langkah-9">Langkah 9</a>).</span></div>
+          <div class="tip ok"><span class="tip-ico">✅</span><span><strong>Hasil yang diharapkan:</strong> muncul pesan <code>Cloning into 'auto-pr-social'...</code> lalu selesai tanpa error, dan prompt kembali ke <code>~/auto-pr-social $</code>.</span></div>
+          <div class="step-foot">
+            <small>Langkah 2 dari 9</small>
+            <button class="done-btn" type="button" data-done="2" aria-pressed="false">○ Tandai selesai</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="step-card" id="langkah-3" data-step="3">
+        <div class="step-head">
+          <span class="step-num">3</span>
+          <div class="step-title">
+            <h2>Pasang dependensi aplikasi</h2>
+            <p>Script install menyiapkan Python, rich, Chromium, Node.js, dan Playwright Termux.</p>
+          </div>
+          <div class="step-tags"><span class="tag wajib">Wajib</span></div>
+        </div>
+        <div class="step-body">
+          <p>Pilih salah satu mode di bawah. Kalau tidak yakin, pakai <strong>Mode Lengkap</strong> supaya fitur browser (Instagram &amp; Worker Web) ikut siap.</p>
+          <div class="seg-group">
+            <div class="seg" role="tablist" aria-label="Mode instalasi dependensi">
+              <button class="seg-btn on" type="button" role="tab" aria-selected="true" data-seg="full">🌐 Mode Lengkap</button>
+              <button class="seg-btn" type="button" role="tab" aria-selected="false" data-seg="light">🪶 Mode Ringan</button>
+            </div>
+            <div class="seg-panel" data-panel="full">
+              <div class="cmd-box">
+                <div class="cmd-top">
+                  <span class="cmd-label"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span>Mode lengkap (dengan browser)</span>
+                  <button class="copy-btn" type="button">📋 Salin</button>
+                </div>
+                <pre><code>bash scripts/termux-install.sh</code></pre>
+              </div>
+              <div class="tip info"><span class="tip-ico">⏳</span><span>Mode lengkap bisa memakan waktu beberapa menit dan ruang penyimpanan lebih besar karena mengunduh Chromium.</span></div>
+            </div>
+            <div class="seg-panel hidden" data-panel="light">
+              <div class="cmd-box">
+                <div class="cmd-top">
+                  <span class="cmd-label"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span>Mode ringan (tanpa browser)</span>
+                  <button class="copy-btn" type="button">📋 Salin</button>
+                </div>
+                <pre><code>TERMUX_INSTALL_BROWSER=0 bash scripts/termux-install.sh</code></pre>
+              </div>
+              <div class="tip info"><span class="tip-ico">🪶</span><span>GUI dan worker API tetap jalan. Fitur yang butuh browser otomatis bisa dipasang nanti dengan <code>pkg install x11-repo &amp;&amp; pkg install chromium nodejs python-playwright</code>.</span></div>
+            </div>
+          </div>
+          <div class="tip ok"><span class="tip-ico">✅</span><span><strong>Hasil yang diharapkan:</strong> di akhir muncul tulisan <strong>“Selesai. Langkah berikutnya:”</strong>. Kalau ada peringatan kecil soal browser, lanjut dulu ke langkah berikutnya.</span></div>
+          <div class="tip warn"><span class="tip-ico">⚠️</span><span>Jangan jalankan <code>pip install playwright</code> di Termux. Di Android, Playwright harus dari paket Termux (<code>python-playwright</code>) seperti yang dilakukan script.</span></div>
+          <div class="step-foot">
+            <small>Langkah 3 dari 9</small>
+            <button class="done-btn" type="button" data-done="3" aria-pressed="false">○ Tandai selesai</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="step-card" id="langkah-4" data-step="4">
+        <div class="step-head">
+          <span class="step-num">4</span>
+          <div class="step-title">
+            <h2>Buat file konfigurasi &amp; isi API key</h2>
+            <p>Menyalin contoh konfigurasi, mengamankan izin filenya, lalu menempelkan API key PR.Social.</p>
+          </div>
+          <div class="step-tags"><span class="tag wajib">Wajib</span><span class="tag hati">Rahasia</span></div>
+        </div>
+        <div class="step-body">
+          <p>Jalankan perintah ini:</p>
+          <div class="cmd-box">
+            <div class="cmd-top">
+              <span class="cmd-label"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span>Termux</span>
+              <button class="copy-btn" type="button">📋 Salin</button>
+            </div>
+            <pre><code>cp config.example.json config.json
+chmod 600 config.json
+nano config.json</code></pre>
+          </div>
+          <p>Di dalam editor Nano, cari baris berikut (biasanya paling atas):</p>
+          <div class="cmd-box">
+            <div class="cmd-top">
+              <span class="cmd-label"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span>Contoh baris yang diubah</span>
+              <button class="copy-btn" type="button">📋 Salin</button>
+            </div>
+            <pre><code>"api_token": "prsa_REPLACE_WITH_YOUR_KEY",</code></pre>
+          </div>
+          <p>Ganti bagian <code>prsa_REPLACE_WITH_YOUR_KEY</code> dengan API key milikmu dari <a href="https://pr.social/worker/key" target="_blank" rel="noopener noreferrer">pr.social/worker/key</a>. Pertahankan tanda kutip <code>"..."</code> dan koma di akhir baris.</p>
+          <ul class="check-list">
+            <li>Simpan file: tekan <kbd>Ctrl</kbd> + <kbd>O</kbd>, lalu <kbd>Enter</kbd>.</li>
+            <li>Keluar dari Nano: tekan <kbd>Ctrl</kbd> + <kbd>X</kbd>.</li>
+            <li>Kalau ada yang salah, buka lagi dengan <code>nano config.json</code>.</li>
+          </ul>
+          <div class="tip warn"><span class="tip-ico">🔒</span><span><strong>Jangan pernah membagikan API key</strong> ke chat, screenshot, atau repo. Kalau bocor, segera buat ulang kunci di situs PR.Social. File <code>config.json</code> hanya tersimpan di HP kamu.</span></div>
+          <div class="step-foot">
+            <small>Langkah 4 dari 9</small>
+            <button class="done-btn" type="button" data-done="4" aria-pressed="false">○ Tandai selesai</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="step-card" id="langkah-5" data-step="5">
+        <div class="step-head">
+          <span class="step-num">5</span>
+          <div class="step-title">
+            <h2>Cek koneksi ke API PR.Social</h2>
+            <p>Memastikan Python dan API key sudah benar sebelum menjalankan GUI.</p>
+          </div>
+          <div class="step-tags"><span class="tag wajib">Wajib</span></div>
+        </div>
+        <div class="step-body">
+          <div class="cmd-box">
+            <div class="cmd-top">
+              <span class="cmd-label"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span>Termux</span>
+              <button class="copy-btn" type="button">📋 Salin</button>
+            </div>
+            <pre><code>python -m prsocial health</code></pre>
+          </div>
+          <div class="tip ok"><span class="tip-ico">✅</span><span><strong>Hasil yang diharapkan:</strong> muncul status sehat / <code>ok</code> dari API. Tidak ada pesan token tidak valid.</span></div>
+          <div class="tip warn"><span class="tip-ico">😵</span><span>Kalau muncul error token/401, buka lagi <code>config.json</code> dan pastikan API key tersalin lengkap tanpa spasi atau tanda kutip ganda. Bantuan lain ada di <a href="#solusi">Solusi masalah</a>.</span></div>
+          <div class="step-foot">
+            <small>Langkah 5 dari 9</small>
+            <button class="done-btn" type="button" data-done="5" aria-pressed="false">○ Tandai selesai</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="step-card" id="langkah-6" data-step="6">
+        <div class="step-head">
+          <span class="step-num">6</span>
+          <div class="step-title">
+            <h2>Jalankan GUI dan buka di Chrome</h2>
+            <p>Menyalakan server lokal, lalu membuka tampilan aplikasi di browser HP.</p>
+          </div>
+          <div class="step-tags"><span class="tag wajib">Wajib</span></div>
+        </div>
+        <div class="step-body">
+          <div class="cmd-box">
+            <div class="cmd-top">
+              <span class="cmd-label"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span>Termux</span>
+              <button class="copy-btn" type="button">📋 Salin</button>
+            </div>
+            <pre><code>bash scripts/termux-start.sh</code></pre>
+          </div>
+          <div class="tip ok"><span class="tip-ico">✅</span><span><strong>Hasil yang diharapkan:</strong> browser terbuka otomatis ke <code>http://127.0.0.1:8765</code>. Kalau tidak terbuka, buka Chrome dan ketik alamat itu secara manual.</span></div>
+          <div class="tip info"><span class="tip-ico">📲</span><span>Di Chrome, buka menu <strong>⋮</strong> → <strong>Add to Home screen</strong> agar aplikasi bisa dibuka seperti aplikasi biasa. Biarkan Termux tetap terbuka selama GUI dipakai.</span></div>
+          <div class="tip warn"><span class="tip-ico">🌐</span><span>Ingin dibuka dari HP/laptop lain di Wi-Fi yang sama? Jalankan <code>HOST=0.0.0.0 PORT=8765 bash scripts/termux-start.sh --no-browser</code>. GUI tidak memakai login, jadi <strong>jangan</strong> dipakai di Wi-Fi publik.</span></div>
+          <div class="mini-grid" aria-label="Kenali menu utama GUI">
+            <div class="mini-card"><b>🏠 Dashboard</b><span>Atur mode worker, mulai/jeda, dan lihat aktivitas terbaru.</span></div>
+            <div class="mini-card"><b>👥 Akun Sosial</b><span>Hubungkan akun Instagram, simpan cookie, dan atur worker per akun.</span></div>
+            <div class="mini-card"><b>📝 Tugas Saya</b><span>Pantau tugas yang diambil, sedang dicek, atau sudah cair.</span></div>
+            <div class="mini-card"><b>💰 Penarikan</b><span>Lihat saldo, pilih metode, dan kelola alamat payout dengan aman.</span></div>
+          </div>
+          <div class="step-foot">
+            <small>Langkah 6 dari 9</small>
+            <button class="done-btn" type="button" data-done="6" aria-pressed="false">○ Tandai selesai</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="step-card" id="langkah-7" data-step="7">
+        <div class="step-head">
+          <span class="step-num">7</span>
+          <div class="step-title">
+            <h2>Import sesi PR.Social (opsional)</h2>
+            <p>Berguna kalau kamu sudah punya file sesi dari perangkat lain.</p>
+          </div>
+          <div class="step-tags"><span class="tag opsional">Opsional</span></div>
+        </div>
+        <div class="step-body">
+          <p>Taruh file sesi di folder Download HP, lalu ganti bagian path sesuai lokasi file. Di Termux, penyimpanan HP biasanya diakses lewat <code>/sdcard/Download/</code>.</p>
+          <div class="cmd-box">
+            <div class="cmd-top">
+              <span class="cmd-label"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span>Contoh import sesi</span>
+              <button class="copy-btn" type="button">📋 Salin</button>
+            </div>
+            <pre><code>bash scripts/termux-import-session.sh /sdcard/Download/session.json</code></pre>
+          </div>
+          <div class="tip info"><span class="tip-ico">🍪</span><span>Untuk sesi <strong>Instagram</strong> atau platform lain, gunakan menu GUI: <strong>Akun Sosial → Import Cookie IG</strong> atau <strong>Worker Web → Import sesi browser</strong>.</span></div>
+          <div class="tip ok"><span class="tip-ico">✅</span><span>Sesi disimpan dengan aman (<code>chmod 600</code>) dan isinya tidak ditampilkan di layar.</span></div>
+          <div class="step-foot">
+            <small>Langkah 7 dari 9 · boleh dilewati</small>
+            <button class="done-btn" type="button" data-done="7" aria-pressed="false">○ Tandai selesai</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="step-card" id="langkah-8" data-step="8">
+        <div class="step-head">
+          <span class="step-num">8</span>
+          <div class="step-title">
+            <h2>Biar aplikasi jalan terus di background</h2>
+            <p>Menjalankan server di dalam tmux supaya tetap hidup walau layar Termux ditutup.</p>
+          </div>
+          <div class="step-tags"><span class="tag opsional">Opsional</span></div>
+        </div>
+        <div class="step-body">
+          <div class="cmd-box">
+            <div class="cmd-top">
+              <span class="cmd-label"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span>Termux</span>
+              <button class="copy-btn" type="button">📋 Salin</button>
+            </div>
+            <pre><code>pkg install -y tmux
+tmux new -s prsocial
+cd ~/auto-pr-social
+bash scripts/termux-start.sh</code></pre>
+          </div>
+          <ul class="check-list">
+            <li>Keluar dari tmux tanpa mematikan aplikasi: tekan <kbd>Ctrl</kbd> + <kbd>B</kbd>, lepas, lalu tekan <kbd>D</kbd>.</li>
+            <li>Kembali ke aplikasi: jalankan <code>tmux attach -t prsocial</code>.</li>
+            <li>Matikan server: masuk ke tmux lalu tekan <kbd>Ctrl</kbd> + <kbd>C</kbd>.</li>
+            <li>Matikan optimasi baterai untuk Termux di Pengaturan Android agar proses tidak dibunuh sistem.</li>
+          </ul>
+          <div class="tip info"><span class="tip-ico">🔋</span><span>Script start sudah mengaktifkan wake-lock Termux. Ini membantu proses tetap hidup, tapi tetap disarankan mengecualikan Termux dari optimasi baterai.</span></div>
+          <div class="step-foot">
+            <small>Langkah 8 dari 9 · boleh dilewati</small>
+            <button class="done-btn" type="button" data-done="8" aria-pressed="false">○ Tandai selesai</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="step-card" id="langkah-9" data-step="9">
+        <div class="step-head">
+          <span class="step-num">9</span>
+          <div class="step-title">
+            <h2>Cara update aplikasi nanti</h2>
+            <p>Mengambil versi terbaru dari GitHub tanpa menghapus konfigurasi dan sesi kamu.</p>
+          </div>
+          <div class="step-tags"><span class="tag wajib">Penting</span></div>
+        </div>
+        <div class="step-body">
+          <p>Hentikan server dulu dengan <kbd>Ctrl</kbd> + <kbd>C</kbd>, lalu jalankan:</p>
+          <div class="cmd-box">
+            <div class="cmd-top">
+              <span class="cmd-label"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span>Update aplikasi</span>
+              <button class="copy-btn" type="button">📋 Salin</button>
+            </div>
+            <pre><code>cd ~/auto-pr-social
+git pull --ff-only origin main
+bash scripts/termux-start.sh</code></pre>
+          </div>
+          <div class="tip info"><span class="tip-ico">📦</span><span>Kalau update mengubah dependensi atau browser, jalankan sekali lagi <code>bash scripts/termux-install.sh</code> lalu start ulang.</span></div>
+          <div class="tip warn"><span class="tip-ico">🛟</span><span><code>config.json</code>, <code>state.json</code>, dan folder <code>sessions/</code> tidak ikut terhapus saat update. Kalau <code>git pull</code> gagal karena perubahan lokal, jangan langsung <code>reset --hard</code> — simpan pesan errornya dulu.</span></div>
+          <div class="step-foot">
+            <small>Langkah 9 dari 9</small>
+            <button class="done-btn" type="button" data-done="9" aria-pressed="false">○ Tandai selesai</button>
+          </div>
+        </div>
+      </article>
+
+      <section class="finish" aria-labelledby="finishTitle">
+        <div class="finish-row">
+          <div>
+            <h2 id="finishTitle">Selesai! Aplikasi siap dipakai 🎉</h2>
+            <p>Kalau semua langkah sudah dicentang, buka GUI dan mulai dari menu Dashboard atau Akun Sosial.</p>
+          </div>
+          <span class="finish-badge" id="finishBadge">🏆 Semua langkah selesai</span>
+        </div>
+        <div class="finish-actions">
+          <a class="btn btn-soft" href="/" data-gui-link target="_self">Buka GUI sekarang</a>
+          <a class="btn btn-ghost" href="#langkah-1">↑ Kembali ke atas</a>
+          <button class="btn btn-ghost" type="button" id="resetProgress">↺ Reset progres</button>
+          <button class="btn btn-ghost" type="button" id="printGuide">🖨️ Cetak / simpan PDF</button>
+        </div>
+      </section>
+
+      <section aria-labelledby="solusiTitle" id="solusi">
+        <h2 class="section-title" id="solusiTitle"><span aria-hidden="true">🛠️</span> Solusi masalah umum</h2>
+        <div class="faq">
+          <details>
+            <summary>Muncul “command not found: pkg”</summary>
+            <div class="faq-body"><p>Kamu menjalankan perintah di luar aplikasi Termux. Buka aplikasi <strong>Termux</strong> dari HP, lalu jalankan ulang perintahnya di sana.</p></div>
+          </details>
+          <details>
+            <summary>Muncul “git: command not found” atau “python: command not found”</summary>
+            <div class="faq-body"><p>Paket dasar belum terpasang. Jalankan:</p><p><code>pkg install -y git python nano termux-api</code></p></div>
+          </details>
+          <details>
+            <summary>Muncul error token / 401 saat cek API</summary>
+            <div class="faq-body"><p>Buka <code>nano config.json</code>, pastikan <code>api_token</code> berisi kunci lengkap dari <a href="https://pr.social/worker/key" target="_blank" rel="noopener noreferrer">pr.social/worker/key</a> dan masih diapit tanda kutip. Hindari spasi atau huruf yang terlewat saat menyalin.</p></div>
+          </details>
+          <details>
+            <summary>Browser tidak terbuka otomatis setelah start</summary>
+            <div class="faq-body"><p>Itu normal di sebagian perangkat. Buka Chrome lalu ketik <code>http://127.0.0.1:8765</code> secara manual. Pastikan jendela Termux masih terbuka dan tidak ada error di sana.</p></div>
+          </details>
+          <details>
+            <summary>Port 8765 sudah dipakai / alamat tidak bisa dibuka</summary>
+            <div class="faq-body"><p>Ada proses lain di port itu. Ganti port, misalnya:</p><p><code>PORT=8766 bash scripts/termux-start.sh</code></p><p>Lalu buka <code>http://127.0.0.1:8766</code>.</p></div>
+          </details>
+          <details>
+            <summary>Error saat install Playwright / Chromium</summary>
+            <div class="faq-body"><p>Jangan pakai <code>pip install playwright</code> di Termux. Pakai paket Termux:</p><p><code>pkg install -y x11-repo &amp;&amp; pkg install -y chromium nodejs python-playwright</code></p><p>Atau jalankan ulang <code>bash scripts/termux-install.sh</code>.</p></div>
+          </details>
+          <details>
+            <summary>Aplikasi berhenti sendiri saat layar HP mati</summary>
+            <div class="faq-body"><p>Gunakan <code>tmux</code> (Langkah 8), biarkan wake-lock aktif, dan matikan optimasi baterai untuk Termux di Pengaturan Android → Aplikasi → Termux → Baterai.</p></div>
+          </details>
+          <details>
+            <summary>git pull gagal karena ada perubahan lokal</summary>
+            <div class="faq-body"><p>Jangan langsung jalankan <code>git reset --hard</code>. Simpan dulu pesan error yang muncul, lalu periksa file yang berubah dengan <code>git status</code>. Kalau ragu, minta bantuan sambil mengirim output error (tanpa menampilkan isi token).</p></div>
+          </details>
+        </div>
+      </section>
+
+      <section aria-labelledby="kamusTitle" id="kamus">
+        <h2 class="section-title" id="kamusTitle"><span aria-hidden="true">📖</span> Kamus istilah untuk pemula</h2>
+        <div class="terms">
+          <div class="term"><b>Terminal / Termux</b><span>Aplikasi tempat mengetik perintah teks. Di panduan ini semua perintah dijalankan di Termux.</span></div>
+          <div class="term"><b>Perintah (command)</b><span>Teks yang diketik di terminal lalu dijalankan dengan tombol Enter. Bisa disalin lewat tombol 📋.</span></div>
+          <div class="term"><b>Repo / GitHub</b><span>Tempat kode aplikasi disimpan online. <code>git clone</code> mengunduhnya ke HP.</span></div>
+          <div class="term"><b>API key / token</b><span>Kunci rahasia akun PR.Social kamu. Jangan dibagikan ke siapa pun.</span></div>
+          <div class="term"><b>Dependensi</b><span>Program pendukung yang dibutuhkan aplikasi agar semua fitur berjalan.</span></div>
+          <div class="term"><b>Sesi / cookie</b><span>File login yang membuat aplikasi bisa mengakses akun tanpa memasukkan password berulang.</span></div>
+        </div>
+      </section>
+
+      <p class="footer-note">Panduan ini juga tersedia sebagai teks biasa di <code>PANDUAN-TERMUX.txt</code> — <a href="https://github.com/M4sr/auto-pr-social" target="_blank" rel="noopener noreferrer">repo GitHub</a>.</p>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+  var STORAGE_KEY = "prs-termux-guide-v1";
+  var TOTAL = 9;
+  var done = {};
+  var toastTimer = null;
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+
+  function loadState() {
+    try {
+      var raw = window.localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") {
+        Object.keys(parsed).forEach(function (key) {
+          var n = Number(key);
+          if (n >= 1 && n <= TOTAL && parsed[key]) done[n] = true;
+        });
+      }
+    } catch (err) { /* localStorage may be blocked; progress just won't persist */ }
+  }
+
+  function saveState() {
+    try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(done)); } catch (err) { /* ignore */ }
+  }
+
+  function showToast(message) {
+    var toast = $("#toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("show");
+    if (toastTimer) window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () { toast.classList.remove("show"); }, 1900);
+  }
+
+  function renderProgress() {
+    var count = 0;
+    for (var i = 1; i <= TOTAL; i++) { if (done[i]) count++; }
+    var pct = Math.round((count / TOTAL) * 100);
+    var fill = $("#progressFill");
+    if (fill) fill.style.width = pct + "%";
+    var mini = $("#miniFill");
+    if (mini) mini.style.width = pct + "%";
+    var pctEl = $("#progressPct");
+    if (pctEl) pctEl.textContent = pct + "%";
+    var miniPct = $("#miniPct");
+    if (miniPct) miniPct.textContent = pct + "%";
+    var text = $("#progressText");
+    if (text) text.textContent = count + " dari " + TOTAL + " langkah selesai";
+    var track = $("#progressTrack");
+    if (track) track.setAttribute("aria-valuenow", String(count));
+
+    $all(".step-card").forEach(function (card) {
+      var n = Number(card.getAttribute("data-step"));
+      var isDone = !!done[n];
+      card.classList.toggle("done", isDone);
+      var btn = $(".done-btn", card);
+      if (btn) {
+        btn.setAttribute("aria-pressed", isDone ? "true" : "false");
+        btn.textContent = isDone ? "✓ Sudah selesai" : "○ Tandai selesai";
+      }
+    });
+    $all("[data-toc]").forEach(function (link) {
+      var n = Number(link.getAttribute("data-toc"));
+      link.classList.toggle("done", !!done[n]);
+    });
+    var badge = $("#finishBadge");
+    if (badge) badge.classList.toggle("show", count === TOTAL);
+  }
+
+  function toggleStep(n, force) {
+    var next = (typeof force === "boolean") ? force : !done[n];
+    if (next) done[n] = true; else delete done[n];
+    saveState();
+    renderProgress();
+    if (next) showToast("Langkah " + n + " ditandai selesai ✓");
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  function legacyCopy(text) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    area.style.pointerEvents = "none";
+    document.body.appendChild(area);
+    area.select();
+    area.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    document.body.removeChild(area);
+    if (!ok) throw new Error("copy failed");
+  }
+
+  document.addEventListener("click", function (evt) {
+    var copyBtn = evt.target.closest ? evt.target.closest(".copy-btn") : null;
+    if (copyBtn) {
+      var box = copyBtn.closest ? copyBtn.closest(".cmd-box") : null;
+      var codeEl = box ? box.querySelector("pre code") : null;
+      var text = codeEl ? codeEl.textContent.replace(/\s+$/, "") : "";
+      if (!text) return;
+      copyText(text).then(function () {
+        var original = "📋 Salin";
+        copyBtn.textContent = "✓ Tersalin";
+        copyBtn.classList.add("copied");
+        showToast("Perintah disalin — tempel di Termux lalu Enter");
+        window.setTimeout(function () {
+          copyBtn.textContent = original;
+          copyBtn.classList.remove("copied");
+        }, 1600);
+      }).catch(function () {
+        showToast("Gagal menyalin otomatis — pilih teks lalu salin manual");
+      });
+      return;
+    }
+
+    var doneBtn = evt.target.closest ? evt.target.closest(".done-btn") : null;
+    if (doneBtn) {
+      var step = Number(doneBtn.getAttribute("data-done"));
+      if (step >= 1 && step <= TOTAL) toggleStep(step);
+      return;
+    }
+
+    var segBtn = evt.target.closest ? evt.target.closest(".seg-btn") : null;
+    if (segBtn) {
+      var group = segBtn.closest(".seg-group");
+      if (!group) return;
+      var wanted = segBtn.getAttribute("data-seg");
+      $all(".seg-btn", group).forEach(function (b) {
+        var on = b === segBtn;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      $all(".seg-panel", group).forEach(function (panel) {
+        panel.classList.toggle("hidden", panel.getAttribute("data-panel") !== wanted);
+      });
+      return;
+    }
+
+    if (evt.target.closest && evt.target.closest("#resetProgress")) {
+      done = {};
+      saveState();
+      renderProgress();
+      showToast("Progres direset — mulai dari langkah 1 lagi");
+      return;
+    }
+
+    if (evt.target.closest && evt.target.closest("#printGuide")) {
+      window.print();
+    }
+  });
+
+  function adaptHostedLinks() {
+    if (!/\.github\.io$/i.test(window.location.hostname)) return;
+    $all("[data-gui-link]").forEach(function (link) {
+      link.setAttribute("href", "#langkah-1");
+      link.textContent = "Mulai dari langkah 1";
+      link.setAttribute("title", "Jalankan aplikasi di Termux lalu buka http://127.0.0.1:8765");
+    });
+  }
+
+  adaptHostedLinks();
+  loadState();
+  renderProgress();
+})();
+</script>
+</body>
+</html>

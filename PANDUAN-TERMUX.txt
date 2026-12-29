@@ -4,7 +4,8 @@
 ╚══════════════════════════════════════════════════════════╝
 
 Versi interaktif & berwarna (ada tombol salin + progres):
-  • Saat aplikasi berjalan, buka:  http://127.0.0.1:8765/panduan
+  • Online (GitHub Pages): https://m4sr.github.io/auto-pr-social/
+  • Saat aplikasi berjalan  : http://127.0.0.1:8765/panduan
   • File di repo: prsocial/web/panduan-termux.html
   • Atau lihat file ini: PANDUAN-TERMUX.txt
 

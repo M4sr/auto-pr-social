@@ -71,7 +71,10 @@ Format `akun.txt`: baris `platform username`, `@handle`, atau URL profil (platfo
 
 ## Termux / Android
 
-Panduan pemula interaktif (berwarna, tombol salin, progres): buka `http://127.0.0.1:8765/panduan` setelah server jalan, atau baca [`PANDUAN-TERMUX.txt`](PANDUAN-TERMUX.txt).
+Panduan pemula interaktif (berwarna, tombol salin, progres):
+- Online: **https://m4sr.github.io/auto-pr-social/**
+- Lokal setelah server jalan: `http://127.0.0.1:8765/panduan`
+- Teks biasa: [`PANDUAN-TERMUX.txt`](PANDUAN-TERMUX.txt)
 
 ```bash
 pkg install git python
