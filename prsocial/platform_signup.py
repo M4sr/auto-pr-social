@@ -2112,26 +2112,54 @@ def configure_browser_env():
     return changed
 
 
+def _browser_env_override():
+    """Return an explicit browser path/name from env, or ``None``."""
+    for key in ("PRSOCIAL_BROWSER", "PRSOCIAL_CHROMIUM"):
+        raw = str(os.environ.get(key) or "").strip()
+        if not raw:
+            continue
+        if os.path.sep in raw or raw.startswith("~"):
+            path = os.path.expanduser(raw)
+            if os.path.isfile(path) and os.access(path, os.X_OK):
+                return (os.path.basename(path), path)
+            continue
+        found = shutil.which(raw)
+        if found:
+            return (os.path.basename(found), found)
+    return None
+
+
 def browser_candidates():
     """Return candidate ``(label, executable_path)`` pairs for Chromium browsers.
 
     On Termux the system Chromium package is tried first (Playwright's glibc
-    builds cannot run on Android bionic).  Elsewhere the bundled Playwright
-    Chromium is tried first, then system-installed Brave/Chromium/Chrome.  This
-    keeps automation working where ``playwright install chromium`` was never
-    run but a Chromium-based browser is already installed.
+    builds cannot run on Android bionic).  Elsewhere an explicit
+    ``PRSOCIAL_BROWSER``/``PRSOCIAL_CHROMIUM`` override wins, then installed
+    system browsers (Brave first, then Chromium/Chrome/Edge) are preferred
+    over the bundled Playwright Chromium, with Playwright kept as fallback.
     """
     out = []
     seen = set()
+
+    def add(label, exe):
+        if exe:
+            rp = os.path.realpath(exe)
+            if rp in seen:
+                return
+            seen.add(rp)
+        out.append((label, exe))
+
+    override = _browser_env_override()
+    if override:
+        add(*override)
     if is_termux():
         prefix = _termux_prefix()
         for name in ("chromium-browser", "chromium"):
             p = os.path.join(prefix, "bin", name)
-            if os.path.isfile(p) and os.access(p, os.X_OK) \
-                    and os.path.realpath(p) not in seen:
-                seen.add(os.path.realpath(p))
-                out.append((name, p))
-    out.append(("Playwright Chromium", None))
+            if os.path.isfile(p) and os.access(p, os.X_OK):
+                add(name, p)
+        add("Playwright Chromium", None)
+        return out
     names = ["brave-browser", "brave", "chromium", "chromium-browser",
              "google-chrome", "google-chrome-stable", "microsoft-edge",
              "microsoft-edge-stable"]
@@ -2144,13 +2172,12 @@ def browser_candidates():
     ]
     for name in names:
         p = shutil.which(name)
-        if p and os.path.realpath(p) not in seen:
-            seen.add(os.path.realpath(p))
-            out.append((os.path.basename(p), p))
+        if p:
+            add(os.path.basename(p), p)
     for p in paths:
-        if os.path.isfile(p) and os.access(p, os.X_OK) and os.path.realpath(p) not in seen:
-            seen.add(os.path.realpath(p))
-            out.append((os.path.basename(p), p))
+        if os.path.isfile(p) and os.access(p, os.X_OK):
+            add(os.path.basename(p), p)
+    add("Playwright Chromium", None)
     return out
 
 

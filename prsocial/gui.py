@@ -3907,9 +3907,9 @@ class GuiHandler(BaseHTTPRequestHandler):
 
 def find_chromium():
     """Locate a Chromium/Brave/Chrome executable for the dedicated app window."""
-    env_path = os.environ.get("PRSOCIAL_CHROMIUM")
-    if env_path and os.path.isfile(env_path):
-        return env_path
+    for _label, exe in automatable_browsers():
+        if exe and os.path.isfile(exe) and os.access(exe, os.X_OK):
+            return exe
     patterns = [
         os.path.expanduser("~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome"),
         os.path.expanduser("~/.cache/ms-playwright/chromium-*/chrome-linux*/chrome-linux*/chrome"),
@@ -3921,9 +3921,6 @@ def find_chromium():
     if candidates:
         candidates.sort(key=lambda p: os.path.getmtime(p), reverse=True)
         return candidates[0]
-    for _label, exe in automatable_browsers():
-        if exe and os.path.isfile(exe) and os.access(exe, os.X_OK):
-            return exe
     return None
 
 

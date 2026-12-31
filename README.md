@@ -36,7 +36,7 @@ Aplikasi lokal untuk mengelola akun & tugas **PR.Social** lewat **Public API v1 
 ## Kebutuhan
 
 - Python **3.8+** (stdlib untuk core + GUI).
-- Opsional: `playwright` (browser otomasi + jendela Chromium GUI), `rich` (TUI).
+- Opsional: `playwright` (browser otomasi + jendela Chromium GUI; di desktop Brave yang terpasang dipakai lebih dulu), `rich` (TUI).
 - API key `prsa_...` dari https://pr.social/worker/key (tombol **Buat kunci**) atau `claim-key`.
 - Android/Termux: gunakan paket Termux `chromium`, `nodejs`, `python-playwright`, bukan wheel PyPI.
 
@@ -89,6 +89,7 @@ bash scripts/termux-start.sh             # server 127.0.0.1:8765 + buka browser
 - Default bind `127.0.0.1` dan tanpa login — jangan buka `0.0.0.0` di jaringan publik.
 - Impor sesi: `bash scripts/termux-import-session.sh /path/session.json` untuk PR.Social, atau menu **Import Cookie IG** / **Import sesi browser** untuk platform lain. Sesi web PR.Social yang kedaluwarsa (banner “Sesi web PR.Social perlu diperbarui” / `NO_SESSION`) bisa diperbarui lewat banner GUI: **Perbarui Sesi PR.Social** (login manual di browser, password tidak disimpan) atau **Import Sesi PR.Social** (storage state Playwright, array cookie, header Cookie, atau Netscape `cookies.txt`).
 - `_launch_browser()` otomatis mendeteksi Termux/Chromium; mode headless disarankan. Login tampil butuh termux-x11/VNC.
+- Di desktop, browser otomasi/jendela GUI memakai **Brave** bila terpasang (`brave-browser`/`brave`), lalu Chromium/Chrome/Edge sistem, lalu Playwright Chromium bawaan. Override manual dengan `PRSOCIAL_BROWSER=/path/ke/browser` atau `PRSOCIAL_CHROMIUM=...`. Jendela login/login manual tetap memakai profil sementara agar tidak mengganggu Brave yang sedang terbuka.
 - Proses background bisa dibunuh Android; `termux-start.sh` mengaktifkan wake-lock dan disarankan menonaktifkan optimasi baterai untuk Termux.
 
 ## Perintah CLI
