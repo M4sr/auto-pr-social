@@ -200,6 +200,8 @@
       addrEditor: false, addrMethod: "", addrInput: "", addrSource: "card",
     },
     earningsSim: { enabled: false, values: null, updatedAt: 0 },
+    prsocialSeen: false,
+    prsocialRefreshDone: 0,
   };
 
   /* ------------------------------ helpers ------------------------------ */
@@ -962,6 +964,7 @@
     renderSessionAlerts(data);
     updateDiagnoseWarning(data);
     renderCookieRefreshStatus(data.ig_refresh);
+    renderPrsocialSession(data);
 
     const accounts = (state.accountsBusy && state.accountsCache)
       ? state.accountsCache
@@ -3502,7 +3505,7 @@
         else metaText += " · sesi web PR.Social belum terdeteksi";
         if (snap.stale) metaText += " · data lama ditampilkan";
       } else if (snap.session_found === false) {
-        metaText = "Sesi web PR.Social belum ditemukan — simpan sesi PR.Social dulu di folder sessions.";
+        metaText = "Sesi web PR.Social belum ditemukan — klik Perbarui Sesi PR.Social atau Import Sesi PR.Social di banner atas.";
       } else {
         metaText = "Belum dimuat — katalog jaringan PR.Social akan dimuat otomatis.";
       }
@@ -8842,6 +8845,288 @@
     }, 60);
   }
 
+  function renderPrsocialSessionCurrent(info) {
+    const box = $("prsocialSessionCurrent");
+    const title = $("prsocialSessionCurrentTitle");
+    const text = $("prsocialSessionCurrentText");
+    if (!box || !title || !text) return;
+    if (!info) {
+      title.textContent = "Memeriksa sesi PR.Social…";
+      text.textContent = "—";
+      return;
+    }
+    const ok = !!info.valid;
+    box.classList.toggle("alert-warning", ok);
+    box.classList.toggle("alert-danger", !ok);
+    if (ok) {
+      title.textContent = "Sesi PR.Social aktif";
+      const bits = [];
+      if (info.expires_at) bits.push("berlaku sampai " + fmtIsoTime(info.expires_at));
+      else bits.push("token tersedia");
+      if (info.session_file) bits.push("file " + info.session_file);
+      bits.push("izin 0600");
+      text.textContent = bits.join(" · ");
+    } else if (info.expired) {
+      title.textContent = "Sesi PR.Social kedaluwarsa";
+      text.textContent = "Kedaluwarsa " + fmtIsoTime(info.expired_at || info.expires_at) +
+        ". Tools, Wallet, Worker Web & sinkron platform tidak bisa memuat sampai sesi diperbarui atau diimpor.";
+    } else {
+      title.textContent = "Sesi PR.Social belum tersedia";
+      text.textContent = info.error || "Sesi web PR.Social belum ditemukan — lakukan login manual atau impor sesi.";
+    }
+  }
+
+  function renderPrsocialRefreshStatus(refresh) {
+    const host = $("prsocialRefreshStatus");
+    const startBtn = $("prsocialLoginStartBtn");
+    const cancelBtn = $("prsocialLoginCancelBtn");
+    const errEl = $("prsocialRefreshError");
+    const r = refresh || {};
+    if (errEl) {
+      if (r.ok === false && !r.cancelled && r.error) {
+        errEl.textContent = r.error;
+        errEl.classList.remove("hidden");
+      } else {
+        errEl.textContent = "";
+        errEl.classList.add("hidden");
+      }
+    }
+    if (host) {
+      if (r.running) {
+        host.innerHTML = '<div class="link-result-card"><div class="link-result-row"><span class="spinner"></span> ' +
+          "<strong>Login manual PR.Social</strong> — " + esc(r.message || "Menunggu login di jendela browser…") +
+          '</div><div class="link-result-row faint">Selesaikan login/verifikasi sendiri di jendela browser. Status akan diperbarui otomatis; menutup modal ini tidak membatalkan login.</div></div>';
+      } else if (r.ok === true && r.finished_at) {
+        host.innerHTML = '<div class="link-result-card"><div class="link-result-row"><span class="badge green">Berhasil</span> ' +
+          esc(r.message || "Sesi PR.Social diperbarui.") + "</div>" +
+          (r.session_file ? '<div class="link-result-row faint">sesi: ' + esc(r.session_file) +
+            (r.cookie_count ? " · " + esc(r.cookie_count) + " cookie" : "") + " (0600)</div>" : "") +
+          "</div>";
+      } else if (r.ok === false && r.finished_at) {
+        host.innerHTML = '<div class="link-result-card"><div class="link-result-row"><span class="badge ' +
+          (r.cancelled ? "amber" : "red") + '">' + (r.cancelled ? "Dibatalkan" : "Gagal") +
+          "</span> " + esc(r.message || r.error || "Login PR.Social gagal") + "</div></div>";
+      } else {
+        host.innerHTML = "";
+      }
+    }
+    if (startBtn) startBtn.disabled = !!r.running;
+    if (cancelBtn) cancelBtn.classList.toggle("hidden", !r.running);
+  }
+
+  function renderPrsocialRefreshEnv() {
+    const host = $("prsocialRefreshEnv");
+    if (!host) return;
+    const b = (state.data && state.data.browser) || null;
+    if (!b || !b.termux) { host.classList.add("hidden"); host.innerHTML = ""; return; }
+    const bits = [];
+    if (!b.playwright || !b.chromium) {
+      bits.push("Browser otomatis Termux belum lengkap. Jalankan di Termux: <code>pkg update -y &amp;&amp; pkg install -y x11-repo &amp;&amp; pkg update -y &amp;&amp; pkg install -y chromium nodejs python-playwright</code>, lalu restart server.");
+    }
+    if (!b.display) {
+      bits.push("Layar X (Termux:X11/VNC) belum aktif — tombol login tampil tidak bisa membuka jendela browser. Gunakan <strong>Import Sesi PR.Social</strong>.");
+    }
+    if (!bits.length) { host.classList.add("hidden"); host.innerHTML = ""; return; }
+    host.innerHTML = "<strong>Mode Termux:</strong> " + bits.join(" ");
+    host.classList.remove("hidden");
+  }
+
+  function afterPrsocialSessionUpdated() {
+    state.tools.data = null;
+    state.tools.error = "";
+    state.tools.loaded = false;
+    state.tools.busy = false;
+    state.tools.renderSig = "";
+    state.wallet.data = null;
+    state.wallet.error = "";
+    state.wallet.loaded = false;
+    state.wallet.busy = false;
+    state.wallet.renderSig = "";
+    state.webSocials.data = null;
+    state.webSocials.loaded = false;
+    state.external.data = null;
+    state.external.loaded = false;
+    state.external.autoLoadSig = "";
+    state.external.preview = null;
+    pollState();
+    if (state.view === "tools") loadToolsSnapshot(true, true);
+    else if (state.view === "wallet") loadWalletSnapshot(true, true);
+    else if (state.view === "external") loadExternalSnapshot(false);
+    else if (state.view === "accounts") loadWebSocials(true);
+  }
+
+  function renderPrsocialSession(data) {
+    const info = (data && data.prsocial_session) || null;
+    const refresh = (data && data.prsocial_refresh) || null;
+    const banner = $("prsocialSessionBanner");
+    if (banner) {
+      const bad = !!(info && info.valid !== true);
+      banner.classList.toggle("hidden", !bad);
+      const textEl = $("prsocialSessionBannerText");
+      if (bad && textEl) {
+        let msg = "";
+        if (info && info.expired) {
+          msg = "Sesi web PR.Social kedaluwarsa sejak " +
+            fmtIsoTime(info.expired_at || info.expires_at) +
+            ". Tools, Wallet, Worker Web, dan sinkron platform tidak bisa memuat. Login ulang manual di browser (password tidak disimpan) atau impor sesi dari browser yang sudah login.";
+        } else {
+          msg = (info && info.error) ||
+            "Sesi web PR.Social belum ditemukan — Tools, Wallet, Worker Web, dan sinkron platform membutuhkan sesi web PR.Social.";
+        }
+        textEl.textContent = msg;
+      }
+    }
+    renderPrsocialSessionCurrent(info);
+    renderPrsocialRefreshStatus(refresh);
+    const firstSeen = !state.prsocialSeen;
+    state.prsocialSeen = true;
+    if (!firstSeen && refresh && refresh.running === false && refresh.ok === true &&
+        refresh.finished_at && state.prsocialRefreshDone !== refresh.finished_at) {
+      state.prsocialRefreshDone = refresh.finished_at;
+      window.setTimeout(afterPrsocialSessionUpdated, 0);
+    }
+  }
+
+  function openPrsocialSessionModal(mode) {
+    const importErr = $("prsocialImportError");
+    if (importErr) { importErr.textContent = ""; importErr.classList.add("hidden"); }
+    const importRes = $("prsocialImportResult");
+    if (importRes) importRes.innerHTML = "";
+    renderPrsocialRefreshEnv();
+    if (state.data) renderPrsocialSession(state.data);
+    openModal("modalPrsocialSession");
+    window.setTimeout(() => {
+      try {
+        if (mode === "import") $("prsocialImportText").focus();
+        else $("prsocialLoginStartBtn").focus();
+      } catch (e) { /* noop */ }
+    }, 60);
+  }
+
+  async function startPrsocialLogin() {
+    const errEl = $("prsocialRefreshError");
+    if (errEl) { errEl.textContent = ""; errEl.classList.add("hidden"); }
+    const btn = $("prsocialLoginStartBtn");
+    if (btn) btn.disabled = true;
+    try {
+      const res = await api("/api/prsocial-session/start", {
+        method: "POST",
+        body: JSON.stringify({}),
+      });
+      if (state.data) state.data.prsocial_refresh = res.prsocial_refresh;
+      renderPrsocialRefreshStatus(res.prsocial_refresh);
+      toast("Jendela login PR.Social dibuka — selesaikan login di jendela browser", "info");
+      pollState();
+    } catch (err) {
+      if (errEl) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+      }
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function cancelPrsocialLogin() {
+    try {
+      const res = await api("/api/prsocial-session/cancel", {
+        method: "POST",
+        body: JSON.stringify({}),
+      });
+      if (state.data) state.data.prsocial_refresh = res.prsocial_refresh;
+      renderPrsocialRefreshStatus(res.prsocial_refresh);
+      toast("Pembatalan login PR.Social diminta — jendela browser akan ditutup", "info");
+      pollState();
+    } catch (err) {
+      toast(err.message, "error");
+    }
+  }
+
+  function readPrsocialImportFile(evt) {
+    const file = evt.target.files && evt.target.files[0];
+    const errEl = $("prsocialImportError");
+    if (!file) return;
+    if (file.size > 1000000) {
+      if (errEl) {
+        errEl.textContent = "File sesi terlalu besar (maks 1 MB).";
+        errEl.classList.remove("hidden");
+      }
+      evt.target.value = "";
+      return;
+    }
+    if (errEl) { errEl.classList.add("hidden"); errEl.textContent = ""; }
+    file.text().then((text) => {
+      const area = $("prsocialImportText");
+      if (area) area.value = text;
+    }).catch((e) => {
+      if (errEl) {
+        errEl.textContent = "Gagal membaca file: " + (e && e.message ? e.message : "tidak diketahui");
+        errEl.classList.remove("hidden");
+      }
+    });
+  }
+
+  function renderPrsocialImportResult(res) {
+    const host = $("prsocialImportResult");
+    if (!host) return;
+    if (!res) { host.innerHTML = ""; return; }
+    const info = res.prsocial_session || res.session || {};
+    const bits = [];
+    if (res.cookie_count) bits.push(esc(res.cookie_count) + " cookie");
+    if (res.origin_count) bits.push(esc(res.origin_count) + " origin");
+    if (res.session_file) bits.push("sesi: " + esc(res.session_file) + " (0600)");
+    if (info.expires_at) bits.push("berlaku sampai " + esc(fmtIsoTime(info.expires_at)));
+    host.innerHTML = '<div class="link-result-card"><div class="link-result-row"><span class="badge green">Berhasil</span> ' +
+      esc(res.message || "Sesi PR.Social diimpor.") + "</div>" +
+      (bits.length ? '<div class="link-result-row faint">' + bits.join(" · ") + "</div>" : "") +
+      "</div>";
+  }
+
+  async function submitPrsocialImport(evt) {
+    evt.preventDefault();
+    const errEl = $("prsocialImportError");
+    const btn = $("prsocialImportSubmitBtn");
+    if (errEl) { errEl.textContent = ""; errEl.classList.add("hidden"); }
+    const area = $("prsocialImportText");
+    const raw = String((area && area.value) || "").trim();
+    if (!raw) {
+      if (errEl) {
+        errEl.textContent = "Tempel JSON sesi/cookie PR.Social atau pilih file ekspor dulu.";
+        errEl.classList.remove("hidden");
+      }
+      if (area) { try { area.focus(); } catch (e) { /* noop */ } }
+      return;
+    }
+    if (btn) btn.disabled = true;
+    try {
+      const res = await api("/api/prsocial-session/import", {
+        method: "POST",
+        body: JSON.stringify({ cookies: raw }),
+      });
+      if (state.data) {
+        state.data.prsocial_session = res.prsocial_session;
+        state.data.prsocial_refresh = res.prsocial_refresh;
+      }
+      renderPrsocialImportResult(res);
+      if (area) area.value = "";
+      const fileEl = $("prsocialImportFile");
+      if (fileEl) fileEl.value = "";
+      if (state.data && state.data.prsocial_refresh) {
+        state.prsocialRefreshDone = state.data.prsocial_refresh.finished_at || 0;
+      }
+      state.prsocialSeen = true;
+      if (state.data) renderPrsocialSession(state.data);
+      afterPrsocialSessionUpdated();
+      toast(res.message || "Sesi PR.Social diimpor", "success");
+    } catch (err) {
+      if (errEl) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+      }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   function renderCookieRefreshStatus(ig) {
     const host = $("cookieRefreshStatus");
     if (!host) return;
@@ -9915,6 +10200,18 @@
     $("cookieRefreshCancelBtn").addEventListener("click", cancelCookieRefresh);
     $("cookieImportFile").addEventListener("change", readCookieImportFile);
     $("cookieImportForm").addEventListener("submit", submitCookieImport);
+    const psRefreshBtn = $("prsocialSessionRefreshBtn");
+    if (psRefreshBtn) psRefreshBtn.addEventListener("click", () => openPrsocialSessionModal("login"));
+    const psImportBtn = $("prsocialSessionImportBtn");
+    if (psImportBtn) psImportBtn.addEventListener("click", () => openPrsocialSessionModal("import"));
+    const psLoginStart = $("prsocialLoginStartBtn");
+    if (psLoginStart) psLoginStart.addEventListener("click", startPrsocialLogin);
+    const psLoginCancel = $("prsocialLoginCancelBtn");
+    if (psLoginCancel) psLoginCancel.addEventListener("click", cancelPrsocialLogin);
+    const psImportForm = $("prsocialImportForm");
+    if (psImportForm) psImportForm.addEventListener("submit", submitPrsocialImport);
+    const psImportFile = $("prsocialImportFile");
+    if (psImportFile) psImportFile.addEventListener("change", readPrsocialImportFile);
     const feedFilters = $("feedFilters");
     if (feedFilters) {
       feedFilters.addEventListener("click", (evt) => {

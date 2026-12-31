@@ -422,13 +422,13 @@ def fetch_external_socials(cfg, timeout=20):
     }
     session_path = ps.find_session_file(cfg)
     if not session_path:
-        out["error"] = ("Sesi web PR.Social belum ditemukan — simpan sesi "
-                        "PR.Social dulu di folder sessions.")
+        out["error"] = ("Sesi web PR.Social belum ditemukan — klik Perbarui Sesi "
+                        "PR.Social atau Import Sesi PR.Social di GUI.")
         return out
     cookie = ps._cookie_header(session_path)
     if not cookie:
         out["session_found"] = True
-        out["error"] = "Cookie sesi PR.Social tidak ditemukan."
+        out["error"] = "Cookie sesi PR.Social tidak ditemukan — klik Perbarui Sesi PR.Social atau Import Sesi PR.Social di GUI."
         return out
     out["session_found"] = True
     try:
@@ -483,11 +483,11 @@ def fetch_external_snapshot(cfg, platforms=None, limit=DEFAULT_LIMIT, timeout=20
     if not session_path:
         return _empty_snapshot(
             now,
-            "Sesi web PR.Social belum ditemukan — simpan sesi PR.Social dulu di folder sessions.",
+            "Sesi web PR.Social belum ditemukan — klik Perbarui Sesi PR.Social atau Import Sesi PR.Social di GUI.",
         )
     cookie = ps._cookie_header(session_path)
     if not cookie:
-        out = _empty_snapshot(now, "Cookie sesi PR.Social tidak ditemukan.")
+        out = _empty_snapshot(now, "Cookie sesi PR.Social tidak ditemukan — klik Perbarui Sesi PR.Social atau Import Sesi PR.Social di GUI.")
         out["session_found"] = True
         return out
     site = ps._site_url(cfg)

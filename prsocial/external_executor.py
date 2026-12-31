@@ -313,7 +313,7 @@ class ExecClient:
         path = session_path or ps.find_session_file(cfg)
         if not path:
             raise ExternalExecutorError(
-                "Sesi web PR.Social belum ditemukan — simpan sesi PR.Social dulu di folder sessions.")
+                "Sesi web PR.Social belum ditemukan — klik Perbarui Sesi PR.Social atau Import Sesi PR.Social di GUI.")
         cookie = ps._cookie_header(path)
         if not cookie:
             raise ExternalExecutorError("Cookie sesi PR.Social tidak ditemukan.")
@@ -1493,7 +1493,7 @@ class ExternalWebExecutor:
             if res.get("auth"):
                 self.ledger.record_live_failed(order_id, reason="auth", meta=meta)
                 return result("failed", "auth",
-                              "Sesi web PR.Social ditolak — simpan ulang sesi PR.Social.",
+                              "Sesi web PR.Social ditolak — Perbarui Sesi PR.Social atau Import Sesi PR.Social lewat GUI.",
                               fatal=True, fatal_kind="auth")
             if blocked_code == "TASK_IN_PROGRESS":
                 # PR.Social only allows one active web task. Another task (often

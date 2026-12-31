@@ -650,6 +650,16 @@ select.input option { background: #0b1224; color: var(--text); }
 .alert-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
 .alert-warning { background: var(--amber-soft); border-color: rgba(251, 191, 36, 0.28); color: #fde68a; }
 .alert-danger { background: var(--red-soft); border-color: rgba(248, 113, 113, 0.28); color: #fecaca; }
+.prsocial-session-banner { align-items: flex-start; flex-wrap: wrap; }
+.prsocial-session-banner > .icon { margin-top: 1px; }
+.prsocial-session-banner .alert-actions { flex: 1 1 auto; }
+@media (max-width: 680px) {
+  .prsocial-session-banner { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 9px; }
+  .prsocial-session-banner > .alert-body { min-width: 0; gap: 2px; }
+  .prsocial-session-banner > .alert-body span { overflow-wrap: anywhere; }
+  .prsocial-session-banner > .alert-actions { grid-column: 1 / -1; justify-content: flex-start; width: 100%; }
+  .prsocial-session-banner > .alert-actions .btn { flex: 1 1 auto; justify-content: center; }
+}
 .link-result-card {
   background: rgba(52, 211, 153, 0.065); border: 1px solid rgba(52, 211, 153, 0.24);
   border-radius: 15px; padding: 13px 15px; margin-bottom: 16px;

@@ -193,13 +193,37 @@ Jalankan:
    💰 Penarikan    : saldo, metode penarikan, alamat payout
 
 ────────────────────────────────────────────────────────────
-LANGKAH 7 — (OPSIONAL) IMPORT SESI PR.SOCIAL
+LANGKAH 7 — (OPSIONAL) IMPORT / PERBARUI SESI PR.SOCIAL
 ────────────────────────────────────────────────────────────
-Kalau punya file session.json dari perangkat lain, taruh di Download HP:
+Sesi web PR.Social dipakai menu Tools, Wallet, Worker Web, dan sinkron
+platform live. Sesi ini bisa kedaluwarsa walaupun API key (prsa_...) masih
+aktif — biasanya muncul banner "Sesi web PR.Social perlu diperbarui" atau
+error HTTP 401 "Invalid token" / NO_SESSION.
+
+CARA TERMUDAH (lewat banner atas di GUI):
+  1. Klik "Import Sesi PR.Social" — tempel atau unggah ekspor dari browser
+     yang sudah login di https://pr.social. Format yang didukung:
+       • JSON storage state Playwright  {"cookies":[...],"origins":[...]}
+       • array cookie (ekspor ekstensi Cookie-Editor / EditThisCookie)
+       • header Cookie: token=...; kd=...; door=...
+       • file cookies.txt format Netscape
+     Token harus masih aktif (belum kedaluwarsa).
+  2. Atau klik "Perbarui Sesi PR.Social" — login manual sendiri di jendela
+     browser yang terbuka. Password tidak disimpan; verifikasi/anti-bot
+     tetap diselesaikan manual di browser.
+
+  Di Termux tanpa layar X, gunakan "Import Sesi PR.Social". Tombol
+  "Perbarui Sesi PR.Social" butuh Termux:X11/VNC dengan DISPLAY aktif
+  (sama seperti "Perbarui Cookie IG").
+
+Kalau punya file JSON storage state dari perangkat lain, bisa juga lewat CLI:
 
   bash scripts/termux-import-session.sh /sdcard/Download/session.json
 
-✅ Sesi disimpan aman (chmod 600) dan isinya tidak ditampilkan.
+✅ Sesi disimpan aman (file chmod 600, folder sessions/ 0700) dan isinya
+   tidak pernah ditampilkan. Setelah berhasil, Tools/Wallet/Worker Web dan
+   daftar platform dimuat ulang otomatis.
+🔒 Jangan pernah menempelkan isi cookie/sesi ke chat, screenshot, atau repo.
 
 🍪 Untuk sesi Instagram / platform lain, pakai menu GUI:
    Akun Sosial → Import Cookie IG
@@ -322,6 +346,16 @@ Hentikan server dulu dengan Ctrl+C, lalu jalankan:
 
 ❓ Error token / 401 saat cek API
    → Periksa lagi isi "api_token" di config.json (lihat Langkah 4).
+
+❓ Banner "Sesi web PR.Social perlu diperbarui" / error "Invalid token" (NO_SESSION)
+   → API key boleh masih aktif, tetapi sesi login web PR.Social di folder
+     sessions/ sudah kedaluwarsa. Tools, Wallet, Worker Web, dan sinkron
+     platform tidak bisa memuat sampai sesi diperbarui.
+   → Klik "Import Sesi PR.Social" di banner atas (tanpa layar X, cocok untuk
+     Termux) atau "Perbarui Sesi PR.Social" (login manual di jendela browser;
+     di Termux butuh Termux:X11/VNC dengan DISPLAY aktif).
+   → Lihat Langkah 7 untuk format ekspor yang didukung. Jangan bagikan isi
+     cookie/sesi ke siapa pun.
 
 ❓ Browser tidak terbuka otomatis
    → Normal di sebagian HP. Buka Chrome, ketik http://127.0.0.1:8765

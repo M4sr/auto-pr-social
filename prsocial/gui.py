@@ -63,6 +63,7 @@ from .platform_signup import (
 )
 from .worker import STRATEGIES, Worker
 from .external_worker import ExternalError, ExternalWorker
+from . import prsocial_session as pss
 from .web_tasks import _sanitize_error, fetch_external_socials
 from .prsocial_tools import (
     ToolsActionError,
@@ -176,6 +177,13 @@ class GuiBackend:
             "running": False, "username": "", "message": "", "ok": None,
             "error": "", "cancelled": False, "started_at": 0.0,
             "finished_at": 0.0, "session_file": "", "linked": None,
+        }
+        self._prsocial_refresh_lock = threading.Lock()
+        self._prsocial_refresh_cancel = threading.Event()
+        self._prsocial_refresh = {
+            "running": False, "mode": "", "message": "", "ok": None,
+            "error": "", "cancelled": False, "started_at": 0.0,
+            "finished_at": 0.0, "session_file": "", "cookie_count": 0,
         }
         self._accounts = []
         self._accounts_loaded = False
@@ -1231,8 +1239,19 @@ class GuiBackend:
         cookie, session_name = self._session_cookie_header()
         if not cookie:
             raise RuntimeError(
-                "Sesi PR.Social belum ditemukan — login lewat Generate Akun "
-                "agar daftar platform live bisa disinkronkan.")
+                "Sesi web PR.Social belum ditemukan — klik Perbarui Sesi PR.Social "
+                "atau Import Sesi PR.Social di GUI agar daftar platform live bisa disinkronkan.")
+        try:
+            info = pss.inspect_session(self.cfg)
+            if info.get("expired"):
+                raise RuntimeError(
+                    info.get("error") or (
+                        "Sesi web PR.Social kedaluwarsa — klik Perbarui Sesi PR.Social "
+                        "atau Import Sesi PR.Social di GUI agar daftar platform live bisa disinkronkan."))
+        except RuntimeError:
+            raise
+        except Exception:  # noqa: BLE001
+            pass
         site = self._site_url()
         headers = {
             "User-Agent": ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
@@ -1249,6 +1268,12 @@ class GuiBackend:
                 with urllib.request.urlopen(req, timeout=15) as resp:
                     raw = resp.read(2_000_000).decode("utf-8", "replace")
                 data = json.loads(raw or "{}")
+            except urllib.error.HTTPError as exc:
+                if exc.code == 401:
+                    errors.append("%s: sesi PR.Social kedaluwarsa/ditolak (HTTP 401)" % path)
+                else:
+                    errors.append("%s: HTTP %s" % (path, exc.code))
+                continue
             except Exception as exc:  # noqa: BLE001
                 errors.append("%s: %s" % (path, str(exc)[:120]))
                 continue
@@ -2370,6 +2395,212 @@ class GuiBackend:
         report["accounts"] = snapshot
         return report
 
+    # ------------------------------------------------------------------ #
+    # Sesi web PR.Social: deteksi kedaluwarsa, login manual, import aman
+    # ------------------------------------------------------------------ #
+
+    def prsocial_session_status(self):
+        """Safe PR.Social session status (never includes cookie/token values)."""
+        try:
+            return pss.inspect_session(self.cfg)
+        except Exception as exc:  # noqa: BLE001
+            return {
+                "found": False, "valid": False, "expired": False,
+                "status": "error", "session_file": "", "updated_at": "",
+                "updated_ts": 0.0, "expires_at": "", "expires_ts": 0.0,
+                "expired_at": "", "expired_since_seconds": None,
+                "seconds_remaining": None, "cookie_count": 0,
+                "error": "Gagal memeriksa sesi PR.Social (%s)." % type(exc).__name__,
+            }
+
+    def prsocial_refresh_state(self):
+        with self._prsocial_refresh_lock:
+            return dict(self._prsocial_refresh)
+
+    def _set_prsocial_refresh(self, **fields):
+        with self._prsocial_refresh_lock:
+            self._prsocial_refresh.update(fields)
+
+    def _invalidate_prsocial_caches(self):
+        """Drop cached Tools/Wallet/platform/official data after a session renewal."""
+        with self._wallet_lock:
+            self._wallet_data = None
+            self._wallet_fetched_at = 0.0
+        with self._tools_lock:
+            self._tools_data = None
+            self._tools_fetched_at = 0.0
+        with self._platforms_lock:
+            self._platforms_live = []
+            self._platforms_fetched_at = 0.0
+            self._platforms_error = None
+            self._platforms_source = "catalog"
+            self._platforms_loading = False
+        with self._official_lock:
+            self._official_data = None
+            self._official_fetched_at = 0.0
+            self._official_error = ""
+            self._official_last_log = ""
+        try:
+            lock = getattr(self.external, "_lock", None)
+            if lock is not None:
+                with lock:
+                    self.external._snapshot = None
+                    self.external._snapshot_requested_platforms = None
+                    self.external._error = ""
+            else:
+                self.external._snapshot = None
+                self.external._snapshot_requested_platforms = None
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _refresh_prsocial_dependents(self):
+        """Re-fetch live platform, official, and external data after renewal."""
+        try:
+            self.refresh_platforms(force=True)
+        except Exception as exc:  # noqa: BLE001
+            self.emit(logging.WARNING, "refresh platform setelah sesi PR.Social gagal: %s"
+                      % str(exc)[:160])
+        try:
+            self.refresh_external()
+        except Exception as exc:  # noqa: BLE001
+            self.emit(logging.WARNING, "refresh data web setelah sesi PR.Social gagal: %s"
+                      % str(exc)[:160])
+        try:
+            self.refresh_official(force=True, blocking=False, manual=True)
+        except Exception as exc:  # noqa: BLE001
+            self.emit(logging.WARNING, "refresh scrape setelah sesi PR.Social gagal: %s"
+                      % str(exc)[:160])
+
+    def _on_prsocial_session_updated(self, result):
+        """Invalidate caches and refresh dependent data in the background."""
+        self._invalidate_prsocial_caches()
+        self._health_badge_cache = None
+        status = self.prsocial_session_status()
+        self.emit(logging.INFO,
+                  "Sesi PR.Social diperbarui (%s, %d cookie, 0600) — memuat ulang data Tools/Wallet/Worker Web."
+                  % (status.get("session_file") or "-",
+                     int((result or {}).get("cookie_count") or status.get("cookie_count") or 0)))
+        threading.Thread(target=self._refresh_prsocial_dependents, daemon=True,
+                         name="prsocial-session-refresh").start()
+
+    def refresh_prsocial_session(self, payload):
+        """Start/cancel a GUI-driven headed browser login for PR.Social."""
+        payload = payload if isinstance(payload, dict) else {}
+        action = str(payload.get("action") or "start").strip().lower()
+        if action == "cancel":
+            self._prsocial_refresh_cancel.set()
+            with self._prsocial_refresh_lock:
+                if self._prsocial_refresh.get("running"):
+                    self._prsocial_refresh["message"] = "Membatalkan login PR.Social…"
+            return {"ok": True, "cancelled": True,
+                    "prsocial_refresh": self.prsocial_refresh_state()}
+        if action not in ("start", "login", "refresh"):
+            raise GuiError("Aksi refresh sesi PR.Social tidak dikenal.")
+        try:
+            timeout = max(30, min(int(payload.get("timeout") or 300), 900))
+        except (TypeError, ValueError):
+            timeout = 300
+        with self._prsocial_refresh_lock:
+            if self._prsocial_refresh.get("running"):
+                raise GuiError(
+                    "Login PR.Social masih berjalan — selesaikan atau batalkan dulu.")
+            if is_termux():
+                info = browser_runtime_info()
+                if not info.get("playwright") or not info.get("chromium"):
+                    raise GuiError(
+                        "Browser otomatis Termux belum lengkap. Jalankan: %s, lalu restart server."
+                        % termux_browser_install_command())
+                if not info.get("display"):
+                    raise GuiError(
+                        "Di Termux, login browser tampil butuh layar X (Termux:X11/VNC) dan "
+                        "DISPLAY belum aktif. Alternatif tanpa layar: gunakan Import Sesi PR.Social.")
+            self._prsocial_refresh = {
+                "running": True, "mode": "login",
+                "message": "Membuka jendela browser login PR.Social…",
+                "ok": None, "error": "", "cancelled": False,
+                "started_at": time.time(), "finished_at": 0.0,
+                "session_file": "", "cookie_count": 0,
+            }
+        self._prsocial_refresh_cancel.clear()
+        thread = threading.Thread(target=self._run_prsocial_refresh,
+                                  args=(timeout,), name="prsocial-session-login",
+                                  daemon=True)
+        thread.start()
+        self.emit(logging.INFO,
+                  "login ulang sesi web PR.Social dimulai — selesaikan login di jendela browser yang terbuka")
+        return {"ok": True, "started": True,
+                "prsocial_refresh": self.prsocial_refresh_state()}
+
+    def _run_prsocial_refresh(self, timeout):
+        result = {}
+        try:
+            result = pss.interactive_prsocial_login(
+                self.cfg, timeout=timeout,
+                progress=lambda msg: self._set_prsocial_refresh(message=msg),
+                should_cancel=self._prsocial_refresh_cancel.is_set)
+        except Exception as exc:  # noqa: BLE001
+            result = {"ok": False, "error": "login PR.Social gagal: %s" % str(exc)[:360]}
+        if result.get("ok"):
+            self._on_prsocial_session_updated(result)
+            status = self.prsocial_session_status()
+            msg = ("Sesi PR.Social diperbarui — Tools, Wallet, Worker Web & platform live siap dimuat ulang.")
+            if result.get("note"):
+                msg += " (%s)" % result["note"]
+            self._set_prsocial_refresh(
+                running=False, ok=True, mode="login", message=msg,
+                finished_at=time.time(),
+                session_file=result.get("session_file") or status.get("session_file") or "",
+                cookie_count=int(result.get("cookie_count") or status.get("cookie_count") or 0),
+                error="")
+            self.emit(logging.INFO, "login ulang sesi PR.Social berhasil (%s)"
+                      % (result.get("session_file") or status.get("session_file") or "-"))
+        else:
+            error = result.get("error") or "login PR.Social gagal"
+            cancelled = bool(result.get("cancelled"))
+            self._set_prsocial_refresh(
+                running=False, ok=False, mode="login", cancelled=cancelled,
+                message=error, error=("" if cancelled else error),
+                finished_at=time.time())
+            self.emit(logging.INFO if cancelled else logging.WARNING,
+                      "login ulang sesi PR.Social %s%s" % (
+                          "dibatalkan" if cancelled else "gagal",
+                          "" if cancelled else ": " + error))
+
+    def import_prsocial_session(self, payload):
+        """Import PR.Social browser session (storage state/cookie header 0600)."""
+        payload = payload if isinstance(payload, dict) else {}
+        raw = None
+        for key in ("cookies", "cookie", "session", "state", "raw", "text"):
+            if payload.get(key) is not None:
+                raw = payload.get(key)
+                break
+        if raw is None or (isinstance(raw, str) and not raw.strip()):
+            raise GuiError("Tempel JSON sesi/cookie PR.Social atau pilih file ekspor dulu.")
+        with self._prsocial_refresh_lock:
+            if self._prsocial_refresh.get("running"):
+                raise GuiError(
+                    "Login browser PR.Social masih berjalan — batalkan dulu sebelum import.")
+        try:
+            result = pss.import_prsocial_session(self.cfg, raw)
+        except pss.PrsocialSessionError as exc:
+            raise GuiError(str(exc)[:260], 400)
+        except ValueError as exc:
+            raise GuiError(str(exc)[:260], 400)
+        except Exception as exc:  # noqa: BLE001
+            raise GuiError(("Gagal mengimpor sesi PR.Social: %s" % str(exc)[:200]), 500)
+        self._on_prsocial_session_updated(result)
+        status = self.prsocial_session_status()
+        result["prsocial_session"] = status
+        result["prsocial_refresh"] = {
+            "running": False, "mode": "import",
+            "message": result.get("message") or "Sesi PR.Social diimpor.",
+            "ok": True, "error": "", "cancelled": False,
+            "started_at": 0.0, "finished_at": time.time(),
+            "session_file": result.get("session_file") or "",
+            "cookie_count": int(result.get("cookie_count") or 0),
+        }
+        return result
+
     def unlink_account(self, payload):
         payload = payload if isinstance(payload, dict) else {}
         platform = str(payload.get("platform") or "").strip().lower()
@@ -2632,6 +2863,8 @@ class GuiBackend:
             "session_issues": (self.worker.session_issues()
                                if hasattr(self.worker, "session_issues") else []),
             "ig_refresh": self.ig_refresh_state(),
+            "prsocial_session": self.prsocial_session_status(),
+            "prsocial_refresh": self.prsocial_refresh_state(),
             "browser": browser_runtime_info(),
             "feed": self.feed.snapshot()[-120:],
             "tasks": tasks,
@@ -2742,6 +2975,24 @@ class GuiBackend:
                 "Token belum diatur — GUI/worker tidak bisa memanggil API PR.Social.",
                 "Generate akun PR.SOCIAL atau tempel API key di config.json.",
                 ("Buka Generate Akun", "generate")))
+        ps_sess = snap.get("prsocial_session") or {}
+        if ps_sess.get("valid"):
+            system_checks.append(add_check(
+                "prsocial_session", "Sesi web PR.Social", "ok",
+                "Aktif%s." % (
+                    (" · berakhir " + str(ps_sess.get("expires_at")))
+                    if ps_sess.get("expires_at") else "")))
+        elif ps_sess.get("expired"):
+            system_checks.append(add_check(
+                "prsocial_session", "Sesi web PR.Social", "bad",
+                "Kedaluwarsa sejak %s — Tools, Wallet, Worker Web & sinkron platform gagal dimuat."
+                % (ps_sess.get("expired_at") or ps_sess.get("expires_at") or "sebelumnya"),
+                "Klik Perbarui Sesi PR.Social (login manual di browser) atau Import Sesi PR.Social di banner atas."))
+        else:
+            system_checks.append(add_check(
+                "prsocial_session", "Sesi web PR.Social", "bad",
+                ps_sess.get("error") or "Sesi web PR.Social belum ditemukan.",
+                "Klik Perbarui Sesi PR.Social atau Import Sesi PR.Social di banner atas."))
         base_url = str(cfg_snap.get("base_url") or "").strip()
         if base_url:
             secure = base_url.lower().startswith("https://")
@@ -3100,8 +3351,7 @@ class GuiBackend:
             service_checks.append(add_check(
                 "platforms", "Platform live", "warn",
                 "Sinkronisasi live gagal: %s" % p_err,
-                "Login sesi PR.Social lewat Generate Akun lalu klik Sync platform di topbar.",
-                ("Buka Generate Akun", "generate")))
+                "Perbarui Sesi PR.Social atau Import Sesi PR.Social di banner atas, lalu klik Sync platform."))
         elif live_n > 0:
             bits = "%d platform live · katalog %d" % (live_n, catalog_n)
             stale = fetched and (now - fetched) > 6 * 3600
@@ -3114,8 +3364,7 @@ class GuiBackend:
             service_checks.append(add_check(
                 "platforms", "Platform live", "info",
                 "Memakai katalog bawaan (%d platform); data live PR.Social belum tersinkron." % catalog_n,
-                "Klik Sync platform di topbar atau login sesi PR.Social lewat Generate Akun.",
-                ("Buka Generate Akun", "generate")))
+                "Klik Sync platform di topbar; bila sesi PR.Social kedaluwarsa, Perbarui/Import Sesi PR.Social di banner atas."))
         groups.append({"id": "layanan", "label": "Layanan & Platform", "icon": "i-globe",
                        "checks": service_checks})
 
@@ -3387,6 +3636,7 @@ class GuiBackend:
 
     def request_shutdown(self):
         self._ig_refresh_cancel.set()
+        self._prsocial_refresh_cancel.set()
         self.shutdown_event.set()
         self._official_wake.set()
         try:
@@ -3477,6 +3727,13 @@ class GuiHandler(BaseHTTPRequestHandler):
                 snap = self.backend.state_snapshot()
                 snap["health"] = self.backend.health_badge()
                 self._send_json(snap)
+                return
+            if path == "/api/prsocial-session":
+                self._send_json({
+                    "ok": True,
+                    "prsocial_session": self.backend.prsocial_session_status(),
+                    "prsocial_refresh": self.backend.prsocial_refresh_state(),
+                })
                 return
             if path == "/api/diagnose":
                 self._send_json(self.backend.diagnose_health())
@@ -3569,6 +3826,14 @@ class GuiHandler(BaseHTTPRequestHandler):
                 result = self.backend.stop_platform_generate(payload)
             elif path == "/api/platformgen/signup":
                 result = self.backend.signup_platform_generate(payload)
+            elif path in ("/api/prsocial-session/start", "/api/prsocial-session/refresh"):
+                result = self.backend.refresh_prsocial_session(payload)
+            elif path == "/api/prsocial-session/cancel":
+                payload = dict(payload or {})
+                payload["action"] = "cancel"
+                result = self.backend.refresh_prsocial_session(payload)
+            elif path == "/api/prsocial-session/import":
+                result = self.backend.import_prsocial_session(payload)
             elif path == "/api/prsocial/refresh":
                 official = self.backend.refresh_official(force=True, blocking=False, manual=True)
                 result = {"ok": True, "official": official}

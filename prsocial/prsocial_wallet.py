@@ -33,10 +33,10 @@ from . import prsocial_scrape as ps
 _UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
        "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
 
-_SESSION_MISSING = ("Sesi web PR.Social belum ditemukan — login/simpan sesi "
-                    "PR.Social dulu lewat Generate Akun.")
-_NO_SESSION = ("Sesi PR.Social tidak valid atau kedaluwarsa — perbarui sesi "
-               "lewat menu Generate Akun.")
+_SESSION_MISSING = ("Sesi web PR.Social belum ditemukan — klik Perbarui Sesi "
+                    "PR.Social atau Import Sesi PR.Social di GUI.")
+_NO_SESSION = ("Sesi PR.Social tidak valid atau kedaluwarsa — klik Perbarui Sesi "
+               "PR.Social atau Import Sesi PR.Social di GUI.")
 _KEY_CHARS = "abcdefghijklmnopqrstuvwxyz0123456789"
 
 _WD_MESSAGES = {
@@ -949,7 +949,7 @@ def fetch_wallet_snapshot(cfg, timeout=20):
     cookie = ps._cookie_header(session_path)
     out["session_found"] = True
     if not cookie:
-        out["error"] = "Cookie sesi PR.Social tidak ditemukan."
+        out["error"] = "Cookie sesi PR.Social tidak ditemukan — klik Perbarui Sesi PR.Social atau Import Sesi PR.Social di GUI."
         return out
     try:
         wallet_data = _request_json(

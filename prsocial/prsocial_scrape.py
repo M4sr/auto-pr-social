@@ -328,7 +328,7 @@ def _scrape_with_playwright(site, session_path, timeout_s):
                 page.wait_for_timeout(350)
             if not scripts:
                 raise RuntimeError("data halaman Worker PR.Social tidak ditemukan")
-            raise RuntimeError("sesi PR.Social tidak memuat data worker (mungkin perlu login ulang)")
+            raise RuntimeError("sesi PR.Social tidak memuat data worker (mungkin perlu Perbarui Sesi PR.Social)")
         finally:
             try:
                 if context is not None:
@@ -349,10 +349,25 @@ def scrape_official(cfg, timeout_s=40):
         return {
             "ok": False,
             "source": "scrape-prsocial",
-            "error": "Sesi web PR.Social belum ada — login lewat Generate Akun atau simpan sesi PR.Social di folder sessions.",
+            "error": "Sesi web PR.Social belum ada — klik Perbarui Sesi PR.Social atau Import Sesi PR.Social di GUI.",
             "fetched_at": round(started, 3),
             "fetched_iso": _iso_now(),
         }
+    try:
+        from .prsocial_session import inspect_session
+        session_info = inspect_session(cfg, path=session_path)
+        if session_info.get("expired") or not session_info.get("valid"):
+            return {
+                "ok": False,
+                "source": "scrape-prsocial",
+                "error": session_info.get("error") or (
+                    "Sesi web PR.Social tidak valid — klik Perbarui Sesi PR.Social "
+                    "atau Import Sesi PR.Social di GUI."),
+                "fetched_at": round(started, 3),
+                "fetched_iso": _iso_now(),
+            }
+    except Exception:  # noqa: BLE001
+        pass
     site = _site_url(cfg)
     errors = []
     try:

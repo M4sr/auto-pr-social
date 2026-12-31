@@ -824,22 +824,30 @@ chmod 600 config.json state.json external_state.json generated_platform_accounts
         <div class="step-head">
           <span class="step-num">7</span>
           <div class="step-title">
-            <h2>Import sesi PR.Social (opsional)</h2>
-            <p>Berguna kalau kamu sudah punya file sesi dari perangkat lain.</p>
+            <h2>Import / perbarui sesi PR.Social (opsional)</h2>
+            <p>Dipakai untuk Tools, Wallet, Worker Web, dan sinkron platform live — terutama saat sesi web kedaluwarsa.</p>
           </div>
           <div class="step-tags"><span class="tag opsional">Opsional</span></div>
         </div>
         <div class="step-body">
-          <p>Taruh file sesi di folder Download HP, lalu ganti bagian path sesuai lokasi file. Di Termux, penyimpanan HP biasanya diakses lewat <code>/sdcard/Download/</code>.</p>
+          <div class="tip warn"><span class="tip-ico">⚠️</span><span>Kalau muncul banner <strong>“Sesi web PR.Social perlu diperbarui”</strong> atau error HTTP 401 <strong>Invalid token / NO_SESSION</strong>, API key <code>prsa_...</code> boleh masih aktif, tetapi sesi login web PR.Social di folder <code>sessions/</code> sudah kedaluwarsa. Tools, Wallet, Worker Web, dan sinkron platform tidak bisa memuat sampai sesi diperbarui.</span></div>
+          <p><strong>Cara termudah lewat banner atas di GUI:</strong></p>
+          <ol class="faq-steps">
+            <li><strong>Import Sesi PR.Social</strong> — tempel/unggah ekspor dari browser yang sudah login di <a href="https://pr.social" target="_blank" rel="noopener noreferrer">https://pr.social</a>. Format yang didukung: JSON storage state Playwright (<code>{"cookies":[...],"origins":[...]}</code>), array cookie (ekstensi Cookie-Editor/EditThisCookie), header <code>Cookie</code>, atau <code>cookies.txt</code> Netscape. Token harus masih aktif (belum kedaluwarsa).</li>
+            <li><strong>Perbarui Sesi PR.Social</strong> — login manual sendiri di jendela browser yang terbuka. Password tidak disimpan; verifikasi/anti-bot tetap diselesaikan manual di browser.</li>
+          </ol>
+          <div class="tip info"><span class="tip-ico">📱</span><span><strong>Di Termux tanpa layar X:</strong> gunakan <strong>Import Sesi PR.Social</strong>. Tombol <strong>Perbarui Sesi PR.Social</strong> membuka jendela browser tampil sehingga butuh Termux:X11/VNC dengan <code>DISPLAY</code> aktif (sama seperti <strong>Perbarui Cookie IG</strong>).</span></div>
+          <p>Kalau punya file JSON storage state dari perangkat lain, taruh di folder Download HP lalu jalankan (ganti path sesuai lokasi file):</p>
           <div class="cmd-box">
             <div class="cmd-top">
-              <span class="cmd-label"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span>Contoh import sesi</span>
+              <span class="cmd-label"><span class="cmd-dots" aria-hidden="true"><i></i><i></i><i></i></span>Contoh import sesi lewat CLI</span>
               <button class="copy-btn" type="button">📋 Salin</button>
             </div>
             <pre><code>bash scripts/termux-import-session.sh /sdcard/Download/session.json</code></pre>
           </div>
           <div class="tip info"><span class="tip-ico">🍪</span><span>Untuk sesi <strong>Instagram</strong> atau platform lain, gunakan menu GUI: <strong>Akun Sosial → Import Cookie IG</strong> atau <strong>Worker Web → Import sesi browser</strong>.</span></div>
-          <div class="tip ok"><span class="tip-ico">✅</span><span>Sesi disimpan dengan aman (<code>chmod 600</code>) dan isinya tidak ditampilkan di layar.</span></div>
+          <div class="tip ok"><span class="tip-ico">✅</span><span>Sesi disimpan dengan aman (file <code>0600</code>, folder <code>sessions/</code> <code>0700</code>) dan isinya tidak ditampilkan di layar. Setelah berhasil, Tools/Wallet/Worker Web dan daftar platform dimuat ulang otomatis.</span></div>
+          <div class="tip warn"><span class="tip-ico">🔒</span><span>Jangan pernah menempelkan isi cookie/sesi ke chat, screenshot, atau repo. Simpan hanya di perangkatmu sendiri.</span></div>
           <div class="step-foot">
             <small>Langkah 7 dari 9 · boleh dilewati</small>
             <button class="done-btn" type="button" data-done="7" aria-pressed="false">○ Tandai selesai</button>
@@ -990,6 +998,19 @@ export DISPLAY=:0</code></pre>
             </div>
           </details>
           <details>
+            <summary>Banner “Sesi web PR.Social perlu diperbarui” / error “Invalid token” (NO_SESSION)</summary>
+            <div class="faq-body">
+              <p><strong>Penyebab:</strong> API key <code>prsa_...</code> boleh masih aktif, tetapi <strong>sesi login web PR.Social</strong> di folder <code>sessions/</code> sudah kedaluwarsa. Akibatnya menu Tools, Wallet, Worker Web, dan sinkronisasi platform menampilkan HTTP 401 / <code>NO_SESSION</code>.</p>
+              <p><strong>Penanganan lewat banner atas di GUI:</strong></p>
+              <ol class="faq-steps">
+                <li><strong>Tanpa layar X (paling mudah di Termux):</strong> klik <strong>Import Sesi PR.Social</strong>. Tempel/unggah JSON storage state Playwright, array cookie ekspor ekstensi, header <code>Cookie</code>, atau <code>cookies.txt</code> Netscape dari browser yang sudah login di <a href="https://pr.social" target="_blank" rel="noopener noreferrer">pr.social</a>. Token harus masih aktif.</li>
+                <li><strong>Dengan jendela browser:</strong> klik <strong>Perbarui Sesi PR.Social</strong>, lalu login manual di jendela yang terbuka. Password tidak disimpan; selesaikan verifikasi/anti-bot sendiri di browser.</li>
+              </ol>
+              <p>Setelah berhasil, sesi disimpan aman (<code>0600</code> di folder <code>sessions/</code> <code>0700</code>) dan data Tools/Wallet/Worker Web dimuat ulang otomatis. Jangan pernah membagikan isi cookie/sesi ke chat, screenshot, atau repo.</p>
+              <p>Kalau <code>DISPLAY</code> belum aktif di Termux, tombol <strong>Perbarui Sesi PR.Social</strong> tidak bisa membuka jendela browser — gunakan <strong>Import Sesi PR.Social</strong> seperti Cara termudah tanpa layar X di atas.</p>
+            </div>
+          </details>
+          <details>
             <summary>Chromium sudah terpasang tetapi tetap gagal dijalankan</summary>
             <div class="faq-body">
               <p>Baca baris <strong>Detail:</strong> pada pesan error, lalu coba pasang ulang paket browser dan restart server. Pastikan juga <code>termux-x11</code>/VNC aktif kalau memakai browser tampil, dan jangan mencampur <code>pip install playwright</code> dengan paket Termux.</p>
@@ -1012,6 +1033,10 @@ export DISPLAY=:0</code></pre>
           <details>
             <summary>Muncul error token / 401 saat cek API</summary>
             <div class="faq-body"><p>Buka <code>nano config.json</code>, pastikan <code>api_token</code> berisi kunci lengkap dari <a href="https://pr.social/worker/key" target="_blank" rel="noopener noreferrer">pr.social/worker/key</a> dan masih diapit tanda kutip. Hindari spasi atau huruf yang terlewat saat menyalin.</p></div>
+          </details>
+          <details>
+            <summary>Banner “Sesi web PR.Social perlu diperbarui” atau 401 di Tools/Wallet/Worker Web</summary>
+            <div class="faq-body"><p>Itu tanda sesi login web PR.Social di folder <code>sessions/</code> sudah kedaluwarsa (berbeda dari API key). Klik <strong>Import Sesi PR.Social</strong> atau <strong>Perbarui Sesi PR.Social</strong> di banner atas — langkah lengkap dan format ekspornya ada di <a href="#langkah-7">Langkah 7</a> dan <a href="#masalah-termux">Penanganan masalah Termux</a>.</p></div>
           </details>
           <details>
             <summary>Browser tidak terbuka otomatis setelah start</summary>

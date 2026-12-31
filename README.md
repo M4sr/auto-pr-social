@@ -87,7 +87,7 @@ bash scripts/termux-start.sh             # server 127.0.0.1:8765 + buka browser
 
 - Web UI bisa dipasang ke home screen (PWA shell; `/api/*` selalu live).
 - Default bind `127.0.0.1` dan tanpa login — jangan buka `0.0.0.0` di jaringan publik.
-- Impor sesi: `bash scripts/termux-import-session.sh /path/session.json` untuk PR.Social, atau menu **Import Cookie IG** / **Import sesi browser** untuk platform lain.
+- Impor sesi: `bash scripts/termux-import-session.sh /path/session.json` untuk PR.Social, atau menu **Import Cookie IG** / **Import sesi browser** untuk platform lain. Sesi web PR.Social yang kedaluwarsa (banner “Sesi web PR.Social perlu diperbarui” / `NO_SESSION`) bisa diperbarui lewat banner GUI: **Perbarui Sesi PR.Social** (login manual di browser, password tidak disimpan) atau **Import Sesi PR.Social** (storage state Playwright, array cookie, header Cookie, atau Netscape `cookies.txt`).
 - `_launch_browser()` otomatis mendeteksi Termux/Chromium; mode headless disarankan. Login tampil butuh termux-x11/VNC.
 - Proses background bisa dibunuh Android; `termux-start.sh` mengaktifkan wake-lock dan disarankan menonaktifkan optimasi baterai untuk Termux.
 

@@ -52,7 +52,7 @@ _ACTION_ERRORS = {
     "not_paused": "Akun belum dijeda.",
     "still_working": "Akun masih bekerja — putuskan dulu sebelum menghapus.",
     "already_withdrawn": "Akun sudah diputus sebelumnya.",
-    "NO_SESSION": "Sesi PR.Social tidak valid atau kedaluwarsa — perbarui sesi lewat menu Generate Akun.",
+    "NO_SESSION": "Sesi PR.Social tidak valid atau kedaluwarsa — klik Perbarui Sesi PR.Social atau Import Sesi PR.Social di GUI.",
 }
 
 _WEB_STATUS_ORDER = (
@@ -658,13 +658,13 @@ def fetch_tools_snapshot(cfg, timeout=20):
     out = _empty_snapshot(now, site, offset)
     session_path = ps.find_session_file(cfg)
     if not session_path:
-        out["error"] = ("Sesi web PR.Social belum ditemukan — login/simpan sesi "
-                        "PR.Social dulu lewat Generate Akun.")
+        out["error"] = ("Sesi web PR.Social belum ditemukan — klik Perbarui Sesi "
+                        "PR.Social atau Import Sesi PR.Social di GUI.")
         return out
     cookie = ps._cookie_header(session_path)
     out["session_found"] = True
     if not cookie:
-        out["error"] = "Cookie sesi PR.Social tidak ditemukan."
+        out["error"] = "Cookie sesi PR.Social tidak ditemukan — klik Perbarui Sesi PR.Social atau Import Sesi PR.Social di GUI."
         return out
     try:
         data = _api_request(site, cookie, "GET", "/api/cabinet/tools", {

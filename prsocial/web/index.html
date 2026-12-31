@@ -258,6 +258,18 @@
       </div>
 
       <div class="content">
+        <div class="alert alert-danger hidden prsocial-session-banner" id="prsocialSessionBanner" role="alert">
+          <svg class="icon"><use href="#i-alert"/></svg>
+          <div class="alert-body">
+            <strong>Sesi web PR.Social perlu diperbarui.</strong>
+            <span id="prsocialSessionBannerText"></span>
+          </div>
+          <div class="alert-actions">
+            <button class="btn btn-primary btn-sm" id="prsocialSessionRefreshBtn" type="button"><svg class="icon"><use href="#i-refresh"/></svg><span>Perbarui Sesi PR.Social</span></button>
+            <button class="btn btn-soft btn-sm" id="prsocialSessionImportBtn" type="button"><svg class="icon"><use href="#i-download"/></svg><span>Import Sesi PR.Social</span></button>
+          </div>
+        </div>
+
         <!-- ================= DASHBOARD ================= -->
         <section class="view active" id="view-dashboard">
           <div class="alert alert-warning hidden" id="tokenAlert">
@@ -2686,6 +2698,62 @@
         <div class="modal-actions">
           <button class="btn btn-ghost" type="button" data-close="modalLink">Batal</button>
           <button class="btn btn-primary" id="linkSubmitBtn" type="submit"><svg class="icon"><use href="#i-link"/></svg><span>Hubungkan akun</span></button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="modalPrsocialSession" aria-hidden="true">
+    <div class="modal-backdrop" data-close="modalPrsocialSession"></div>
+    <div class="modal-dialog modal-lg" role="dialog" aria-modal="true" aria-labelledby="prsocialSessionTitle">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Sesi Web PR.Social</div>
+          <h2 id="prsocialSessionTitle">Perbarui Sesi PR.Social</h2>
+          <p class="modal-sub">Tools, Wallet, Worker Web, dan sinkron platform memakai sesi login web PR.Social. Pilih login manual di jendela browser (password tidak pernah disimpan) atau impor sesi dari browser yang sudah login. Sesi disimpan lokal dengan izin 0600.</p>
+        </div>
+        <button class="btn btn-ghost btn-icon-only" type="button" data-close="modalPrsocialSession" aria-label="Tutup"><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="form-field">
+        <label>Status sesi saat ini</label>
+        <div class="alert alert-warning" id="prsocialSessionCurrent" role="status">
+          <svg class="icon"><use href="#i-info"/></svg>
+          <div class="alert-body"><strong id="prsocialSessionCurrentTitle">Memeriksa sesi PR.Social…</strong><span id="prsocialSessionCurrentText">—</span></div>
+        </div>
+      </div>
+      <div class="form-field">
+        <label>1. Login manual di browser</label>
+        <div class="alert alert-warning">
+          <svg class="icon"><use href="#i-alert"/></svg>
+          <div class="alert-body">
+            <strong>Login manual (tanpa password tersimpan)</strong>
+            <span>Aplikasi membuka jendela browser ke halaman login PR.Social. Selesaikan login/verifikasi apa pun sendiri di jendela itu; setelah cookie token valid terdeteksi, sesi terbaru disimpan otomatis dan data dimuat ulang. Jendela ini tidak mem-bypass verifikasi/anti-bot PR.Social.</span>
+          </div>
+        </div>
+        <div class="alert alert-warning hidden" id="prsocialRefreshEnv"></div>
+        <div class="alert alert-danger hidden" id="prsocialRefreshError"></div>
+        <div id="prsocialRefreshStatus"></div>
+        <div class="modal-actions">
+          <button class="btn btn-danger hidden" id="prsocialLoginCancelBtn" type="button"><svg class="icon"><use href="#i-x"/></svg><span>Batalkan login</span></button>
+          <button class="btn btn-primary" id="prsocialLoginStartBtn" type="button"><svg class="icon"><use href="#i-refresh"/></svg><span>Login Manual &amp; Simpan Sesi</span></button>
+        </div>
+      </div>
+      <form id="prsocialImportForm" novalidate>
+        <div class="form-field">
+          <label for="prsocialImportFile">2. Import Sesi PR.Social — file ekspor (opsional)</label>
+          <input class="input" id="prsocialImportFile" type="file" accept=".json,.txt,application/json,text/plain">
+          <small>Didukung: Playwright storage state <code>{"cookies":[...],"origins":[...]}</code>, array cookie ekspor ekstensi, header <code>Cookie</code>, atau Netscape <code>cookies.txt</code>. Token harus masih aktif (belum kedaluwarsa).</small>
+        </div>
+        <div class="form-field">
+          <label for="prsocialImportText">JSON / isi cookie PR.Social</label>
+          <textarea class="input textarea" id="prsocialImportText" rows="6" placeholder='Tempel JSON sesi/cookie PR.Social di sini, atau pilih file di atas' autocomplete="off" spellcheck="false"></textarea>
+          <small>Nilai cookie tidak pernah ditampilkan ulang, dicatat ke log, atau dikirim ke luar komputer ini.</small>
+        </div>
+        <div class="form-error hidden" id="prsocialImportError"></div>
+        <div id="prsocialImportResult"></div>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" type="button" data-close="modalPrsocialSession">Tutup</button>
+          <button class="btn btn-primary" id="prsocialImportSubmitBtn" type="submit"><svg class="icon"><use href="#i-download"/></svg><span>Import Sesi PR.Social</span></button>
         </div>
       </form>
     </div>
