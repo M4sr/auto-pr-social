@@ -1073,6 +1073,54 @@ class ExternalWebExecutor:
                                 % (code or "error"))
         row = res.get("row") if isinstance(res.get("row"), dict) else None
         if not row:
+            # No My Tasks row. Confirm status with PR.Social before assuming
+            # the order is still active: stale verify_pending records (e.g.
+            # screenshot_upload_failed) would otherwise block every new run
+            # forever even after PR.Social closed/expired the order.
+            checker = getattr(client, "post_task", None)
+            if callable(checker):
+                try:
+                    chk = checker(order_id, "api-check", {})
+                except Exception:  # noqa: BLE001
+                    chk = None
+                if isinstance(chk, dict):
+                    if chk.get("auth"):
+                        return keep_pending("auth", 60,
+                                            "Sesi web PR.Social kedaluwarsa saat cek status — simpan ulang sesi.",
+                                            fatal=True, fatal_kind="auth")
+                    chk_status = int(chk.get("status") or 0)
+                    if chk.get("transport_error") or chk_status == 0 or chk_status >= 500:
+                        return keep_pending("offline" if chk_status == 0 else "server", 30,
+                                            "PR.Social belum bisa dicek saat ini — order tetap dicek ulang nanti.",
+                                            fatal=True,
+                                            fatal_kind="offline" if chk_status == 0 else "server")
+                    chk_data = chk.get("data") if isinstance(chk.get("data"), dict) else {}
+                    chk_code = str(chk.get("code") or chk_data.get("code") or "").strip().lower()
+                    if not chk.get("ok"):
+                        if chk_code in ("not_active", "not_found", "state_changed"):
+                            self.ledger.record_live_rejected(
+                                order_id, status="not_active", reason="not_active", meta=meta,
+                                message="Tugas sudah tidak aktif di PR.Social.")
+                            return {"status": "rejected", "reason": "not_active",
+                                    "message": "Tugas sudah tidak aktif di PR.Social.",
+                                    "fatal": False, "fatal_kind": ""}
+                    else:
+                        if chk_data.get("approved") is True:
+                            reward_val = reward
+                            if reward_val <= 0:
+                                reward_val = _to_float(chk_data.get("reward"), 0.0)
+                            self.ledger.record_live_approved(order_id, meta=meta,
+                                                             reward=reward_val, verified=True)
+                            return {"status": "approved", "reason": "approved",
+                                    "message": "Terverifikasi PR.Social (status approved) — reward tercatat di ledger eksternal.",
+                                    "fatal": False, "fatal_kind": ""}
+                        if chk_data.get("final") is True:
+                            self.ledger.record_live_rejected(
+                                order_id, status="final", reason="final", meta=meta,
+                                message="Tugas ditutup final oleh PR.Social tanpa reward.")
+                            return {"status": "rejected", "reason": "final",
+                                    "message": "Tugas ditutup final oleh PR.Social tanpa reward.",
+                                    "fatal": False, "fatal_kind": ""}
             if submitted:
                 return keep_pending("review_pending", 60,
                                     "Screenshot sudah terkirim; PR.Social belum menampilkan status review — dicek ulang otomatis.")
